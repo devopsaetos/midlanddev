@@ -137,15 +137,16 @@ class AccountAccount(models.Model):
 	def _search(self, domain, offset=0, limit=None, order=None, **kwargs):
 		context = self.env.context or {}
 		# updated to search the code too
-		new_domain = []
-		if domain:
-			for arg in domain:
-				if isinstance(arg, (list, tuple)) and arg[0] == 'name' and isinstance(arg[2], str):
-					new_domain.append('|')
-					new_domain.append(arg)
-					new_domain.append(['code', arg[1], arg[2]])
-				else:
-					new_domain.append(arg)
+		# Work on the Domain object itself: Odoo 19 may pass internal conditions such as
+		# ('id', 'any!', <Query>) which Domain(list) rejects if the domain is re-parsed.
+		def _name_or_code(cond):
+			if cond.field_expr == 'name' and isinstance(cond.value, str):
+				code_cond = Domain('code', cond.operator, cond.value)
+				if cond.operator in Domain.NEGATIVE_OPERATORS:
+					return cond & code_cond
+				return cond | code_cond
+			return cond
+		new_domain = Domain(domain or []).map_conditions(_name_or_code)
 		# one Customer informed an issue that the same args is updated to company causing error
 		# So to avoid that args was copied to new variable which solved the issue.
 		if not context.get('show_parent_account', False):
