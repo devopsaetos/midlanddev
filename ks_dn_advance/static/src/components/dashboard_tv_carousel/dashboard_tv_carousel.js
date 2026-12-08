@@ -1,6 +1,6 @@
 
 import { patch } from "@web/core/utils/patch";
-import { Component, onWillStart, useState ,onMounted, onWillRender, useRef, onWillPatch, onRendered, useEffect, xml  } from "@odoo/owl";
+import { Component, onWillStart, useState ,onMounted, onWillRender, useRef, onWillPatch, onRendered, useEffect, xml, useExternalListener, onWillUnmount } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
 import { isBrowserChrome, isMobileOS } from "@web/core/browser/feature_detection";
 import { Ksdashboardtile } from '@ks_dashboard_ninja/components/ks_dashboard_tile_view/ks_dashboard_tile';
@@ -32,6 +32,14 @@ export class DashboardTVCarousel extends Component{
         this.state = useState({
             componentInfo: this.props.componentInfo,
             isPresentationMode: false,
+            isFullScreen: false,
+        })
+        useExternalListener(document, "fullscreenchange", () => {
+            this.state.isFullScreen = !!this.fullScreenEl && document.fullscreenElement === this.fullScreenEl
+        })
+        onWillUnmount(() => {
+            this.deleteSlidingInterval()
+            if (this.state.isFullScreen) document.exitFullscreen?.()
         })
 
         // Note: timeInterval is in ms
@@ -62,6 +70,16 @@ export class DashboardTVCarousel extends Component{
                     this.state.isPresentationMode ? '' : 'ks-presentation-mode'
 
         this.state.isPresentationMode = !this.state.isPresentationMode
+    }
+
+    toggleFullScreen(){
+        if (this.state.isFullScreen) {
+            document.exitFullscreen?.()
+            return
+        }
+        // the whole TV dialog (controls + slides) goes full screen
+        this.fullScreenEl = this.rootRef.el?.closest('.modal-content') || this.rootRef.el
+        this.fullScreenEl?.requestFullscreen?.()
     }
 
     toggleSliding(){

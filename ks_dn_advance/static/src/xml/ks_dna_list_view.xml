@@ -3,7 +3,7 @@
 <templates>
 
     <t t-inherit="ks_dashboard_ninja.table_header" t-inherit-mode="extension">
-        <xpath expr="//th[contains(@class, 'x_path_table_header')]" position="inside">
+        <xpath expr="//th[hasclass('x_path_table_header')]" position="inside">
             <t t-if="!props.isFormPreview and state.config.ks_data_calculation_type === 'custom' and state.actions.length lte 1">
                 <t t-if="table_column.store">
                     <button title="Sort button" aria-expanded="true" type="button" t-if="listViewActionsConfig.listOrderConfig === false"
@@ -22,7 +22,7 @@
             </t>
         </xpath>
 
-        <xpath expr="//th[contains(@class, 'x_path_table_header')]" position="attributes">
+        <xpath expr="//th[hasclass('x_path_table_header')]" position="attributes">
             <attribute name="t-att-class">'cursor-pointer'</attribute>
         </xpath>
     </t>

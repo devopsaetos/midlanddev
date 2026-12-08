@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <template id="webclient_bootstrap_ribbon"
+              inherit_id="web.webclient_bootstrap"
+              name="Environment Ribbon">
+        <xpath expr="//t[@t-set='head_web']" position="before">
+            <t t-set="ribbon" t-value="request.env['ir.http'].sudo().get_ribbon_info()"/>
+        </xpath>
+        <xpath expr="//t[@t-set='head_web']" position="inside">
+            <t t-if="ribbon">
+                <style>
+                    .o_env_ribbon {
+                    position: fixed;
+                    top: 12px;
+                    left: -34px;
+                    width: 150px;
+                    padding: 4px 0;
+                    text-align: center;
+                    font-weight: 700;
+                    font-size: 13px;
+                    letter-spacing: 1px;
+                    color: #fff;
+                    transform: rotate(-45deg);
+                    z-index: 100000;
+                    pointer-events: none;
+                    box-shadow: 0 2px 6px rgba(0,0,0,.3);
+                    }
+                </style>
+            </t>
+        </xpath>
+        <xpath expr="//t[@t-call='web.layout']" position="inside">
+            <t t-if="ribbon">
+                <div class="o_env_ribbon" t-attf-style="background-color:#{ribbon['color']};">
+                    <t t-esc="ribbon['label']"/>
+                </div>
+            </t>
+        </xpath>
+    </template>
+</odoo>

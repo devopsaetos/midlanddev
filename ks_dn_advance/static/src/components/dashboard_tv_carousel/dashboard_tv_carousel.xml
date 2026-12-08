@@ -14,6 +14,24 @@
         </svg>
     </t>
 
+    <t t-name="ks_dn_advance.full_screen_svg">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M2 9V6.5C2 4.01 4.01 2 6.5 2H9" stroke="" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M15 2H17.5C19.99 2 22 4.01 22 6.5V9" stroke="" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M22 16V17.5C22 19.99 19.99 22 17.5 22H16" stroke="" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M9 22H6.5C4.01 22 2 19.99 2 17.5V15" stroke="" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+    </t>
+
+    <t t-name="ks_dn_advance.exit_full_screen_svg">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M9 2V6.5C9 7.88 7.88 9 6.5 9H2" stroke="" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M22 9H17.5C16.12 9 15 7.88 15 6.5V2" stroke="" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M15 22V17.5C15 16.12 16.12 15 17.5 15H22" stroke="" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M2 15H6.5C7.88 15 9 16.12 9 17.5V22" stroke="" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+    </t>
+
     <t t-name="pause_svg">
         <svg xmlns="http://www.w3.org/2000/svg" width="20" class="ks-tv-pause-svg" height="20" viewBox="0 0 20 20" fill="none">
             <title>Pause</title>
@@ -32,9 +50,16 @@
 
     <t t-name="ks_dashboard_ninja.carousel_control_buttons">
         <div class="ks-carousel-control-buttons">
-            <span class="img-bg" t-on-click="togglePresentationMode">
+            <span class="img-bg" t-on-click="togglePresentationMode" title="Collapse">
                 <div class="stroke_class" t-att-class="{ 'active': this.state.isPresentationMode}">
                     <t t-call="presentation_mode_svg"/>
+                </div>
+            </span>
+            <span class="img-bg" t-on-click="toggleFullScreen"
+                  t-att-title="state.isFullScreen ? 'Exit Full Screen' : 'Full Screen'">
+                <div class="stroke_class" t-att-class="{ 'active': state.isFullScreen }">
+                    <t t-if="state.isFullScreen" t-call="ks_dn_advance.exit_full_screen_svg"/>
+                    <t t-else="" t-call="ks_dn_advance.full_screen_svg"/>
                 </div>
             </span>
             <span class="img-bg ks-tv-play-svg-visible" t-ref="isPlayPauseRef" t-on-click="toggleSliding">

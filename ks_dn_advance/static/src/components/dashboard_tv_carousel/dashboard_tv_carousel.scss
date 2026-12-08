@@ -35,3 +35,38 @@
                 justify-content: flex-start !important;
         }
     }
+// Dashboard TV in full screen: controls stay on top, the slide fills the
+// rest of the screen (the normal dialog uses a fixed 400px slide height).
+.modal-content:fullscreen {
+    background-color: #fff;
+    border-radius: 0;
+    overflow: hidden;
+    .modal-body {
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+        overflow: hidden;
+        > .ks-carousel-control-buttons {
+            flex: 0 0 auto;
+        }
+        > .position-relative {
+            flex: 1 1 auto;
+            min-height: 0;
+            align-items: stretch !important;
+            padding: 0 3rem;
+        }
+    }
+    .ks-custom-carousel,
+    .ks-custom-carousel-inner {
+        height: 100%;
+        margin: 0 !important;
+    }
+    .ks-custom-carousel-item.active,
+    .ks-custom-carousel-item.carousel-item-next,
+    .ks-custom-carousel-item.carousel-item-prev {
+        height: 100% !important;
+        > div {
+            height: 100% !important;
+        }
+    }
+}
