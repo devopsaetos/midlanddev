@@ -49,6 +49,7 @@
 <!--                        <field name="activity_ids" widget="mail_activity"/>-->
 <!--                        <field name="message_ids" widget="mail_thread"/>-->
 <!--                    </div>-->
+                    <chatter/>
                 </form>
             </field>
         </record>
@@ -69,7 +70,7 @@
                 (0, 0, {'view_mode': 'form', 'view_id': ref('land_development.demarcated_area_form')}),
                 ]"
             />
-            <field name="context">{'current_view': 'building', 'default_project_type':'skyscraper'}</field>
+            <field name="context">{'project_labels_view_ref': 'skyscraper', 'current_view': 'building', 'default_project_type':'skyscraper'}</field>
             <field name="domain">
                 [
                     ('project_type','in',['skyscraper', False])

@@ -52,8 +52,12 @@
             <field name="priority">1</field>
             <field name="arch" type="xml">
                 <search>
-                    <field name="name"/>
-                    <field name="transaction_type"/>
+                <field name="name"/>
+                <field name="transaction_type"/>
+                <group>
+                    <filter name="group_by_transaction_type" string="Transaction Type" context="{'group_by': 'transaction_type'}"/>
+                    <filter name="group_by_setup_for" string="Setup For" context="{'group_by': 'setup_for'}"/>
+                </group>
                 </search>
             </field>
         </record>

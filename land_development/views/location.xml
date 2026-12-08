@@ -53,6 +53,7 @@
                             </group>
                         </group>
                     </sheet>
+                    <chatter/>
                 </form>
             </field>
         </record>
@@ -99,7 +100,7 @@
               </p>
             </field>
             <field name="view_mode">list,form</field>
-            <field name="context">{'current_view': 'realestate', 'default_project_type':'skyscraper'}</field>
+            <field name="context">{'project_labels_view_ref': 'skyscraper', 'current_view': 'realestate', 'default_project_type':'skyscraper'}</field>
             <field name="domain">
                 [
                     ('project_type','in',['skyscraper', False])

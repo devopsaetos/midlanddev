@@ -60,36 +60,12 @@
             </xpath>
             <xpath expr="//group[@name='property_info']/group/field[@name='society_id']" position="attributes">
                 <attribute name="domain">[('project_type','=',project_type),('is_society','=',True)]</attribute>
-                <attribute name="invisible">project_type == 'skyscraper'</attribute>
-            </xpath>
-            <xpath expr="//group[@name='property_info']/group/field[@name='society_id']" position="after">
-                <field name="society_id" string="Project"
-                       domain="[('project_type','=',project_type),('is_society','=',True)]"
-                       options="{'no_create': True, 'no_open': True}"
-                       readonly="state in ('reserved', 'payment')"
-                       invisible="project_type != 'skyscraper'"/>
             </xpath>
             <xpath expr="//group[@name='property_info']/group/field[@name='phase_id']" position="attributes">
                 <attribute name="domain">[('project_type','=',project_type),('is_society','!=',True)]</attribute>
-                <attribute name="invisible">project_type == 'skyscraper'</attribute>
-            </xpath>
-            <xpath expr="//group[@name='property_info']/group/field[@name='phase_id']" position="after">
-                <field name="phase_id" string="Building"
-                       domain="[('project_type','=',project_type),('is_society','!=',True)]"
-                       options="{'no_create': True, 'no_open': True}"
-                       readonly="state in ('reserved', 'payment')"
-                       invisible="project_type != 'skyscraper'"/>
             </xpath>
             <xpath expr="//group[@name='property_info']/group/field[@name='sector_id']" position="attributes">
                 <attribute name="domain">[('project_type','=',project_type)]</attribute>
-                <attribute name="invisible">project_type == 'skyscraper'</attribute>
-            </xpath>
-            <xpath expr="//group[@name='property_info']/group/field[@name='sector_id']" position="after">
-                <field name="sector_id" string="Floor"
-                       domain="[('project_type','=',project_type)]"
-                       options="{'no_create': True, 'no_open': True}"
-                       readonly="state in ('reserved', 'payment')"
-                       invisible="project_type != 'skyscraper'"/>
             </xpath>
             <xpath expr="//group[@name='property_info']/group/field[@name='category_id']" position="attributes">
                 <attribute name="domain">[('project_type','=',project_type)]</attribute>
@@ -196,11 +172,8 @@
             </xpath>
             <xpath expr="//form/sheet/notebook/page[1]/field[@name='investment_line_ids']/list/field[@name='sector_id']"
                    position="attributes">
-                <!-- Odoo's list view keys columns by field name, so declaring
-                     sector_id twice (once as "Sector", once as "Floor") to
-                     swap labels by project_type doesn't render reliably - one
-                     copy ends up blank regardless of its own invisible. Single
-                     column, dynamic domain only; label stays "Sector" either way. -->
+                <!-- Sector/Floor, Plot/Unit labels follow project_type through
+                     land_development/models/project_type_labels.py. -->
                 <attribute name="required">0</attribute>
                 <attribute name="domain">[('project_type','=',parent.project_type)]</attribute>
             </xpath>

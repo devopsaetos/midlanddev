@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Search views for the Deal Management models that had none. -->
+
+    <record id="file_financials.investment_category_search" model="ir.ui.view">
+        <field name="name">file_financials investment_category_search</field>
+        <field name="model">investment.category</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <group>
+                    <filter name="group_by_company" string="Company" context="{'group_by': 'company_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="file_financials.investment_platter_search" model="ir.ui.view">
+        <field name="name">file_financials investment_platter_search</field>
+        <field name="model">investment.platter</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="number"/>
+                <field name="investment_category_id"/>
+                <field name="society_id" string="Society / Project"/>
+                <field name="phase_id" string="Phase / Building"/>
+                <group>
+                    <filter name="group_by_category" string="Investment Category" context="{'group_by': 'investment_category_id'}"/>
+                    <filter name="group_by_society" string="Society / Project" context="{'group_by': 'society_id'}"/>
+                    <filter name="group_by_phase" string="Phase / Building" context="{'group_by': 'phase_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="file_financials.print_documents_search" model="ir.ui.view">
+        <field name="name">file_financials print_documents_search</field>
+        <field name="model">print.documents</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="investor_id"/>
+                <field name="investment_id"/>
+                <field name="sector_id" string="Sector / Floor"/>
+                <field name="category_id"/>
+                <field name="unit_category_type_id"/>
+                <filter name="draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+                <filter name="closed" string="Closed" domain="[('state', '=', 'closed')]"/>
+                <group>
+                    <filter name="group_by_state" string="Status" context="{'group_by': 'state'}"/>
+                    <filter name="group_by_document_type" string="Document Type" context="{'group_by': 'document_type'}"/>
+                    <filter name="group_by_investor" string="Investor" context="{'group_by': 'investor_id'}"/>
+                    <filter name="group_by_investment" string="Deal" context="{'group_by': 'investment_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="file_financials.investment_rebate_request_search" model="ir.ui.view">
+        <field name="name">file_financials investment_rebate_request_search</field>
+        <field name="model">investment.rebate.request</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="investor_id"/>
+                <field name="investment_id"/>
+                <field name="category_id"/>
+                <filter name="draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+                <filter name="validate" string="Validated" domain="[('state', '=', 'validate')]"/>
+                <separator/>
+                <filter name="date_from" string="Date From" date="date_from"/>
+                <group>
+                    <filter name="group_by_state" string="Status" context="{'group_by': 'state'}"/>
+                    <filter name="group_by_investor" string="Investor" context="{'group_by': 'investor_id'}"/>
+                    <filter name="group_by_investment" string="Deal" context="{'group_by': 'investment_id'}"/>
+                    <filter name="group_by_deal_closure" string="Deal Closure" context="{'group_by': 'deal_closure'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="file_financials.subdealer_inventory_management_search" model="ir.ui.view">
+        <field name="name">file_financials subdealer_inventory_management_search</field>
+        <field name="model">subdealer.inventory.management</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="investor_id"/>
+                <field name="main_investor_id"/>
+                <field name="investment_id"/>
+                <filter name="draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+                <filter name="in_approval" string="In Approval" domain="[('state', '=', 'in_approval')]"/>
+                <filter name="approved" string="Approved" domain="[('state', '=', 'approved')]"/>
+                <filter name="processed" string="Processed" domain="[('state', '=', 'processed')]"/>
+                <separator/>
+                <filter name="date" string="Date" date="date"/>
+                <group>
+                    <filter name="group_by_state" string="Status" context="{'group_by': 'state'}"/>
+                    <filter name="group_by_transaction_type" string="Transaction Type" context="{'group_by': 'transaction_type'}"/>
+                    <filter name="group_by_investor" string="Sub Dealer" context="{'group_by': 'investor_id'}"/>
+                    <filter name="group_by_main_investor" string="Main Dealer" context="{'group_by': 'main_investor_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <!-- File Installment Plan lines -->
+    <record id="file_financials.installment_plan_search" model="ir.ui.view">
+        <field name="name">file_financials installment_plan_search</field>
+        <field name="model">installment.plan</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="file_id"/>
+                <field name="investor_file_id"/>
+                <field name="installment_name"/>
+                <field name="invoice_id"/>
+                <field name="product_id"/>
+                <filter name="invoiced" string="Invoice Created" domain="[('invoice_created', '=', True)]"/>
+                <filter name="not_invoiced" string="Invoice Not Created" domain="[('invoice_created', '=', False)]"/>
+                <separator/>
+                <filter name="date" string="Date" date="date"/>
+                <group>
+                    <filter name="group_by_file" string="File" context="{'group_by': 'file_id'}"/>
+                    <filter name="group_by_open_file" string="Open File" context="{'group_by': 'investor_file_id'}"/>
+                    <filter name="group_by_installment_type" string="Installment Type" context="{'group_by': 'installment_type'}"/>
+                    <filter name="group_by_payment_status" string="Payment Status" context="{'group_by': 'payment_status'}"/>
+                    <filter name="group_by_date" string="Date" context="{'group_by': 'date'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="file_financials.launch_type_search" model="ir.ui.view">
+        <field name="name">file_financials launch_type_search</field>
+        <field name="model">launch.type</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+            </search>
+        </field>
+    </record>
+</odoo>

@@ -109,7 +109,7 @@
             />
 
             <field name="target">current</field>
-            <field name="context">{'current_view': 'building', 'default_project_type':'skyscraper'}</field>
+            <field name="context">{'project_labels_view_ref': 'skyscraper', 'current_view': 'building', 'default_project_type':'skyscraper'}</field>
         </record>
 
         <record id="land_development.action_inventory_approve" model="ir.actions.act_window">
@@ -124,7 +124,7 @@
                 (0, 0, {'view_mode': 'form', 'view_id': ref('land_development.inventory_creation_form_view')}),
                 ]"
             />
-            <field name="context">{ 'current_view': 'building', 'default_project_type':'skyscraper'}</field>
+            <field name="context">{'project_labels_view_ref': 'skyscraper',  'current_view': 'building', 'default_project_type':'skyscraper'}</field>
         </record>
 
         <menuitem

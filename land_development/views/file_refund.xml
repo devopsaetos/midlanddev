@@ -132,6 +132,7 @@
 <!--                        <field name="activity_ids" widget="mail_activity"/>-->
 <!--                        <field name="message_ids" widget="mail_thread"/>-->
 <!--                    </div>-->
+                    <chatter/>
                 </form>
             </field>
         </record>
@@ -165,7 +166,7 @@
                 (0, 0, {'view_mode': 'form', 'view_id': ref('land_development.file_refund_form')}),
                 ]"
             />
-            <field name="context">{'current_view': 'building'}</field>
+            <field name="context">{'project_labels_view_ref': 'skyscraper', 'current_view': 'building'}</field>
         </record>
 
         <menuitem

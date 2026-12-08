@@ -14,7 +14,7 @@
               </p>
             </field>
             <field name="view_mode">list,form</field>
-            <field name="context">{'current_view': 'building'}</field>
+            <field name="context">{'project_labels_view_ref': 'skyscraper', 'current_view': 'building'}</field>
         </record>
 
         <!-- <record 

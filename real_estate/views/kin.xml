@@ -26,6 +26,7 @@
                         </group>
                     </group>
                 </sheet>
+                <chatter/>
             </form>
         </field>
     </record>
@@ -50,8 +51,16 @@
         <field name="arch" type="xml">
             <search>
                 <field name="name"/>
-                <field name="relation_with_member"/>
                 <field name="cnic"/>
+                <field name="mobile"/>
+                <field name="member_id"/>
+                <field name="file_id"/>
+                <field name="relation_with_member"/>
+                <group>
+                    <filter name="group_by_relation_with_member" string="Relation" context="{'group_by': 'relation_with_member'}"/>
+                    <filter name="group_by_member_id" string="Member" context="{'group_by': 'member_id'}"/>
+                    <filter name="group_by_file_id" string="File" context="{'group_by': 'file_id'}"/>
+                </group>
             </search>
         </field>
     </record>

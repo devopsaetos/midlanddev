@@ -50,6 +50,7 @@ class Preference(models.Model):
 
 class Factor(models.Model):
     _name = 'factor'
+    _inherit = ['mail.thread', 'mail.activity.mixin']
     _description = "Factor"
 
     name = fields.Char(required=True)

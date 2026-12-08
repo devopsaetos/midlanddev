@@ -52,9 +52,14 @@
             <field name="priority">1</field>
             <field name="arch" type="xml">
                 <search>
-                    <field name="name"/>
-                    <field name="date_from"/>
-                    <field name="date_to"/>
+                <field name="name"/>
+                <field name="date_from"/>
+                <field name="date_to"/>
+                <filter name="date_from" string="Date From" date="date_from"/>
+                <group>
+                    <filter name="group_by_state" string="Status" context="{'group_by': 'state'}"/>
+                    <filter name="group_by_company_id" string="Company" context="{'group_by': 'company_id'}"/>
+                </group>
                 </search>
             </field>
         </record>

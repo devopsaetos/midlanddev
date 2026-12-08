@@ -46,9 +46,15 @@
             <field name="priority">1</field>
             <field name="arch" type="xml">
                 <search>
-                    <field name="name"/>
-                    <field name="code"/>
-                    <field name="standard_area" string="Total Area (sft)"/>
+                <field name="name"/>
+                <field name="code"/>
+                <field name="standard_area" string="Total Area (sft)"/>
+                <filter name="housing_society" string="Housing Society" domain="[('project_type', '=', 'housing_society')]"/>
+                <filter name="skyscraper" string="Skyscraper" domain="[('project_type', '=', 'skyscraper')]"/>
+                <group>
+                    <filter name="group_by_project_type" string="Project Type" context="{'group_by': 'project_type'}"/>
+                    <filter name="group_by_company_id" string="Company" context="{'group_by': 'company_id'}"/>
+                </group>
                 </search>
             </field>
         </record>

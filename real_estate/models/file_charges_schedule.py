@@ -4,6 +4,7 @@ from odoo.exceptions import ValidationError
 
 class FileChargesSchedule(models.Model):
     _name = 'file.charges.schedule'
+    _inherit = ['mail.thread', 'mail.activity.mixin']
     _description = 'File Charges Schedule'
 
     project_type = fields.Selection([

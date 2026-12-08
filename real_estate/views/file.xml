@@ -660,6 +660,40 @@
                 <field name="covered_area"/>
                 <field name="construction_strat_date"/>
                 <field name="completion_date"/>
+                <field name="investor_id"/>
+                <field name="investment_id"/>
+                <field name="street_id"/>
+                <field name="bucket_id"/>
+                <filter name="housing_society" string="Housing Society" domain="[('project_type', '=', 'housing_society')]"/>
+                <filter name="skyscraper" string="Skyscraper" domain="[('project_type', '=', 'skyscraper')]"/>
+                <separator/>
+                <filter name="file_status_draft" string="Draft" domain="[('file_status', '=', 'draft')]"/>
+                <filter name="file_status_lock" string="Locked" domain="[('file_status', '=', 'lock')]"/>
+                <filter name="file_status_approve" string="Approved" domain="[('file_status', '=', 'approve')]"/>
+                <filter name="file_status_dispute" string="Legal Dispute" domain="[('file_status', '=', 'dispute')]"/>
+                <filter name="file_status_cancel" string="Cancelled" domain="[('file_status', '=', 'cancel')]"/>
+                <separator/>
+                <filter name="payment_open" string="Payment Open" domain="[('overall_status', '=', 'open')]"/>
+                <filter name="payment_close" string="Payment Closed" domain="[('overall_status', '=', 'close')]"/>
+                <separator/>
+                <filter name="installments" string="Installment" domain="[('payment_type', '=', 'installments')]"/>
+                <filter name="lump_sum" string="Lump Sum" domain="[('payment_type', '=', 'lump_sum')]"/>
+                <separator/>
+                <filter name="booking_date_filter" string="Booking Date" date="booking_date"/>
+                <separator/>
+                <filter name="archived" string="Archived" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter name="group_by_society" string="Society / Project" context="{'group_by': 'society_id'}"/>
+                    <filter name="group_by_phase" string="Phase / Building" context="{'group_by': 'phase_id'}"/>
+                    <filter name="group_by_sector" string="Sector / Floor" context="{'group_by': 'sector_id'}"/>
+                    <filter name="group_by_category" string="Category" context="{'group_by': 'category_id'}"/>
+                    <filter name="group_by_member" string="Member" context="{'group_by': 'membership_id'}"/>
+                    <filter name="group_by_state" string="State" context="{'group_by': 'state'}"/>
+                    <filter name="group_by_file_status" string="File Status" context="{'group_by': 'file_status'}"/>
+                    <filter name="group_by_overall_status" string="Payment Status" context="{'group_by': 'overall_status'}"/>
+                    <filter name="group_by_project_type" string="Project Type" context="{'group_by': 'project_type'}"/>
+                    <filter name="group_by_booking_date" string="Booking Date" context="{'group_by': 'booking_date'}"/>
+                </group>
             </search>
         </field>
     </record>

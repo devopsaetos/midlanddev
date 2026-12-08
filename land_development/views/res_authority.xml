@@ -67,7 +67,7 @@
                 ('project_type','in',['skyscraper', False])
                 ]
             </field>
-            <field name="context">{'current_view': 'realestate', 'default_project_type':'skyscraper'}</field>
+            <field name="context">{'project_labels_view_ref': 'skyscraper', 'current_view': 'realestate', 'default_project_type':'skyscraper'}</field>
             <field name="view_mode">list,form</field>
             <field name="view_ids" eval="[(5, 0, 0),
             (0, 0, {'view_mode': 'list', 'view_id': ref('land_development.res_authority_tree')}),

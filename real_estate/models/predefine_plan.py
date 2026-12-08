@@ -4,6 +4,7 @@ from odoo.exceptions import ValidationError
 
 class PredefinePlan(models.Model):
     _name = 'predefine.plan'
+    _inherit = ['mail.thread', 'mail.activity.mixin']
     _description = "Predefine Plan"
 
     project_type = fields.Selection([

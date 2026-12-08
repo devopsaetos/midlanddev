@@ -58,7 +58,7 @@
             <field name="view_mode">form</field>
             <field name="type">ir.actions.act_window</field>
             <field name="target">new</field>
-            <field name="context">{'current_view': 'building'}</field>
+            <field name="context">{'project_labels_view_ref': 'skyscraper', 'current_view': 'building'}</field>
             <field name="view_ids" eval="[(5, 0, 0),
                 (0, 0, {'view_mode': 'form', 'view_id': ref('land_development.invoice_popup')}),
                 ]"

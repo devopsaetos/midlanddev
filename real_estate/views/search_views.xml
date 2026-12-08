@@ -1,0 +1,582 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--
+        Search views for the models that had none (the web client only offered
+        a search on the name).  Labels that differ between a Housing Society and
+        a Skyscraper are written as "Society / Project"; inside the Building app
+        land_development turns them into the Skyscraper wording.
+    -->
+
+    <!-- Project / Building (society) -->
+    <record id="real_estate.society_search" model="ir.ui.view">
+        <field name="name">real_estate society_search</field>
+        <field name="model">society</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="code"/>
+                <field name="society_id" string="Society / Project"/>
+                <field name="location_id"/>
+                <field name="city_id"/>
+                <field name="authority_id"/>
+                <field name="partner_id"/>
+                <filter name="housing_society" string="Housing Society" domain="[('project_type', '=', 'housing_society')]"/>
+                <filter name="skyscraper" string="Skyscraper" domain="[('project_type', '=', 'skyscraper')]"/>
+                <group>
+                    <filter name="building" string="Society / Project" context="{'group_by': 'society_id'}"/>
+                    <filter name="group_by_project_type" string="Project Type" context="{'group_by': 'project_type'}"/>
+                    <filter name="group_by_location" string="Location" context="{'group_by': 'location_id'}"/>
+                    <filter name="group_by_company" string="Company" context="{'group_by': 'company_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Sector / Floor -->
+    <record id="real_estate.sector_search" model="ir.ui.view">
+        <field name="name">real_estate sector_search</field>
+        <field name="model">sector</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="code"/>
+                <field name="society_id" string="Society / Project"/>
+                <field name="phase_id" string="Phase / Building"/>
+                <filter name="housing_society" string="Housing Society" domain="[('project_type', '=', 'housing_society')]"/>
+                <filter name="skyscraper" string="Skyscraper" domain="[('project_type', '=', 'skyscraper')]"/>
+                <group>
+                    <filter name="group_by_society_id" string="Society / Project" context="{'group_by': 'society_id'}"/>
+                    <filter name="group_by_phase_id" string="Phase / Building" context="{'group_by': 'phase_id'}"/>
+                    <filter name="group_by_project_type" string="Project Type" context="{'group_by': 'project_type'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Deal -->
+    <record id="real_estate.investment_view_search" model="ir.ui.view">
+        <field name="name">real_estate investment_view_search</field>
+        <field name="model">investment</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="sequence_no" string="Deal"/>
+                <field name="partner_id"/>
+                <field name="society_id" string="Society / Project"/>
+                <field name="phase_id" string="Phase / Building"/>
+                <field name="sector_id" string="Sector / Floor"/>
+                <field name="category_id"/>
+                <field name="token_id"/>
+                <filter name="housing_society" string="Housing Society" domain="[('project_type', '=', 'housing_society')]"/>
+                <filter name="skyscraper" string="Skyscraper" domain="[('project_type', '=', 'skyscraper')]"/>
+                <separator/>
+                <filter name="draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+                <filter name="reserved" string="Reserved" domain="[('state', '=', 'reserved')]"/>
+                <filter name="payment" string="Payment Received" domain="[('state', '=', 'payment')]"/>
+                <filter name="closed" string="Closed" domain="[('state', '=', 'closed')]"/>
+                <filter name="cancel" string="Cancelled" domain="[('state', '=', 'cancel')]"/>
+                <separator/>
+                <filter name="booking_date" string="Booking Date" date="booking_date"/>
+                <group>
+                    <filter name="group_by_partner" string="Investor" context="{'group_by': 'partner_id'}"/>
+                    <filter name="group_by_project_type" string="Project Type" context="{'group_by': 'project_type'}"/>
+                    <filter name="group_by_society" string="Society / Project" context="{'group_by': 'society_id'}"/>
+                    <filter name="group_by_phase" string="Phase / Building" context="{'group_by': 'phase_id'}"/>
+                    <filter name="group_by_state" string="Status" context="{'group_by': 'state'}"/>
+                    <filter name="group_by_booking_date" string="Booking Date" context="{'group_by': 'booking_date'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Investor Token -->
+    <record id="real_estate.token_money_search" model="ir.ui.view">
+        <field name="name">real_estate token_money_search</field>
+        <field name="model">token.money</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="serial_number"/>
+                <field name="contact_name"/>
+                <field name="investor_id"/>
+                <field name="partner_id"/>
+                <field name="investment_id"/>
+                <field name="file_id"/>
+                <field name="cnic"/>
+                <field name="phone_no"/>
+                <field name="society_id" string="Society / Project"/>
+                <filter name="housing_society" string="Housing Society" domain="[('project_type', '=', 'housing_society')]"/>
+                <filter name="skyscraper" string="Skyscraper" domain="[('project_type', '=', 'skyscraper')]"/>
+                <separator/>
+                <filter name="investor" string="Investor" domain="[('party_type', '=', 'investor')]"/>
+                <filter name="paid" string="Paid" domain="[('token_paid', '=', True)]"/>
+                <filter name="expired" string="Validity Expired" domain="[('validity_expire', '=', True)]"/>
+                <separator/>
+                <filter name="token_date" string="Token Date" date="token_date"/>
+                <group>
+                    <filter name="group_by_state" string="Status" context="{'group_by': 'state'}"/>
+                    <filter name="group_by_party_type" string="Party Type" context="{'group_by': 'party_type'}"/>
+                    <filter name="group_by_investor" string="Investor" context="{'group_by': 'investor_id'}"/>
+                    <filter name="group_by_society" string="Society / Project" context="{'group_by': 'society_id'}"/>
+                    <filter name="group_by_token_date" string="Token Date" context="{'group_by': 'token_date'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Investor -->
+    <record id="real_estate.res_investor_search" model="ir.ui.view">
+        <field name="name">real_estate res_investor_search</field>
+        <field name="model">res.investor</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="partner_id"/>
+                <field name="investor_id"/>
+                <field name="ref"/>
+                <field name="owner_name"/>
+                <field name="cnic"/>
+                <field name="mobile"/>
+                <field name="email"/>
+                <field name="main_investor_id"/>
+                <field name="investment_category"/>
+                <filter name="individual" string="Individual" domain="[('company_type', '=', 'person')]"/>
+                <filter name="company" string="Company" domain="[('company_type', '=', 'company')]"/>
+                <group>
+                    <filter name="group_by_state" string="Status" context="{'group_by': 'state'}"/>
+                    <filter name="group_by_investor_type" string="Investor Type" context="{'group_by': 'investor_type'}"/>
+                    <filter name="group_by_category" string="Category" context="{'group_by': 'investment_category'}"/>
+                    <filter name="group_by_main_investor" string="Main Investor" context="{'group_by': 'main_investor_id'}"/>
+                    <filter name="group_by_city" string="City" context="{'group_by': 'city_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Create / Approve Inventory -->
+    <record id="real_estate.create_inventory_search" model="ir.ui.view">
+        <field name="name">real_estate create_inventory_search</field>
+        <field name="model">create.inventory</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="society_id" string="Society / Project"/>
+                <field name="phase_id" string="Phase / Building"/>
+                <field name="sector_id" string="Sector / Floor"/>
+                <group>
+                    <filter name="group_by_status" string="Status" context="{'group_by': 'status'}"/>
+                    <filter name="group_by_society" string="Society / Project" context="{'group_by': 'society_id'}"/>
+                    <filter name="group_by_phase" string="Phase / Building" context="{'group_by': 'phase_id'}"/>
+                    <filter name="group_by_sector" string="Sector / Floor" context="{'group_by': 'sector_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- File Transfer Request -->
+    <record id="real_estate.file_transfer_request_search" model="ir.ui.view">
+        <field name="name">real_estate file_transfer_request_search</field>
+        <field name="model">file.transfer.request</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="file_id"/>
+                <field name="membership_id"/>
+                <field name="transferee_partner_id"/>
+                <field name="transferee_name"/>
+                <field name="transferee_cnic_number"/>
+                <group>
+                    <filter name="group_by_state" string="Status" context="{'group_by': 'state'}"/>
+                    <filter name="group_by_transfer_type" string="Transfer Type" context="{'group_by': 'transfer_type'}"/>
+                    <filter name="group_by_transaction_type" string="Transaction Type" context="{'group_by': 'transaction_type'}"/>
+                    <filter name="group_by_member" string="Member" context="{'group_by': 'membership_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Transfer Application -->
+    <record id="real_estate.transfer_application_search" model="ir.ui.view">
+        <field name="name">real_estate transfer_application_search</field>
+        <field name="model">transfer.application</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="t_request_id"/>
+                <field name="file_id"/>
+                <field name="membership_id"/>
+                <field name="transferee_partner_id"/>
+                <field name="transferee_name"/>
+                <field name="transferee_cnic_number"/>
+                <filter name="payment_received" string="Payment Received" domain="[('payment_received', '=', True)]"/>
+                <separator/>
+                <filter name="transfer_date" string="Transfer Date" date="transfer_date"/>
+                <group>
+                    <filter name="group_by_state" string="Status" context="{'group_by': 'state'}"/>
+                    <filter name="group_by_stages" string="Stage" context="{'group_by': 'stages'}"/>
+                    <filter name="group_by_member" string="Member" context="{'group_by': 'membership_id'}"/>
+                    <filter name="group_by_transfer_date" string="Transfer Date" context="{'group_by': 'transfer_date'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- File Cancellation Application -->
+    <record id="real_estate.file_cancel_application_search" model="ir.ui.view">
+        <field name="name">real_estate file_cancel_application_search</field>
+        <field name="model">file.cancel.application</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="file_id"/>
+                <field name="membership_id"/>
+                <group>
+                    <filter name="group_by_state" string="Status" context="{'group_by': 'state'}"/>
+                    <filter name="group_by_cancel_type" string="Cancel Type" context="{'group_by': 'cancel_type'}"/>
+                    <filter name="group_by_transaction_type" string="Transaction Type" context="{'group_by': 'transaction_type'}"/>
+                    <filter name="group_by_member" string="Member" context="{'group_by': 'membership_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- File Refund -->
+    <record id="real_estate.file_refund_search" model="ir.ui.view">
+        <field name="name">real_estate file_refund_search</field>
+        <field name="model">file.refund</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="file_id"/>
+                <field name="membership_id"/>
+                <group>
+                    <filter name="group_by_state" string="Status" context="{'group_by': 'state'}"/>
+                    <filter name="group_by_transaction_type" string="Transaction Type" context="{'group_by': 'transaction_type'}"/>
+                    <filter name="group_by_deduction_type" string="Deduction Type" context="{'group_by': 'deduction_type'}"/>
+                    <filter name="group_by_member" string="Member" context="{'group_by': 'membership_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Unit Class (Type) -->
+    <record id="real_estate.unit_class_search" model="ir.ui.view">
+        <field name="name">real_estate unit_class_search</field>
+        <field name="model">unit.class</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="code"/>
+                <filter name="housing_society" string="Housing Society" domain="[('project_type', '=', 'housing_society')]"/>
+                <filter name="skyscraper" string="Skyscraper" domain="[('project_type', '=', 'skyscraper')]"/>
+                <group>
+                    <filter name="group_by_project_type" string="Project Type" context="{'group_by': 'project_type'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Legal Dispute -->
+    <record id="real_estate.legal_dispute_search" model="ir.ui.view">
+        <field name="name">real_estate legal_dispute_search</field>
+        <field name="model">legal.dispute</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="dispute_seq"/>
+                <field name="filed_by"/>
+                <field name="court"/>
+                <field name="case_type"/>
+                <field name="legal_team"/>
+                <field name="society_id" string="Society / Project"/>
+                <filter name="disputed" string="Marked Disputed" domain="[('mark_disputed', '=', True)]"/>
+                <separator/>
+                <filter name="dispute_date" string="Dispute Date" date="dispute_date"/>
+                <group>
+                    <filter name="group_by_state" string="Status" context="{'group_by': 'state'}"/>
+                    <filter name="group_by_court" string="Court" context="{'group_by': 'court'}"/>
+                    <filter name="group_by_society" string="Society / Project" context="{'group_by': 'society_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Predefine Plan -->
+    <record id="real_estate.predefine_plan_search" model="ir.ui.view">
+        <field name="name">real_estate predefine_plan_search</field>
+        <field name="model">predefine.plan</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="code"/>
+                <field name="unit_category_type_id"/>
+                <field name="interval_id"/>
+                <filter name="housing_society" string="Housing Society" domain="[('project_type', '=', 'housing_society')]"/>
+                <filter name="skyscraper" string="Skyscraper" domain="[('project_type', '=', 'skyscraper')]"/>
+                <group>
+                    <filter name="group_by_project_type" string="Project Type" context="{'group_by': 'project_type'}"/>
+                    <filter name="group_by_product" string="Product" context="{'group_by': 'unit_category_type_id'}"/>
+                    <filter name="group_by_interval" string="Interval" context="{'group_by': 'interval_id'}"/>
+                    <filter name="group_by_applicable" string="Applicable" context="{'group_by': 'applicable'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Charges Schedule -->
+    <record id="real_estate.file_charges_schedule_search" model="ir.ui.view">
+        <field name="name">real_estate file_charges_schedule_search</field>
+        <field name="model">file.charges.schedule</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="society_id" string="Society / Project"/>
+                <field name="phase_id" string="Phase / Building"/>
+                <filter name="housing_society" string="Housing Society" domain="[('project_type', '=', 'housing_society')]"/>
+                <filter name="skyscraper" string="Skyscraper" domain="[('project_type', '=', 'skyscraper')]"/>
+                <separator/>
+                <filter name="date_from" string="Date From" date="date_from"/>
+                <group>
+                    <filter name="group_by_applicable_on" string="Applicable On" context="{'group_by': 'applicable_on'}"/>
+                    <filter name="group_by_society" string="Society / Project" context="{'group_by': 'society_id'}"/>
+                    <filter name="group_by_phase" string="Phase / Building" context="{'group_by': 'phase_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Factor -->
+    <record id="real_estate.factor_form" model="ir.ui.view">
+        <field name="name">real_estate factor_form</field>
+        <field name="model">factor</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="percentage"/>
+                        </group>
+                        <group>
+                            <field name="product_id"/>
+                        </group>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="real_estate.factor_tree" model="ir.ui.view">
+        <field name="name">real_estate factor_tree</field>
+        <field name="model">factor</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="percentage"/>
+                <field name="product_id"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="real_estate.factor_search" model="ir.ui.view">
+        <field name="name">real_estate factor_search</field>
+        <field name="model">factor</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="product_id"/>
+                <group>
+                    <filter name="group_by_product" string="Product" context="{'group_by': 'product_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="real_estate.bulk_file_cancellation_search" model="ir.ui.view">
+        <field name="name">real_estate bulk_file_cancellation_search</field>
+        <field name="model">bulk.file.cancellation</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="society_id" string="Society"/>
+                <field name="phase_id" string="Phase"/>
+                <field name="sector_id" string="Sector"/>
+                <filter name="date" string="Date" date="date"/>
+                <group>
+                    <filter name="group_by_state" string="Status" context="{'group_by': 'state'}"/>
+                    <filter name="group_by_society_id" string="Society" context="{'group_by': 'society_id'}"/>
+                    <filter name="group_by_phase_id" string="Phase" context="{'group_by': 'phase_id'}"/>
+                    <filter name="group_by_sector_id" string="Sector" context="{'group_by': 'sector_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="real_estate.res_kin_request_search" model="ir.ui.view">
+        <field name="name">real_estate res_kin_request_search</field>
+        <field name="model">res.kin.request</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="file_id"/>
+                <filter name="appointment_date" string="Appointment Date" date="appointment_date"/>
+                <group>
+                    <filter name="group_by_state" string="Status" context="{'group_by': 'state'}"/>
+                    <filter name="group_by_transaction_type" string="Transaction Type" context="{'group_by': 'transaction_type'}"/>
+                    <filter name="group_by_file_id" string="File" context="{'group_by': 'file_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="real_estate.unit_bucket_search" model="ir.ui.view">
+        <field name="name">real_estate unit_bucket_search</field>
+        <field name="model">unit.bucket</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="code"/>
+                <filter name="housing_society" string="Housing Society" domain="[('project_type', '=', 'housing_society')]"/>
+                <filter name="skyscraper" string="Skyscraper" domain="[('project_type', '=', 'skyscraper')]"/>
+                <group>
+                    <filter name="group_by_project_type" string="Project Type" context="{'group_by': 'project_type'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="real_estate.predefine_remarks_search" model="ir.ui.view">
+        <field name="name">real_estate predefine_remarks_search</field>
+        <field name="model">predefine.remarks</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="external_notes"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="real_estate.street_type_search" model="ir.ui.view">
+        <field name="name">real_estate street_type_search</field>
+        <field name="model">street.type</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="code"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="real_estate.product_realestate_search" model="ir.ui.view">
+        <field name="name">real_estate product_realestate_search</field>
+        <field name="model">product.realestate</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="description"/>
+                <field name="product_id"/>
+                <field name="property_account_income_id"/>
+                <filter name="archived" string="Archived" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter name="group_by_type" string="Type" context="{'group_by': 'type'}"/>
+                    <filter name="group_by_product_id" string="Product" context="{'group_by': 'product_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="real_estate.tax_setup_search" model="ir.ui.view">
+        <field name="name">real_estate tax_setup_search</field>
+        <field name="model">tax.setup</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <group>
+                    <filter name="group_by_transaction_type" string="Transaction Type" context="{'group_by': 'transaction_type'}"/>
+                    <filter name="group_by_setup_for" string="Setup For" context="{'group_by': 'setup_for'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="real_estate.res_cnic_search" model="ir.ui.view">
+        <field name="name">real_estate res_cnic_search</field>
+        <field name="model">res.cnic</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="cnic"/>
+                <field name="name"/>
+                <field name="member_name"/>
+                <field name="father_spouse_cnic"/>
+                <field name="phone"/>
+                <field name="email"/>
+                <field name="member_id"/>
+                <field name="investor_id"/>
+                <field name="token_id"/>
+                <filter name="cnic_expiry_date" string="CNIC Expiry Date" date="cnic_expiry_date"/>
+                <group>
+                    <filter name="group_by_tax_status" string="Tax Status" context="{'group_by': 'tax_status'}"/>
+                    <filter name="group_by_member_id" string="Member" context="{'group_by': 'member_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="real_estate.street_search" model="ir.ui.view">
+        <field name="name">real_estate street_search</field>
+        <field name="model">street</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="code"/>
+                <field name="sector_id" string="Sector"/>
+                <field name="street_type"/>
+                <group>
+                    <filter name="group_by_sector_id" string="Sector" context="{'group_by': 'sector_id'}"/>
+                    <filter name="group_by_street_type" string="Street Type" context="{'group_by': 'street_type'}"/>
+                    <filter name="group_by_company_id" string="Company" context="{'group_by': 'company_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="real_estate.file_merger_request_search" model="ir.ui.view">
+        <field name="name">real_estate file_merger_request_search</field>
+        <field name="model">file.merger.request</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="file_id"/>
+                <field name="membership_id"/>
+                <field name="membership_source_id"/>
+                <field name="membership_target_id"/>
+                <field name="cnic"/>
+                <field name="tar_member_cnic"/>
+                <filter name="archived" string="Archived" domain="[('active', '=', False)]"/>
+                <separator/>
+                <filter name="appointment_date" string="Appointment Date" date="appointment_date"/>
+                <group>
+                    <filter name="group_by_state" string="Status" context="{'group_by': 'state'}"/>
+                    <filter name="group_by_merger_type" string="Merger Type" context="{'group_by': 'merger_type'}"/>
+                    <filter name="group_by_membership_id" string="Member" context="{'group_by': 'membership_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="real_estate.file_registry_request_search" model="ir.ui.view">
+        <field name="name">real_estate file_registry_request_search</field>
+        <field name="model">file.registry.request</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="file_id"/>
+                <field name="membership_id"/>
+                <field name="transferee_partner_id"/>
+                <field name="transferee_name"/>
+                <field name="transferee_cnic_number"/>
+                <group>
+                    <filter name="group_by_state" string="Status" context="{'group_by': 'state'}"/>
+                    <filter name="group_by_transfer_type" string="Transfer Type" context="{'group_by': 'transfer_type'}"/>
+                    <filter name="group_by_transaction_type" string="Transaction Type" context="{'group_by': 'transaction_type'}"/>
+                    <filter name="group_by_membership_id" string="Member" context="{'group_by': 'membership_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+</odoo>

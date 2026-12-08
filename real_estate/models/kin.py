@@ -7,6 +7,7 @@ from odoo.exceptions import AccessError, UserError, ValidationError
 
 class Kin(models.Model):
     _name = 'res.kin'
+    _inherit = ['mail.thread', 'mail.activity.mixin']
     _description = "Kin"
 
     name = fields.Char('Name')

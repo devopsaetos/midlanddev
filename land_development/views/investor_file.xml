@@ -203,6 +203,7 @@
 <!--                        <field name="activity_ids" widget="mail_activity"/>-->
 <!--                        <field name="message_ids" widget="mail_thread"/>-->
 <!--                    </div>-->
+                    <chatter/>
                 </form>
             </field>
         </record>
@@ -270,7 +271,7 @@
                 ('project_type','in',['skyscraper', False])
                 ]
             </field>
-            <field name="context">{'current_view': 'building', 'default_project_type': 'skyscraper', 'search_default_group_by_investor_id': 1}</field>
+            <field name="context">{'project_labels_view_ref': 'skyscraper', 'current_view': 'building', 'default_project_type': 'skyscraper', 'search_default_group_by_investor_id': 1}</field>
             <field name="search_view_id" ref="land_development.investor_file_search"/>
             <field name="view_ids" eval="[(5, 0, 0),
                 (0, 0, {'view_mode': 'list', 'view_id': ref('land_development.investor_file_tree')}),

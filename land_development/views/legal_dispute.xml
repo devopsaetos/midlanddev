@@ -65,6 +65,7 @@
                     </page>
                 </notebook>
                 </sheet>
+                <chatter/>
             </form>
         </field>
     </record>
@@ -91,7 +92,7 @@
                 ('project_type','in',['skyscraper', False])
                 ]
         </field>
-        <field name="context">{'default_project_type':'skyscraper', 'current_view': 'building'}</field>
+        <field name="context">{'project_labels_view_ref': 'skyscraper', 'default_project_type':'skyscraper', 'current_view': 'building'}</field>
         <field name="view_ids" eval="[(5, 0, 0),
             (0, 0, {'view_mode': 'list', 'view_id': ref('land_development.legal_dispute_tree')}),
             (0, 0, {'view_mode': 'form', 'view_id': ref('land_development.legal_dispute_form')}),

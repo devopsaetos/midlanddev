@@ -660,6 +660,31 @@
                     <field name="tracking_id"/>
                     <field name="email"/>
                     <field name="biometric"/>
+                    <field name="city_id"/>
+                    <field name="user_id"/>
+                    <filter name="housing_society" string="Housing Society" domain="[('project_type', '=', 'housing_society')]"/>
+                    <filter name="skyscraper" string="Skyscraper" domain="[('project_type', '=', 'skyscraper')]"/>
+                    <separator/>
+                    <filter name="individual" string="Individual" domain="[('company_type', '=', 'person')]"/>
+                    <filter name="company" string="Company" domain="[('company_type', '=', 'company')]"/>
+                    <filter name="joint_owner" string="Joint Owner" domain="[('company_type', '=', 'aop')]"/>
+                    <separator/>
+                    <filter name="filer" string="Filer" domain="[('tax_status', '=', 'filer')]"/>
+                    <filter name="non_filer" string="Non-Filer" domain="[('tax_status', '=', 'non_filer')]"/>
+                    <separator/>
+                    <filter name="biometric_done" string="Biometric Done" domain="[('biometric', '=', True)]"/>
+                    <filter name="cnic_expiry" string="ID Expiry Date" date="cnic_expiry_date"/>
+                    <separator/>
+                    <filter name="archived" string="Archived" domain="[('active', '=', False)]"/>
+                    <group>
+                        <filter name="group_by_company_type" string="Company Type" context="{'group_by': 'company_type'}"/>
+                        <filter name="group_by_project_type" string="Project Type" context="{'group_by': 'project_type'}"/>
+                        <filter name="group_by_city" string="City" context="{'group_by': 'city_id'}"/>
+                        <filter name="group_by_tax_status" string="Tax Status" context="{'group_by': 'tax_status'}"/>
+                        <filter name="group_by_gender" string="Gender" context="{'group_by': 'gender'}"/>
+                        <filter name="group_by_user" string="Salesperson" context="{'group_by': 'user_id'}"/>
+                        <filter name="group_by_company" string="Company" context="{'group_by': 'company_id'}"/>
+                    </group>
                 </search>
             </field>
         </record>

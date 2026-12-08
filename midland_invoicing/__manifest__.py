@@ -2,7 +2,7 @@
 {
     'name': 'Midland Invoicing',
     'website': "https://www.aetostechnology.com",
-    'version': '19.0.1.0.4',
+    'version': '19.0.1.0.5',
     'category': 'Real Estate',
     'author': "Hassan Raza, Mubeen Amanat, Ateeb Shahid Baig",
     'license': 'OEEL-1',
@@ -21,6 +21,7 @@
         'views/file_ext_views.xml',
         'views/investment_ext_views.xml',
         'views/res_investor_views.xml',
+        'views/search_views.xml',
         'views/menuitems.xml',
     ],
     'application': True,

@@ -14,7 +14,7 @@
     'website': "https://www.aetostechnology.com",
 
     'category': 'real_estate',
-    'version': '19.0.1.0.0',
+    'version': '19.0.1.0.1',
     'depends': ['real_estate'],
 
     'data': [
@@ -27,6 +27,7 @@
         'views/allotment_batch.xml',
         'wizard/allotment.xml',
         'views/document_issuance.xml',
-        'views/file_allotment_application.xml'
+        'views/file_allotment_application.xml',
+        'views/search_views.xml'
     ],
 }

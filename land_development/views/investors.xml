@@ -230,7 +230,7 @@
             <field name="res_model">res.member</field>
             <field name="domain">[('is_investor','=',1),('project_type','in',['skyscraper', False])]</field>
             <field name="context">
-                {
+                {'project_labels_view_ref': 'skyscraper', 
                 'default_is_investor':1,
                 'default_project_type':'skyscraper',
                 'current_view': 'building'

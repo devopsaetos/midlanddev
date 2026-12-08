@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Search views for the Real Estate Invoicing menus. -->
+
+    <record id="midland_invoice_view_search" model="ir.ui.view">
+        <field name="name">midland.invoice.search</field>
+        <field name="model">midland.invoice</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" string="Invoice Number"/>
+                <field name="member_id" string="Customer"/>
+                <field name="dealer_id"/>
+                <field name="file_ids" string="File"/>
+                <field name="investor_file_id"/>
+                <field name="investment_id"/>
+                <field name="ref"/>
+                <field name="payment_no"/>
+                <field name="jv_id"/>
+                <filter name="draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+                <filter name="posted" string="Posted" domain="[('state', '=', 'posted')]"/>
+                <filter name="cancelled" string="Cancelled" domain="[('state', '=', 'cancelled')]"/>
+                <separator/>
+                <filter name="not_paid" string="Not Paid" domain="[('payment_state', '=', 'not_paid')]"/>
+                <filter name="partial" string="Partially Paid" domain="[('payment_state', '=', 'partial')]"/>
+                <filter name="paid" string="Paid" domain="[('payment_state', '=', 'paid')]"/>
+                <separator/>
+                <filter name="customer_invoice" string="Customer Invoices" domain="[('move_type', '=', 'out_invoice')]"/>
+                <filter name="credit_note" string="Credit Notes" domain="[('move_type', '=', 'out_refund')]"/>
+                <separator/>
+                <filter name="advance_payment" string="Advance Payment" domain="[('is_advance_payment', '=', True)]"/>
+                <filter name="maintenance_batch" string="Maintenance Batch" domain="[('is_maintenance_batch', '=', True)]"/>
+                <separator/>
+                <filter name="invoice_date" string="Invoice Date" date="invoice_date"/>
+                <group>
+                    <filter name="group_member" string="Customer" context="{'group_by': 'member_id'}"/>
+                    <filter name="group_dealer" string="Dealer" context="{'group_by': 'dealer_id'}"/>
+                    <filter name="group_type" string="Invoice Type" context="{'group_by': 'property_invoice_type'}"/>
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                    <filter name="group_payment_state" string="Payment Status" context="{'group_by': 'payment_state'}"/>
+                    <filter name="group_file" string="File" context="{'group_by': 'file_ids'}"/>
+                    <filter name="group_branch" string="Branch" context="{'group_by': 'branch_id'}"/>
+                    <filter name="group_invoice_date" string="Invoice Date" context="{'group_by': 'invoice_date'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="midland_payment_view_search" model="ir.ui.view">
+        <field name="name">midland.payment.search</field>
+        <field name="model">midland.payment</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" string="Payment Reference"/>
+                <field name="member_id" string="Customer"/>
+                <field name="dealer_id"/>
+                <field name="file_id"/>
+                <field name="investment_id"/>
+                <field name="journal_id"/>
+                <field name="reference"/>
+                <field name="recovery_reference"/>
+                <field name="remarks"/>
+                <filter name="draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+                <filter name="confirmed" string="Confirmed" domain="[('state', '=', 'confirmed')]"/>
+                <filter name="cancelled" string="Cancelled" domain="[('state', '=', 'cancelled')]"/>
+                <separator/>
+                <filter name="member_payment" string="Member" domain="[('payment_for', '=', 'member')]"/>
+                <filter name="investor_payment" string="Investor" domain="[('payment_for', '=', 'investor')]"/>
+                <separator/>
+                <filter name="on_account" string="On Account" domain="[('payment_nature', '=', 'on_account')]"/>
+                <filter name="sub_dealer_payment" string="Sub Dealer Payment" domain="[('is_sub_dealer_payment', '=', True)]"/>
+                <separator/>
+                <filter name="date" string="Date" date="date"/>
+                <group>
+                    <filter name="group_member" string="Customer" context="{'group_by': 'member_id'}"/>
+                    <filter name="group_dealer" string="Dealer" context="{'group_by': 'dealer_id'}"/>
+                    <filter name="group_journal" string="Payment Journal" context="{'group_by': 'journal_id'}"/>
+                    <filter name="group_mode" string="Mode Of Payment" context="{'group_by': 'mode_of_payments'}"/>
+                    <filter name="group_payment_for" string="Payment For" context="{'group_by': 'payment_for'}"/>
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                    <filter name="group_branch" string="Branch" context="{'group_by': 'branch_id'}"/>
+                    <filter name="group_date" string="Date" context="{'group_by': 'date'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="dealer_confirmation_view_search" model="ir.ui.view">
+        <field name="name">dealer.confirmation.search</field>
+        <field name="model">dealer.confirmation</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="dealer_id"/>
+                <field name="investment_id"/>
+                <field name="journal_id"/>
+                <field name="jv_id"/>
+                <filter name="draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+                <filter name="confirmed" string="Confirmed" domain="[('state', '=', 'confirmed')]"/>
+                <separator/>
+                <filter name="date" string="Date" date="date"/>
+                <group>
+                    <filter name="group_dealer" string="Dealer" context="{'group_by': 'dealer_id'}"/>
+                    <filter name="group_investment" string="Deal" context="{'group_by': 'investment_id'}"/>
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                    <filter name="group_date" string="Date" context="{'group_by': 'date'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+</odoo>

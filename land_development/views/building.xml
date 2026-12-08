@@ -140,6 +140,7 @@
                             </page>
                         </notebook>
                     </sheet>
+                    <chatter/>
                 </form>
             </field>
         </record>
@@ -200,7 +201,7 @@
                 ]
             </field>
             <field name="context">
-                {
+                {'project_labels_view_ref': 'skyscraper', 
                     'default_is_society':1,
                     'default_project_type':'skyscraper',
                     'current_view': 'building'
@@ -233,7 +234,7 @@
                 ]
             </field>
             <field name="context">
-                {
+                {'project_labels_view_ref': 'skyscraper', 
                     'default_is_society':0,
                     'search_default_building':1,
                     'default_project_type':'skyscraper',

@@ -258,7 +258,7 @@
         <field name="name">Token</field>
         <field name="res_model">token.money</field>
         <field name="domain">[('project_type','in',['skyscraper', False]), ('party_type','=','member')]</field>
-        <field name="context">{'default_from_crm':0, 'current_view': 'building', 'default_project_type': 'skyscraper'}</field>
+        <field name="context">{'project_labels_view_ref': 'skyscraper', 'default_from_crm':0, 'current_view': 'building', 'default_project_type': 'skyscraper'}</field>
         <field name="view_mode">list,form</field>
         <field name="view_ids" eval="[(5, 0, 0),
                 (0, 0, {'view_mode': 'list', 'view_id': ref('land_development.validate_token_money_tree')}),
@@ -295,7 +295,7 @@
         <field name="name">Investor Token</field>
         <field name="res_model">token.money</field>
         <field name="domain">[('party_type','=','investor')]</field>
-        <field name="context">{'default_party_type': 'investor', 'current_view': 'building'}</field>
+        <field name="context">{'project_labels_view_ref': 'skyscraper', 'default_party_type': 'investor', 'current_view': 'building'}</field>
         <field name="view_mode">list,form</field>
         <field name="view_ids" eval="[(5, 0, 0),
                 (0, 0, {'view_mode': 'list', 'view_id': ref('land_development.investor_token_money_tree')}),

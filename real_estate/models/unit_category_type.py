@@ -3,6 +3,7 @@ from odoo import models, fields, api
 
 class UnitCategoryType(models.Model):
     _name = 'unit.category.type'
+    _inherit = ['mail.thread', 'mail.activity.mixin']
     _description = 'Unit Category Type'
 
     project_type = fields.Selection([

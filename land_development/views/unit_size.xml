@@ -77,7 +77,7 @@
             (0, 0, {'view_mode': 'form', 'view_id': ref('land_development.unit_size_form')}),
             ]"
             />
-            <field name="context">{'current_view': 'building', 'default_project_type':'skyscraper'}</field>
+            <field name="context">{'project_labels_view_ref': 'skyscraper', 'current_view': 'building', 'default_project_type':'skyscraper'}</field>
         </record>
 
         <menuitem

@@ -112,6 +112,7 @@
 <!--                        <field name="activity_ids" widget="mail_activity"/>-->
 <!--                        <field name="message_ids" widget="mail_thread"/>-->
 <!--                    </div>-->
+                    <chatter/>
                 </form>
             </field>
         </record>
@@ -172,7 +173,7 @@
             </field>
 <!--            <field name="search_view_id" ref="land_development.sector_search"/>-->
             <field name="context">
-                {
+                {'project_labels_view_ref': 'skyscraper', 
                     'search_default_group_by_society_id': 1,
                     'search_default_group_by_phase_id': 1,
                     'default_project_type':'skyscraper',

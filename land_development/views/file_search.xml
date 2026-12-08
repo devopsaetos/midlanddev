@@ -296,7 +296,7 @@
             <field name="view_mode">form</field>
             <field name="view_id" ref="land_development.file_search_form"/>
             <field name="target">new</field>
-            <field name="context">{'current_view': 'building'}</field>
+            <field name="context">{'project_labels_view_ref': 'skyscraper', 'current_view': 'building'}</field>
         </record>
 
         <menuitem

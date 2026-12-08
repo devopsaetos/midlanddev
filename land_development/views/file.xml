@@ -675,6 +675,7 @@
                     <!--                        <field name="activity_ids" widget="mail_activity"/>-->
                     <!--                        <field name="message_ids" widget="mail_thread"/>-->
                     <!--                    </div>-->
+                    <chatter/>
                 </form>
             </field>
         </record>
@@ -739,7 +740,7 @@
             <field name="name">File Management</field>
             <field name="res_model">file</field>
 
-            <field name="context">{'default_from_member': 'False', 'current_view': 'building', 'default_project_type':
+            <field name="context">{'project_labels_view_ref': 'skyscraper', 'default_from_member': 'False', 'current_view': 'building', 'default_project_type':
                 'skyscraper'}
             </field>
             <field name="domain">

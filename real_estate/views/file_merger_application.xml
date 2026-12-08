@@ -90,8 +90,15 @@
             <field name="model">plot.merger.application</field>
             <field name="arch" type="xml">
                 <search>
-                    <field name="name" force_save="1"/>
-                    <field name="membership_id"/>
+                <field name="name"/>
+                <field name="membership_id"/>
+                <field name="membership_merge_to_id"/>
+                <field name="file_merger_request_id"/>
+                <group>
+                    <filter name="group_by_merger_status" string="Merger Status" context="{'group_by': 'merger_status'}"/>
+                    <filter name="group_by_membership_id" string="Member" context="{'group_by': 'membership_id'}"/>
+                    <filter name="group_by_company_id" string="Company" context="{'group_by': 'company_id'}"/>
+                </group>
                 </search>
             </field>
         </record>

@@ -82,6 +82,7 @@
 <!--                        <field name="activity_ids" widget="mail_activity"/>-->
 <!--                        <field name="message_ids" widget="mail_thread"/>-->
 <!--                    </div>-->
+                    <chatter/>
                 </form>
             </field>
         </record>
@@ -132,7 +133,7 @@
                     ('project_type','in',['skyscraper', False])
                 ]
             </field>
-            <field name="context">{'current_view': 'building', 'default_project_type':'skyscraper'}</field>
+            <field name="context">{'project_labels_view_ref': 'skyscraper', 'current_view': 'building', 'default_project_type':'skyscraper'}</field>
         </record>
 
         <menuitem

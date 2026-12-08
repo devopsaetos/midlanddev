@@ -42,8 +42,15 @@
             <field name="priority">1</field>
             <field name="arch" type="xml">
                 <search>
-                    <field name="name"/>
-                    <field name="code"/>
+                <field name="name"/>
+                <field name="code"/>
+                <field name="plot_category_id"/>
+                <filter name="housing_society" string="Housing Society" domain="[('project_type', '=', 'housing_society')]"/>
+                <filter name="skyscraper" string="Skyscraper" domain="[('project_type', '=', 'skyscraper')]"/>
+                <group>
+                    <filter name="group_by_project_type" string="Project Type" context="{'group_by': 'project_type'}"/>
+                    <filter name="group_by_plot_category_id" string="Category" context="{'group_by': 'plot_category_id'}"/>
+                </group>
                 </search>
             </field>
         </record>

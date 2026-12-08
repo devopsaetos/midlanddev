@@ -12,7 +12,7 @@
     'author': "Hassan Raza, Mubeen Amanat, Ateeb Shahid Baig",
     'website': "https://www.aetostechnology.com",
     'category': 'Sales/Real Estate',
-    'version': '19.0.1.0.9',
+    'version': '19.0.1.0.10',
     'license': 'OEEL-1',
     'pre_init_hook': 'pre_init_hook',
 
@@ -124,6 +124,7 @@
         # 'views/file_charges_schedule.xml',
         'views/discount_policy.xml',
         'wizard/installment_invoice_wizard.xml',
+        'views/search_views.xml',
     ],
     'assets': {
         'web.assets_backend': [

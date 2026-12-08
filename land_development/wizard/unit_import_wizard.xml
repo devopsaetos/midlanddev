@@ -29,6 +29,7 @@
             <field name="res_model">land.development.unit.import</field>
             <field name="view_mode">form</field>
             <field name="target">new</field>
+            <field name="context">{'project_labels_view_ref': 'skyscraper'}</field>
         </record>
 
         <menuitem id="menu_unit_import_wizard"

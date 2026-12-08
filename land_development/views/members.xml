@@ -429,7 +429,7 @@
             <field name="res_model">res.member</field>
             <field name="domain">[]</field>
             <field name="context">
-                {
+                {'project_labels_view_ref': 'skyscraper', 
                 'default_project_type': 'skyscraper',
                 'current_view': 'building'
                 }

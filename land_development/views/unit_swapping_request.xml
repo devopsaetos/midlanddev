@@ -296,7 +296,7 @@
             ]"
             />
             <field name="search_view_id" ref="real_estate.unit_swapping_request_search"/>
-            <field name="context">{'current_view': 'buildings'}</field>
+            <field name="context">{'project_labels_view_ref': 'skyscraper', 'current_view': 'buildings'}</field>
         </record>
 
         <menuitem

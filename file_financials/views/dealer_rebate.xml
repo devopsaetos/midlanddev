@@ -83,9 +83,15 @@
             <field name="priority">1</field>
             <field name="arch" type="xml">
                 <search>
-                    <field name="name"/>
-                    <field name="effective_from"/>
-                    <field name="effective_to"/>
+                <field name="policy_name"/>
+                <field name="name"/>
+                <field name="effective_from"/>
+                <field name="effective_to"/>
+                <filter name="effective_from" string="Effective From" date="effective_from"/>
+                <group>
+                    <filter name="group_by_state" string="Status" context="{'group_by': 'state'}"/>
+                    <filter name="group_by_company_id" string="Company" context="{'group_by': 'company_id'}"/>
+                </group>
                 </search>
             </field>
         </record>

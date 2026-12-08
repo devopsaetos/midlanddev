@@ -13,7 +13,7 @@
     'author': "Hassan Raza, Mubeen Amanat, Ateeb Shahid Baig",
     'website': "https://www.aetostechnology.com",
     'category': 'Real Estate',
-    'version': '19.0.1.0.5',
+    'version': '19.0.1.0.6',
 
     'depends': [
         'crm',
@@ -52,6 +52,7 @@
         'views/plot_merger_application_view.xml',
         'views/plot_merger_view.xml',
         'views/plot_inventory.xml',
+        'views/search_views.xml',
         # Wizards
         'wizards/document_printing_wizard.xml',
         'wizards/investment_rebate_wizard.xml',

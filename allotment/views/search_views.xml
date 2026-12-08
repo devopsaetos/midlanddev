@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Search views for the Allotment menus that had none. -->
+
+    <record id="allotment.allotment_batch_search" model="ir.ui.view">
+        <field name="name">allotment allotment_batch_search</field>
+        <field name="model">allotment.batch</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="sector_id" string="Sector"/>
+                <field name="batch_responsibe_id"/>
+                <field name="approved_responsibe_id"/>
+                <field name="printed_responsibe_id"/>
+                <filter name="date" string="Date" date="date"/>
+                <filter name="issued_date" string="Issued Date" date="issued_date"/>
+                <group>
+                    <filter name="group_by_state" string="Status" context="{'group_by': 'state'}"/>
+                    <filter name="group_by_sector_id" string="Sector" context="{'group_by': 'sector_id'}"/>
+                    <filter name="group_by_batch_responsibe_id" string="Responsible" context="{'group_by': 'batch_responsibe_id'}"/>
+                    <filter name="group_by_company_id" string="Company" context="{'group_by': 'company_id'}"/>
+                    <filter name="group_by_date" string="Date" context="{'group_by': 'date'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="allotment.document_issuance_search" model="ir.ui.view">
+        <field name="name">allotment document_issuance_search</field>
+        <field name="model">document.issuance</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="files_id"/>
+                <field name="member_id"/>
+                <field name="received_by"/>
+                <field name="receiver_cnic"/>
+                <filter name="received_date" string="Received Date" date="received_date"/>
+                <group>
+                    <filter name="group_by_state" string="Status" context="{'group_by': 'state'}"/>
+                    <filter name="group_by_document_type" string="Document Type" context="{'group_by': 'document_type'}"/>
+                    <filter name="group_by_member_id" string="Member" context="{'group_by': 'member_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="allotment.printing_history_search" model="ir.ui.view">
+        <field name="name">allotment printing_history_search</field>
+        <field name="model">printing.history</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="file_id"/>
+                <field name="document_type"/>
+                <field name="print_by"/>
+                <filter name="print_date" string="Print Date" date="print_date"/>
+                <group>
+                    <filter name="group_by_document_type" string="Document Type" context="{'group_by': 'document_type'}"/>
+                    <filter name="group_by_print_by" string="Printed By" context="{'group_by': 'print_by'}"/>
+                    <filter name="group_by_print_date" string="Print Date" context="{'group_by': 'print_date'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="allotment.print_queue_search" model="ir.ui.view">
+        <field name="name">allotment print_queue_search</field>
+        <field name="model">print.queue</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="batch_id"/>
+                <field name="transaction_ref"/>
+                <field name="sector_id" string="Sector"/>
+                <field name="transfer_application_id"/>
+                <group>
+                    <filter name="group_by_state" string="Status" context="{'group_by': 'state'}"/>
+                    <filter name="group_by_document_type" string="Document Type" context="{'group_by': 'document_type'}"/>
+                    <filter name="group_by_allotment" string="Allotment" context="{'group_by': 'allotment'}"/>
+                    <filter name="group_by_batch_id" string="Batch" context="{'group_by': 'batch_id'}"/>
+                    <filter name="group_by_sector_id" string="Sector" context="{'group_by': 'sector_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="allotment.file_allotment_application_search" model="ir.ui.view">
+        <field name="name">allotment file_allotment_application_search</field>
+        <field name="model">file.allotment.application</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="file_id"/>
+                <field name="membership_id"/>
+                <filter name="payment_received" string="Payment Received" domain="[('payment_received', '=', True)]"/>
+                <group>
+                    <filter name="group_by_state" string="Status" context="{'group_by': 'state'}"/>
+                    <filter name="group_by_membership_id" string="Member" context="{'group_by': 'membership_id'}"/>
+                    <filter name="group_by_company_id" string="Company" context="{'group_by': 'company_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+</odoo>

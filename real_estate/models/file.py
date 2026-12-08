@@ -2444,6 +2444,14 @@ class FilePayment(models.Model):
 
 class InstallmentPlan(models.Model):
     _name = 'installment.plan'
+    _inherit = ['mail.thread', 'mail.activity.mixin']
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        # installment lines are generated in bulk for every file/deal: having a
+        # chatter must not add a follower row and a "created" note per line.
+        return super(InstallmentPlan, self.with_context(
+            mail_create_nosubscribe=True, mail_create_nolog=True)).create(vals_list)
 
     _rec_name = 'date'
     _description = "Installment Plan"
@@ -2603,6 +2611,7 @@ class InstallmentPlan(models.Model):
 
 class PaymentInterval(models.Model):
     _name = 'payment.interval'
+    _inherit = ['mail.thread', 'mail.activity.mixin']
     _rec_name = 'name'
     _description = "Payment Interval"
 
