@@ -1,6 +1,6 @@
 {
     'name': 'Construction Reports',
-    'version': '19.0.1.2.2',
+    'version': '19.0.1.2.3',
     'category': 'Construction',
     'summary': 'Project cost summary, task-wise cost, contractor ledger, PO register and vendor bill reports',
     'author': "Hassan Raza, Mubeen Amanat, Ateeb Shahid Baig",
@@ -13,7 +13,6 @@
         'construction_po_bridge',
         'purchase',
         'account',
-        'sahar_custom_reports',
     ],
     'data': [
         'security/ir.model.access.csv',

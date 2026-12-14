@@ -1,6 +1,6 @@
 {
     'name': 'Construction Inspection',
-    'version': '19.0.1.0.1',
+    'version': '19.0.1.0.2',
     'category': 'Construction',
     'summary': 'Inspections for construction projects and tasks (types, results, checklist lines, photos, PDF)',
     'author': "Hassan Raza, Mubeen Amanat, Ateeb Shahid Baig",
@@ -9,7 +9,6 @@
     'depends': [
         'project',
         'construction_costing',
-        'sahar_custom_reports',  # Sahar letterhead + paper format of the Inspection PDF
     ],
     'data': [
         'security/ir.model.access.csv',

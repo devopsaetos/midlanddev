@@ -1,6 +1,6 @@
 {
     'name': 'Construction Costing',
-    'version': '19.0.1.0.1',
+    'version': '19.0.1.0.2',
     'category': 'Construction',
     'summary': 'Construction job costing and cost sheet management',
     'author': "Hassan Raza, Mubeen Amanat, Ateeb Shahid Baig",
@@ -22,6 +22,7 @@
         'views/project_task.xml',
         'views/project_project_views.xml',
         'views/timesheet_views.xml',
+        'report/report_header.xml',
     ],
     'installable': True,
     'application': False,

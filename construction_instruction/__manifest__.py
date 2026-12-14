@@ -1,6 +1,6 @@
 {
     'name': 'Construction Instruction',
-    'version': '19.0.1.0.2',
+    'version': '19.0.1.0.3',
     'category': 'Construction',
     'summary': 'Work instructions and quality checklists on construction tasks',
     'author': "Hassan Raza, Mubeen Amanat, Ateeb Shahid Baig",
@@ -9,7 +9,6 @@
     'depends': [
         'project',
         'construction_costing',
-        'sahar_custom_reports',  # Sahar letterhead + paper format of the Instruction PDF
     ],
     'data': [
         'security/ir.model.access.csv',

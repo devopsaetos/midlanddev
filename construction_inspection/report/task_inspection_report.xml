@@ -48,7 +48,7 @@
                     .sign-gap { display: table-cell; width: 5.6%; }
                 </style>
 
-                <t t-call="sahar_custom_reports.sahar_doc_header">
+                <t t-call="construction_costing.construction_doc_header">
                     <t t-set="company" t-value="o.company_id"/>
                 </t>
                 <div class="doc-title">INSPECTION REPORT</div>
@@ -187,7 +187,7 @@
         <field name="print_report_name">'Inspection - %s' % (object.reference or object.name)</field>
         <field name="binding_model_id" ref="model_task_inspection"/>
         <field name="binding_type">report</field>
-        <field name="paperformat_id" ref="sahar_custom_reports.paperformat_custom_invoice"/>
+        <field name="paperformat_id" ref="construction_costing.paperformat_construction_a4"/>
     </record>
 
 </odoo>

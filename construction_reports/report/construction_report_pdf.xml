@@ -23,7 +23,7 @@
                 <t t-set="td" t-value="'padding:4px; border-bottom:1px solid #b7c9c9;'"/>
                 <t t-call="web.basic_layout">
                     <div class="header">
-                        <t t-call="sahar_custom_reports.sahar_doc_header">
+                        <t t-call="construction_costing.construction_doc_header">
                             <t t-set="company" t-value="wiz.company_id"/>
                             <t t-set="f" t-value="1"/><t t-set="ml" t-value="3.2"/><t t-set="mr" t-value="3.2"/><t t-set="mt" t-value="0"/>
                             <t t-set="gap" t-value="'8px'"/>

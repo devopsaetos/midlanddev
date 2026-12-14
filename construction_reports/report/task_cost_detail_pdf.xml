@@ -13,7 +13,7 @@
                 <t t-set="pill" t-value="{'ok': 'color:#2f7d4f; background:#e4f3ea;', 'near': 'color:#9a6a00; background:#fbf0d6;', 'over': 'color:#b3362c; background:#fbe5e2;', 'nobudget': 'color:#b3362c; background:#fbe5e2;', 'idle': 'color:#6b7778; background:#eef1f1;'}"/>
                 <t t-call="web.basic_layout">
                     <div class="header">
-                        <t t-call="sahar_custom_reports.sahar_doc_header">
+                        <t t-call="construction_costing.construction_doc_header">
                             <t t-set="company" t-value="wiz.company_id"/>
                             <t t-set="f" t-value="1"/><t t-set="ml" t-value="3.2"/><t t-set="mr" t-value="3.2"/><t t-set="mt" t-value="0"/>
                             <t t-set="gap" t-value="'8px'"/>
