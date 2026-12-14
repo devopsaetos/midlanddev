@@ -1,4 +1,4 @@
-from odoo import api, fields, models
+from odoo import _, api, fields, models
 
 
 class StockTransaction(models.Model):
@@ -7,9 +7,17 @@ class StockTransaction(models.Model):
     project_id = fields.Many2one('project.project', string='Project')
     task_id = fields.Many2one('project.task', string='Task')
 
+    def _form_missing(self):
+        missing = super()._form_missing()
+        if self.project_id and not self.task_id:
+            missing.append(_('Task (the Project is set)'))
+        return missing
+
     @api.onchange('project_id')
     def _onchange_project_id(self):
-        self.task_id = False
+        # keep the task (e.g. opened from the task's "Create" button) unless it belongs to another project
+        if self.task_id and self.task_id.project_id != self.project_id:
+            self.task_id = False
         return {'domain': {'task_id': [('project_id', '=', self.project_id.id)]}}
 
     def action_create_moves(self):
@@ -51,7 +59,7 @@ class StockTransactionLine(models.Model):
         'task.cost.sheet',
         string='Cost Sheet',
         store=True,
-        domain="[('task_id', '=', parent.task_id)]",
+        domain="[('project_id', '=?', parent.project_id), ('task_id', '=', parent.task_id)]",
     )
 
     @api.onchange('task_cost_sheet_id')

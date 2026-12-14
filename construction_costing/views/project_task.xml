@@ -1,28 +1,54 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
 
-    <record id="view_task_form_cost_sheet_ext" model="ir.ui.view">
-        <field name="name">project.task.form.cost.sheet</field>
+    <!-- Task kanban: Cost Sheet badge on every card -->
+    <record id="view_task_kanban_cost_sheet" model="ir.ui.view">
+        <field name="name">project.task.kanban.cost.sheet</field>
         <field name="model">project.task</field>
-        <field name="inherit_id" ref="project.view_task_form2"/>
+        <field name="inherit_id" ref="project.view_task_kanban"/>
         <field name="arch" type="xml">
-            <!-- "Create Cost Sheet" button in the task header -->
-            <header position="inside">
-                <button name="action_create_costsheet"
-                        string="Create Cost Sheet"
-                        type="object"
-                        class="btn-primary"
-                        invisible="cost_sheet_count > 0"/>
-            </header>
-            <!-- Stat button in the top-right button box -->
-            <div name="button_box" position="inside">
-                <button class="oe_stat_button" type="object"
-                        name="button_view_costsheet"
-                        invisible="cost_sheet_count == 0"
-                        icon="fa-usd">
-                    <field name="cost_sheet_count" widget="statinfo" string="Cost Sheets"/>
-                </button>
-            </div>
+            <templates position="before">
+                <field name="has_cost_sheet"/>
+                <field name="cost_sheet_label"/>
+            </templates>
+            <xpath expr="//t[@t-name='card']//field[@name='tag_ids']" position="after">
+                <div class="mt-1">
+                    <span t-if="record.has_cost_sheet.raw_value" class="badge text-bg-success" title="Cost Sheet">
+                        <i class="fa fa-usd me-1" aria-hidden="true"/><t t-esc="record.cost_sheet_label.value"/>
+                    </span>
+                    <span t-else="" class="badge text-bg-light border text-muted">No Cost Sheet</span>
+                </div>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Task list: Cost Sheet column -->
+    <record id="view_task_tree_cost_sheet" model="ir.ui.view">
+        <field name="name">project.task.list.cost.sheet</field>
+        <field name="model">project.task</field>
+        <field name="inherit_id" ref="project.view_task_tree2"/>
+        <field name="arch" type="xml">
+            <field name="stage_id" position="after">
+                <field name="cost_sheet_label" string="Cost Sheet" optional="show"/>
+                <field name="has_cost_sheet" optional="hide"/>
+            </field>
+        </field>
+    </record>
+
+    <!-- Task search: With / Without Cost Sheet, group by -->
+    <record id="view_task_search_cost_sheet" model="ir.ui.view">
+        <field name="name">project.task.search.cost.sheet</field>
+        <field name="model">project.task</field>
+        <field name="inherit_id" ref="project.view_task_search_form"/>
+        <field name="arch" type="xml">
+            <filter name="open_tasks" position="after">
+                <separator/>
+                <filter string="With Cost Sheet" name="with_cost_sheet" domain="[('has_cost_sheet', '=', True)]"/>
+                <filter string="Without Cost Sheet" name="without_cost_sheet" domain="[('has_cost_sheet', '=', False)]"/>
+            </filter>
+            <filter name="stage" position="after">
+                <filter string="Cost Sheet" name="group_has_cost_sheet" context="{'group_by': 'has_cost_sheet'}"/>
+            </filter>
         </field>
     </record>
 

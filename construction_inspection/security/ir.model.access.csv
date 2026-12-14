@@ -1,0 +1,11 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_task_inspection_manager,task.inspection manager,model_task_inspection,project.group_project_manager,1,1,1,1
+access_task_inspection_user,task.inspection user,model_task_inspection,project.group_project_user,1,1,1,0
+access_task_inspection_line_manager,task.inspection.line manager,model_task_inspection_line,project.group_project_manager,1,1,1,1
+access_task_inspection_line_user,task.inspection.line user,model_task_inspection_line,project.group_project_user,1,1,1,1
+access_inspection_type_manager,inspection.type manager,model_inspection_type,project.group_project_manager,1,1,1,1
+access_inspection_type_user,inspection.type user,model_inspection_type,project.group_project_user,1,0,0,0
+access_inspection_result_manager,inspection.result manager,model_inspection_result,project.group_project_manager,1,1,1,1
+access_inspection_result_user,inspection.result user,model_inspection_result,project.group_project_user,1,0,0,0
+access_inspection_value_manager,inspection.value manager,model_inspection_value,project.group_project_manager,1,1,1,1
+access_inspection_value_user,inspection.value user,model_inspection_value,project.group_project_user,1,0,0,0

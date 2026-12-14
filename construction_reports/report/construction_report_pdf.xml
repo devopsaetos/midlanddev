@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="paperformat_construction_report" model="report.paperformat">
+        <field name="name">Construction Report (A4 Landscape)</field>
+        <field name="default" eval="False"/>
+        <field name="format">A4</field>
+        <field name="orientation">Landscape</field>
+        <field name="margin_top">68</field>
+        <field name="margin_bottom">30</field>
+        <field name="margin_left">8</field>
+        <field name="margin_right">8</field>
+        <field name="header_line" eval="False"/>
+        <field name="header_spacing">62</field>
+        <field name="dpi">90</field>
+    </record>
+
+    <!-- Generic table report: columns/rows come from construction.report.wizard._get_report_data() -->
+    <template id="report_construction_wizard_document">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="wiz">
+                <t t-set="data" t-value="wiz._get_report_data()"/>
+                <t t-set="th" t-value="'padding:5px 4px; background:#0C3A3C; color:#fff; font-weight:bold; border:1px solid #0C3A3C;'"/>
+                <t t-set="td" t-value="'padding:4px; border-bottom:1px solid #b7c9c9;'"/>
+                <t t-call="web.basic_layout">
+                    <div class="header">
+                        <t t-call="sahar_custom_reports.sahar_doc_header">
+                            <t t-set="company" t-value="wiz.company_id"/>
+                            <t t-set="f" t-value="1"/><t t-set="ml" t-value="3.2"/><t t-set="mr" t-value="3.2"/><t t-set="mt" t-value="0"/>
+                            <t t-set="gap" t-value="'8px'"/>
+                        </t>
+                        <div style="text-align:center; font-family:Arial, sans-serif; font-weight:700; font-size:15.8pt; letter-spacing:4.2px; padding-left:4.2px; color:#0C3A3C; padding-bottom:8px; margin:0 0 6px 0; line-height:22px; text-transform:uppercase;">
+                            <t t-esc="data['title']"/>
+                        </div>
+                        <table style="width:100%; font-family:Arial, sans-serif; font-size:9pt; color:#222; margin-bottom:14px; border:0; border-collapse:collapse;">
+                            <tr>
+                                <td style="width:70%; vertical-align:top; border:0; padding:6px 10px;">
+                                    <strong t-if="data['project']">Project: </strong><strong t-else="">Projects: </strong><t t-esc="data['projects']"/><br/>
+                                    <strong>Tasks: </strong><t t-esc="data['tasks']"/><br/>
+                                    <strong>Period: </strong><t t-esc="data['period']"/>
+                                </td>
+                                <td style="width:30%; text-align:right; vertical-align:top; border:0; padding:6px 10px;">
+                                    Amounts in <t t-esc="data['currency']"/>
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+
+                    <div class="footer" style="width:100%; font-size:10pt; color:#555;">
+                        <div style="display:table; width:100%; table-layout:fixed; margin-bottom:8px;">
+                            <div style="display:table-cell; width:28%; text-align:center; border-top:1px solid #000; padding-top:6px; font-weight:bold; font-size:9.5pt; color:#1a1a1a;">Prepared By</div>
+                            <div style="display:table-cell; width:8%;">&#160;</div>
+                            <div style="display:table-cell; width:28%; text-align:center; border-top:1px solid #000; padding-top:6px; font-weight:bold; font-size:9.5pt; color:#1a1a1a;">Reviewed By</div>
+                            <div style="display:table-cell; width:8%;">&#160;</div>
+                            <div style="display:table-cell; width:28%; text-align:center; border-top:1px solid #000; padding-top:6px; font-weight:bold; font-size:9.5pt; color:#1a1a1a;">Approved By</div>
+                        </div>
+                        <div style="border-top:1px solid #ccc; padding-top:5px; font-style:italic;">
+                            <div style="float:left;">Printed: <t t-esc="context_timestamp(datetime.datetime.now()).strftime('%m/%d/%Y %H:%M')"/></div>
+                            <div style="float:right;">Page <span class="page"/> of <span class="topage"/></div>
+                            <div style="clear:both;"></div>
+                        </div>
+                    </div>
+
+                    <div class="page" style="font-family:Arial, sans-serif; font-size:11px; color:#222;">
+                        <table style="width:100%; border-collapse:collapse;">
+                            <thead style="display:table-header-group;">
+                                <tr>
+                                    <t t-foreach="data['headers']" t-as="h">
+                                        <th t-attf-style="{{ th }} text-align:{{ 'left' if data['kinds'][h_index] == 'text' else ('center' if data['kinds'][h_index] == 'date' else 'right') }};">
+                                            <t t-esc="h"/>
+                                        </th>
+                                    </t>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="data['rows']" t-as="row"
+                                    t-att-style="'background:' + ('#f4f8f8' if row_index % 2 == 0 else '#ffffff') + '; page-break-inside:avoid;' + ('; color:#c0392b; font-weight:bold;' if data['over_budget'][row_index] else '')">
+                                    <t t-foreach="row" t-as="val">
+                                        <t t-set="kind" t-value="data['kinds'][val_index]"/>
+                                        <td t-if="kind in ('money', 'float')" t-attf-style="{{ td }} text-align:right; white-space:nowrap;">
+                                            <t t-esc="'{:,.2f}'.format(val or 0.0)"/>
+                                        </td>
+                                        <td t-elif="kind == 'percent'" t-attf-style="{{ td }} text-align:right; white-space:nowrap;">
+                                            <t t-esc="'{:,.1f}%'.format(val) if val is not None else '-'"/>
+                                        </td>
+                                        <td t-elif="kind == 'date'" t-attf-style="{{ td }} text-align:center;">
+                                            <t t-esc="val.strftime('%m/%d/%Y') if val else ''"/>
+                                        </td>
+                                        <td t-else="" t-att-style="td"><t t-esc="val or ''"/></td>
+                                    </t>
+                                </tr>
+                                <tr t-if="not data['rows']">
+                                    <td t-att-colspan="len(data['headers'])" t-att-style="td">No records found.</td>
+                                </tr>
+                                <tr t-if="data['show_totals']" style="background:#e6efef; font-weight:bold; page-break-inside:avoid;">
+                                    <t t-foreach="data['totals']" t-as="tot">
+                                        <td t-attf-style="{{ td }} border-top:2px solid #0C3A3C; text-align:{{ 'left' if tot_index == 0 else 'right' }}; white-space:nowrap;">
+                                            <t t-if="tot_index == 0">Total</t>
+                                            <t t-elif="tot is not None and data['kinds'][tot_index] == 'percent'"><t t-esc="'{:,.1f}%'.format(tot)"/></t>
+                                            <t t-elif="tot is not None"><t t-esc="'{:,.2f}'.format(tot)"/></t>
+                                            <t t-elif="data['kinds'][tot_index] == 'percent'">-</t>
+                                        </td>
+                                    </t>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <record id="action_report_construction_wizard" model="ir.actions.report">
+        <field name="name">Construction Report</field>
+        <field name="model">construction.report.wizard</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">construction_reports.report_construction_wizard_document</field>
+        <field name="report_file">construction_reports.report_construction_wizard_document</field>
+        <field name="print_report_name">dict(object._fields['report_type'].selection).get(object.report_type)</field>
+        <field name="paperformat_id" ref="paperformat_construction_report"/>
+    </record>
+</odoo>

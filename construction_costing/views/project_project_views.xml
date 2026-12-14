@@ -6,6 +6,28 @@
         <field name="model">project.project</field>
         <field name="inherit_id" ref="project.edit_project"/>
         <field name="arch" type="xml">
+            <header position="inside">
+                <button name="action_open_project_cost_sheet" type="object"
+                        string="Create Project Cost Sheet" class="btn-primary"
+                        invisible="has_project_cost_sheet or is_template"/>
+                <button name="action_create_stage_cost_sheets" type="object"
+                        string="Create Stage Cost Sheets" class="btn-secondary"
+                        invisible="is_template"
+                        help="One Cost Sheet per task stage of this project; existing ones are kept."/>
+            </header>
+            <div name="button_box" position="inside">
+                <button class="oe_stat_button" type="object" name="action_view_cost_sheets"
+                        icon="fa-calculator" invisible="is_template">
+                    <field name="cost_sheet_count" widget="statinfo" string="Cost Sheets"/>
+                </button>
+                <button class="oe_stat_button" type="object" name="action_open_project_cost_sheet"
+                        icon="fa-building" invisible="not has_project_cost_sheet">
+                    <div class="o_stat_info">
+                        <span class="o_stat_text">Project</span>
+                        <span class="o_stat_text">Cost Sheet</span>
+                    </div>
+                </button>
+            </div>
             <xpath expr="//page[last()]" position="after">
                 <page string="Project Financials">
                     <group>

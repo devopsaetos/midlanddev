@@ -1,0 +1,1105 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <!-- ================= Shell: sidebar + top bar + current view ================= -->
+    <t t-name="construction_dashboard.ConstructionDashboard">
+        <div class="o_cd2">
+            <t t-call="construction_dashboard.Sidebar"/>
+            <div class="o_cd2_body">
+                <t t-call="construction_dashboard.Topbar"/>
+                <main class="o_cd2_main">
+                    <div t-if="state.loading" class="o_cd2_loading">Loading…</div>
+                    <t t-elif="state.view === 'overview'" t-call="construction_dashboard.Overview"/>
+                    <t t-elif="state.view === 'project' and state.project" t-call="construction_dashboard.ProjectView"/>
+                    <t t-elif="state.view === 'costsheet' and state.sheet" t-call="construction_dashboard.SheetView"/>
+                    <t t-elif="state.view === 'tasks'" t-call="construction_dashboard.TasksView"/>
+                    <t t-elif="state.view === 'task' and state.task" t-call="construction_dashboard.TaskView"/>
+                    <t t-elif="state.view === 'sheets'" t-call="construction_dashboard.SheetsView"/>
+                    <t t-elif="state.view === 'budgets'" t-call="construction_dashboard.BudgetsView"/>
+                </main>
+            </div>
+        </div>
+    </t>
+
+    <t t-name="construction_dashboard.Icon">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="o_cd2_icon">
+            <path t-att-d="iconPath"/>
+        </svg>
+    </t>
+
+    <!-- ================= Sidebar ================= -->
+    <t t-name="construction_dashboard.Sidebar">
+        <nav class="o_cd2_nav" aria-label="Construction">
+            <button type="button" class="o_cd2_brand" t-on-click="() => this.onNav('overview')">
+                <span class="o_cd2_logo">S</span>
+                <span class="o_cd2_brand_text">
+                    <span class="o_cd2_brand_name">Sahar Developments</span>
+                    <span class="o_cd2_brand_sub">Construction</span>
+                </span>
+            </button>
+            <button type="button" class="o_cd2_create" t-on-click="onCreate">
+                <t t-call="construction_dashboard.Icon"><t t-set="iconPath" t-value="'M12 5v14M5 12h14'"/></t>
+                Create Cost Sheet
+            </button>
+            <div class="o_cd2_groups">
+                <div t-foreach="navGroups" t-as="group" t-key="group.id" class="o_cd2_group">
+                    <button type="button" class="o_cd2_group_head" t-att-aria-expanded="group.open ? 'true' : 'false'"
+                            t-on-click="() => this.toggleGroup(group.id)">
+                        <t t-esc="group.label"/>
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                             aria-hidden="true" t-att-class="group.open ? '' : 'o_cd2_chev_closed'"><path d="M6 9l6 6 6-6"/></svg>
+                    </button>
+                    <ul t-if="group.open" class="o_cd2_items">
+                        <li t-foreach="group.items" t-as="item" t-key="item.key">
+                            <a href="#" t-att-class="'o_cd2_item' + (item.active ? ' o_cd2_item_active' : '')"
+                               t-att-aria-current="item.active ? 'page' : 'false'"
+                               t-on-click.prevent="() => this.onNav(item.key)">
+                                <t t-call="construction_dashboard.Icon"><t t-set="iconPath" t-value="item.icon"/></t>
+                                <span class="o_cd2_item_label" t-esc="item.label"/>
+                                <span t-if="item.badge" t-att-class="'o_cd2_badge' + (item.warn ? ' o_cd2_badge_warn' : '')" t-esc="item.badge"/>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </t>
+
+    <!-- ================= Top bar ================= -->
+    <t t-name="construction_dashboard.Topbar">
+        <header class="o_cd2_top">
+            <nav class="o_cd2_crumbs" aria-label="Breadcrumb">
+                <t t-if="state.view === 'overview'">
+                    <span aria-current="page" class="o_cd2_crumb_now">Dashboard</span>
+                </t>
+                <t t-else="">
+                    <a href="#" t-on-click.prevent="() => this.onNav('overview')">Dashboard</a>
+                    <span aria-hidden="true">/</span>
+                    <t t-if="state.view === 'project'">
+                        <span aria-current="page" class="o_cd2_crumb_now" t-esc="state.project.name"/>
+                    </t>
+                    <t t-elif="state.view === 'tasks'">
+                        <span aria-current="page" class="o_cd2_crumb_now">Tasks</span>
+                    </t>
+                    <t t-elif="state.view === 'task'">
+                        <a href="#" t-on-click.prevent="() => this.onNav('tasks')">Tasks</a>
+                        <span aria-hidden="true">/</span>
+                        <span aria-current="page" class="o_cd2_crumb_now" t-esc="state.task.name"/>
+                    </t>
+                    <t t-elif="state.view === 'sheets'">
+                        <span aria-current="page" class="o_cd2_crumb_now">Cost Sheets</span>
+                    </t>
+                    <t t-elif="state.view === 'budgets'">
+                        <span aria-current="page" class="o_cd2_crumb_now">Budgets</span>
+                    </t>
+                    <t t-else="">
+                        <a href="#" t-on-click.prevent="() => this.onNav('costsheets')">Cost Sheets</a>
+                        <span aria-hidden="true">/</span>
+                        <a href="#" t-on-click.prevent="() => this.openProject(state.sheet.project_id[0])" t-esc="m2oName(state.sheet.project_id)"/>
+                        <span aria-hidden="true">/</span>
+                        <t t-if="state.sheet.task_id">
+                            <a href="#" t-on-click.prevent="() => this.openTask(state.sheet.task_id[0])" t-esc="m2oName(state.sheet.task_id)"/>
+                            <span aria-hidden="true">/</span>
+                        </t>
+                        <span aria-current="page" class="o_cd2_crumb_now" t-esc="sheetCode(state.sheet)"/>
+                    </t>
+                </t>
+            </nav>
+            <label class="o_cd2_search">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM21 21l-4.35-4.35"/></svg>
+                <input type="search" aria-label="Search" t-att-placeholder="state.view === 'tasks' ? 'Search tasks…' : (state.view === 'sheets' ? 'Search cost sheets…' : (state.view === 'budgets' ? 'Search budgets…' : 'Search projects…'))" t-att-value="state.search" t-on-input="onSearch"/>
+            </label>
+            <t t-if="state.view === 'overview'">
+                <label class="o_cd2_field">Project
+                    <select t-on-change="onProjectFilter">
+                        <option value="">All projects</option>
+                        <option t-foreach="projects" t-as="p" t-key="p.id" t-att-value="p.id" t-att-selected="state.projectFilter === p.id" t-esc="p.name"/>
+                    </select>
+                </label>
+            </t>
+            <t t-elif="state.view === 'project'">
+                <button type="button" class="o_cd2_btn o_cd2_btn_primary" t-on-click="openProjectCostSheet">
+                    <t t-if="state.project.projectSheet">Open Project Cost Sheet</t><t t-else="">Create Project Cost Sheet</t>
+                </button>
+                <button type="button" class="o_cd2_btn" t-on-click="newTaskCostSheet">New Task Cost Sheet</button>
+            </t>
+            <t t-elif="state.view === 'tasks'">
+                <label class="o_cd2_field">Project
+                    <select t-on-change="onTaskProjectFilter">
+                        <option value="">All projects</option>
+                        <option t-foreach="projects" t-as="p" t-key="p.id" t-att-value="p.id" t-att-selected="state.taskFilter.project === p.id" t-esc="p.name"/>
+                    </select>
+                </label>
+                <button type="button" class="o_cd2_btn" t-on-click="() => this.openNav('tasks')">Open task list</button>
+            </t>
+            <t t-elif="state.view === 'task'">
+                <button t-if="!state.task.sheets.length" type="button" class="o_cd2_btn o_cd2_btn_primary" t-on-click="() => this.newTaskCostSheetFor(state.task)">Create Task Cost Sheet</button>
+                <button type="button" class="o_cd2_btn" t-on-click="() => this.openForm('project.task', state.task.id)">Open task in Odoo</button>
+            </t>
+            <t t-elif="state.view === 'sheets'">
+                <button type="button" class="o_cd2_btn o_cd2_btn_primary" t-on-click="onCreate">New Cost Sheet</button>
+                <button type="button" class="o_cd2_btn" t-on-click="() => this.action.doAction('construction_costing.action_job_cost_sheet')">Open list</button>
+            </t>
+            <t t-elif="state.view === 'budgets'">
+                <button type="button" class="o_cd2_btn o_cd2_btn_primary" t-on-click="() => this.newBudget('task.budget')">New Task Budget</button>
+                <button type="button" class="o_cd2_btn" t-on-click="() => this.newBudget('project.budget')">New Project Budget</button>
+            </t>
+            <t t-elif="state.view === 'costsheet'">
+                <button t-if="state.sheet.stage === 'draft'" type="button" class="o_cd2_btn o_cd2_btn_primary" t-on-click="() => this.sheetAction('action_confirm')">Confirm</button>
+                <button t-if="state.sheet.stage === 'confirm'" type="button" class="o_cd2_btn o_cd2_btn_primary" t-on-click="() => this.sheetAction('action_approve')">Approve</button>
+                <button t-if="state.sheet.stage === 'approve'" type="button" class="o_cd2_btn o_cd2_btn_primary" t-on-click="() => this.sheetAction('action_done')">Done</button>
+                <button t-if="state.sheet.stage !== 'draft'" type="button" class="o_cd2_btn" t-on-click="() => this.sheetAction('action_create_purchase_order')">Create Purchase Order</button>
+                <button type="button" class="o_cd2_btn" t-on-click="() => this.openForm('task.cost.sheet', state.sheet.id)">Open in Odoo</button>
+            </t>
+            <div class="o_cd2_notif_wrap">
+                <button type="button" class="o_cd2_iconbtn" t-att-aria-label="'Notifications, ' + alerts.length" t-att-aria-expanded="state.notificationsOpen ? 'true' : 'false'" t-on-click="toggleNotifications">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+                    <span t-if="alerts.length" class="o_cd2_dot" aria-hidden="true" t-esc="alerts.length"/>
+                </button>
+                <div t-if="state.notificationsOpen" class="o_cd2_notif">
+                    <div class="o_cd2_notif_head">Needs attention</div>
+                    <div t-if="!alerts.length" class="o_cd2_muted o_cd2_pad">Nothing needs attention.</div>
+                    <button t-foreach="alerts" t-as="a" t-key="a_index" type="button" class="o_cd2_notif_row" t-on-click="() => this.onAlert(a)">
+                        <span t-att-class="'o_cd2_tag ' + a.tone" t-esc="a.tag"/>
+                        <span><span class="o_cd2_strong" t-esc="a.title"/><br/><span class="o_cd2_muted" t-esc="a.detail"/></span>
+                    </button>
+                </div>
+            </div>
+        </header>
+    </t>
+
+    <!-- ================= Overview ================= -->
+    <t t-name="construction_dashboard.Overview">
+        <div class="o_cd2_head">
+            <div>
+                <h1>Overview</h1>
+                <p class="o_cd2_muted">Budget vs Actual across every Project Cost Sheet and Task Cost Sheet</p>
+            </div>
+            <div class="o_cd2_seg" role="group" aria-label="Cost sheet scope">
+                <button type="button" t-att-aria-pressed="state.scope === 'all' ? 'true' : 'false'" t-att-class="state.scope === 'all' ? 'active' : ''" t-on-click="() => this.setScope('all')">All sheets</button>
+                <button type="button" t-att-aria-pressed="state.scope === 'project' ? 'true' : 'false'" t-att-class="state.scope === 'project' ? 'active' : ''" t-on-click="() => this.setScope('project')">Project sheets</button>
+                <button type="button" t-att-aria-pressed="state.scope === 'stage' ? 'true' : 'false'" t-att-class="state.scope === 'stage' ? 'active' : ''" t-on-click="() => this.setScope('stage')">Stage sheets</button>
+                <button type="button" t-att-aria-pressed="state.scope === 'task' ? 'true' : 'false'" t-att-class="state.scope === 'task' ? 'active' : ''" t-on-click="() => this.setScope('task')">Task sheets</button>
+            </div>
+        </div>
+
+        <t t-set="k" t-value="kpi"/>
+        <section class="o_cd2_grid o_cd2_grid_4" aria-label="Cost summary">
+            <div class="o_cd2_card"><div class="o_cd2_lbl">Budget</div><div class="o_cd2_big" t-esc="money(k.budget, true)"/><div class="o_cd2_muted" t-esc="k.sheetNote"/></div>
+            <div class="o_cd2_card"><div class="o_cd2_lbl">Actual cost</div><div class="o_cd2_big" t-esc="money(k.actual, true)"/><div class="o_cd2_muted">Posted bills + site consumption</div></div>
+            <div class="o_cd2_card"><div class="o_cd2_lbl">Variance</div><div t-att-class="'o_cd2_big ' + (k.variance &lt; 0 ? 'o_cd2_text_over' : 'o_cd2_text_ok')" t-esc="money(k.variance, true)"/><div class="o_cd2_muted">Budget − Actual</div></div>
+            <div class="o_cd2_card"><div class="o_cd2_lbl">Budget consumed</div><div class="o_cd2_big"><t t-esc="k.pct"/>%</div>
+                <div class="o_cd2_track"><div t-att-class="'o_cd2_fill' + (k.pct &gt; 100 ? ' o_cd2_fill_over' : '')" t-att-style="'width:' + Math.min(k.pct, 100) + '%'"/></div></div>
+        </section>
+
+        <section class="o_cd2_grid o_cd2_grid_ops" aria-label="Activity counts">
+            <button t-foreach="ops" t-as="o" t-key="o.key" type="button" class="o_cd2_card o_cd2_op" t-on-click="o.open">
+                <span class="o_cd2_lbl" t-esc="o.label"/>
+                <span class="o_cd2_mid" t-esc="o.value"/>
+                <span class="o_cd2_muted o_cd2_small" t-esc="o.note"/>
+            </button>
+        </section>
+
+        <section class="o_cd2_grid o_cd2_grid_2">
+            <div class="o_cd2_card">
+                <div class="o_cd2_card_head">
+                    <h2>Budget vs Actual by project</h2>
+                    <div class="o_cd2_legend">
+                        <span><i class="o_cd2_sw o_cd2_sw_budget"/>Budget</span>
+                        <span><i class="o_cd2_sw o_cd2_sw_actual"/>Actual</span>
+                        <span><i class="o_cd2_sw o_cd2_sw_over"/>Over budget</span>
+                    </div>
+                </div>
+                <div t-if="!chartRows.length" class="o_cd2_muted o_cd2_pad">No cost sheet figures yet.</div>
+                <button t-foreach="chartRows" t-as="p" t-key="p.id" type="button" class="o_cd2_barrow" t-on-click="() => this.openProject(p.id)">
+                    <span class="o_cd2_barrow_head"><span class="o_cd2_strong" t-esc="p.name"/><span class="o_cd2_num"><t t-esc="money(p.actual, true)"/> / <t t-esc="money(p.budget, true)"/> · <t t-esc="p.pct"/>%</span></span>
+                    <span class="o_cd2_pair">
+                        <span class="o_cd2_pair_budget" t-att-style="'width:' + p.budgetW"/>
+                        <span t-att-class="'o_cd2_pair_actual' + (p.over ? ' o_cd2_fill_over' : '')" t-att-style="'width:' + p.actualW"/>
+                    </span>
+                </button>
+            </div>
+            <div class="o_cd2_card">
+                <h2>Cost by category</h2>
+                <p class="o_cd2_muted">Material actual comes from site consumption (Stock Transactions), unless the company takes it from bills</p>
+                <div t-foreach="categoryRows" t-as="c" t-key="c.key" class="o_cd2_catrow">
+                    <span class="o_cd2_strong" t-esc="c.label"/>
+                    <div class="o_cd2_track o_cd2_track_lg"><div t-att-class="'o_cd2_fill' + (c.pct &gt; 100 ? ' o_cd2_fill_over' : '')" t-att-style="'width:' + c.bar"/></div>
+                    <span class="o_cd2_num o_cd2_r"><t t-esc="c.pct"/>% used</span>
+                    <span/>
+                    <span class="o_cd2_muted o_cd2_small"><t t-esc="money(c.actual, true)"/> of <t t-esc="money(c.budget, true)"/></span>
+                    <span/>
+                </div>
+                <div class="o_cd2_grid o_cd2_grid_halves">
+                    <div t-foreach="sheetTypeSplit" t-as="t" t-key="t.type" class="o_cd2_mini">
+                        <div class="o_cd2_lbl"><t t-esc="t.label"/> · <t t-esc="t.count"/></div>
+                        <div class="o_cd2_mid"><t t-esc="money(t.actual, true)"/> <span class="o_cd2_muted o_cd2_small">of <t t-esc="money(t.budget, true)"/></span></div>
+                        <div class="o_cd2_track"><div t-att-class="'o_cd2_fill' + (t.type === 'project' ? ' o_cd2_fill_alt' : '')" t-att-style="'width:' + t.bar"/></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="o_cd2_card o_cd2_flush">
+            <div class="o_cd2_card_head o_cd2_pad"><h2>Projects</h2><span class="o_cd2_muted">Open a project for its Project Cost Sheet and every Task Cost Sheet</span></div>
+            <div class="o_cd2_scroll">
+                <table class="o_cd2_table">
+                    <thead><tr><th>Project</th><th class="o_cd2_r">Budget</th><th class="o_cd2_r">Actual</th><th class="o_cd2_r">Variance</th><th class="o_cd2_w160">Consumed</th><th class="o_cd2_r">Tasks open</th><th class="o_cd2_r">Cost sheets</th><th class="o_cd2_r">Unpaid bills</th><th>Health</th></tr></thead>
+                    <tbody>
+                        <tr t-if="!projectRows.length"><td colspan="9" class="o_cd2_muted">No projects match.</td></tr>
+                        <tr t-foreach="projectRows" t-as="p" t-key="p.id">
+                            <td><a href="#" class="o_cd2_strong" t-on-click.prevent="() => this.openProject(p.id)" t-esc="p.name"/></td>
+                            <td class="o_cd2_r o_cd2_num" t-esc="money(p.budget)"/>
+                            <td class="o_cd2_r o_cd2_num" t-esc="money(p.actual)"/>
+                            <td t-att-class="'o_cd2_r o_cd2_num ' + (p.variance &lt; 0 ? 'o_cd2_text_over' : 'o_cd2_text_ok')" t-esc="money(p.variance)"/>
+                            <td><div class="o_cd2_meter"><div class="o_cd2_track"><div t-att-class="'o_cd2_fill' + (p.over ? ' o_cd2_fill_over' : '')" t-att-style="'width:' + p.bar"/></div><span class="o_cd2_num"><t t-esc="p.pct"/>%</span></div></td>
+                            <td class="o_cd2_r"><t t-esc="p.openTasks"/> of <t t-esc="p.tasks"/></td>
+                            <td class="o_cd2_r" t-esc="p.sheets"/>
+                            <td class="o_cd2_r"><t t-esc="p.unpaidCount"/><t t-if="p.unpaidCount"> · <t t-esc="money(p.unpaidAmount, true)"/></t></td>
+                            <td><span t-att-class="'o_cd2_tag ' + p.health.cls" t-esc="p.health.label"/></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="o_cd2_grid o_cd2_grid_2">
+            <div class="o_cd2_card">
+                <h2>Needs attention</h2>
+                <div t-if="!alerts.length" class="o_cd2_muted o_cd2_pad">Nothing needs attention.</div>
+                <ul class="o_cd2_alerts">
+                    <li t-foreach="alerts" t-as="a" t-key="a_index">
+                        <button type="button" t-att-class="'o_cd2_alert ' + a.tone" t-on-click="a.open">
+                            <span class="o_cd2_tag o_cd2_tag_white" t-esc="a.tag"/>
+                            <span><span class="o_cd2_strong o_cd2_link" t-esc="a.title"/><br/><span class="o_cd2_muted" t-esc="a.detail"/></span>
+                        </button>
+                    </li>
+                </ul>
+            </div>
+            <div class="o_cd2_card o_cd2_flush">
+                <div class="o_cd2_card_head o_cd2_pad"><h2>Site material</h2>
+                    <a href="#" t-on-click.prevent="() => this.openNav('material')">View all</a></div>
+                <div class="o_cd2_scroll">
+                    <table class="o_cd2_table">
+                        <thead><tr><th>Product</th><th class="o_cd2_r">Issued</th><th class="o_cd2_r">Consumed</th><th class="o_cd2_r">Remaining</th><th class="o_cd2_w120">Used</th></tr></thead>
+                        <tbody>
+                            <tr t-if="!materialRows.length"><td colspan="5" class="o_cd2_muted">No material issued to site yet.</td></tr>
+                            <tr t-foreach="materialRows" t-as="m" t-key="m.key">
+                                <td class="o_cd2_strong" t-esc="m.product"/>
+                                <td class="o_cd2_r o_cd2_num"><t t-esc="num(m.issued)"/> <span class="o_cd2_muted" t-esc="m.uom"/></td>
+                                <td class="o_cd2_r o_cd2_num" t-esc="num(m.consumed)"/>
+                                <td class="o_cd2_r o_cd2_num" t-esc="num(m.remaining)"/>
+                                <td><div class="o_cd2_track"><div class="o_cd2_fill o_cd2_fill_alt" t-att-style="'width:' + m.bar"/></div></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <section class="o_cd2_card o_cd2_flush">
+            <div class="o_cd2_card_head o_cd2_pad"><h2>Recent activity</h2></div>
+            <div class="o_cd2_scroll">
+                <table class="o_cd2_table">
+                    <thead><tr><th>Date</th><th>Document</th><th>Type</th><th>Project</th><th>Task / Cost Sheet</th><th class="o_cd2_r">Amount</th><th>Status</th></tr></thead>
+                    <tbody>
+                        <tr t-if="!activity.length"><td colspan="7" class="o_cd2_muted">No activity yet.</td></tr>
+                        <tr t-foreach="activity" t-as="r" t-key="r.key" class="o_cd2_click" t-on-click="r.open">
+                            <td class="o_cd2_muted" t-esc="r.date"/>
+                            <td class="o_cd2_strong" t-esc="r.doc"/>
+                            <td t-esc="r.type"/>
+                            <td t-esc="r.project"/>
+                            <td class="o_cd2_ellipsis" t-esc="r.sheet"/>
+                            <td class="o_cd2_r o_cd2_num"><t t-if="r.amount !== false" t-esc="money(r.amount)"/><t t-else="">–</t></td>
+                            <td><span class="o_cd2_tag o_cd2_tone_ok" t-esc="r.status"/></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </t>
+
+    <!-- ================= Project detail ================= -->
+    <t t-name="construction_dashboard.ProjectView">
+        <t t-set="pr" t-value="state.project"/>
+        <div class="o_cd2_head">
+            <div>
+                <div class="o_cd2_row">
+                    <h1 t-esc="pr.name"/>
+                    <span t-att-class="'o_cd2_tag ' + pr.health.cls"><t t-esc="pr.health.label"/> · <t t-esc="pr.pct"/>% used</span>
+                </div>
+                <p class="o_cd2_muted"><t t-esc="pr.taskCount"/> tasks (<t t-esc="pr.openTasks"/> open) · <t t-esc="pr.taskSheets.length + (pr.projectSheet ? 1 : 0)"/> cost sheets</p>
+            </div>
+            <label class="o_cd2_field">Project
+                <select t-on-change="onProjectSwitch">
+                    <option t-foreach="projects" t-as="p" t-key="p.id" t-att-value="p.id" t-att-selected="p.id === pr.id" t-esc="p.name"/>
+                </select>
+            </label>
+        </div>
+
+        <section class="o_cd2_grid o_cd2_grid_ops" aria-label="Project cost summary">
+            <div t-foreach="pr.kpis" t-as="k" t-key="k_index" class="o_cd2_card o_cd2_op">
+                <span class="o_cd2_lbl" t-esc="k.label"/>
+                <span t-att-class="'o_cd2_mid ' + (k.tone or '')" t-esc="k.value"/>
+                <span class="o_cd2_muted o_cd2_small" t-esc="k.note"/>
+            </div>
+        </section>
+
+        <section class="o_cd2_grid o_cd2_grid_sheets">
+            <div class="o_cd2_card o_cd2_card_accent">
+                <div class="o_cd2_card_head">
+                    <span class="o_cd2_tag o_cd2_tag_dark">Project Cost Sheet</span>
+                    <span t-if="pr.projectSheet" class="o_cd2_tag o_cd2_tone_muted" t-esc="stageLabel(pr.projectSheet.stage)"/>
+                </div>
+                <t t-if="pr.projectSheet">
+                    <t t-set="ps" t-value="pr.projectSheet"/>
+                    <a href="#" class="o_cd2_sheetcode" t-on-click.prevent="() => this.openSheet(ps.id)" t-esc="sheetCode(ps)"/>
+                    <div class="o_cd2_muted">Whole project: Project Budget vs the actual of every Cost Sheet (<t t-esc="pr.taskSheets.length"/> task sheets)</div>
+                </t>
+                <t t-else="">
+                    <p class="o_cd2_muted o_cd2_mt">No Project Cost Sheet yet: it is made when the Project Budget is confirmed.</p>
+                </t>
+                <div class="o_cd2_grid o_cd2_grid_3fixed o_cd2_mt">
+                    <div><div class="o_cd2_lbl">Budget</div><div class="o_cd2_num o_cd2_strong" t-esc="money(pr.totals.budget)"/></div>
+                    <div><div class="o_cd2_lbl">Actual</div><div class="o_cd2_num o_cd2_strong" t-esc="money(pr.totals.actual)"/></div>
+                    <div><div class="o_cd2_lbl">Remaining</div><div t-att-class="'o_cd2_num o_cd2_strong ' + (pr.totals.variance &lt; 0 ? 'o_cd2_text_over' : 'o_cd2_text_ok')" t-esc="money(pr.totals.variance)"/></div>
+                </div>
+                <div class="o_cd2_track o_cd2_mt"><div class="o_cd2_fill o_cd2_fill_alt" t-att-style="'width:' + barWidth(pr.totals.actual, pr.totals.budget)"/></div>
+                <ul class="o_cd2_kvlist">
+                    <li t-foreach="pr.categories" t-as="c" t-key="c.key"><span t-esc="c.label"/><span class="o_cd2_num"><t t-esc="money(c.actual)"/> / <t t-esc="money(c.budget)"/></span></li>
+                    <li><span>Task Budgets</span><span class="o_cd2_num"><t t-esc="pr.taskBudgetCount"/> · <t t-esc="money(pr.taskBudgetTotal)"/></span></li>
+                </ul>
+                <div class="o_cd2_row o_cd2_mt">
+                    <button type="button" class="o_cd2_btn" t-on-click="openProjectBudget"><t t-if="pr.projectBudget">Project Budget</t><t t-else="">Create Project Budget</t></button>
+                    <button t-if="!pr.projectSheet and pr.projectBudget" type="button" class="o_cd2_btn o_cd2_btn_primary" t-on-click="openProjectCostSheet">Project Cost Sheet</button>
+                </div>
+            </div>
+            <div class="o_cd2_card o_cd2_flush o_cd2_span2">
+                <div class="o_cd2_card_head o_cd2_pad"><h2>Task Cost Sheets</h2>
+                    <span class="o_cd2_muted"><t t-esc="pr.taskSheets.length"/> sheets · Budget <t t-esc="money(pr.taskSheetBudget)"/> · Actual <t t-esc="money(pr.taskSheetActual)"/></span></div>
+                <div class="o_cd2_scroll">
+                    <table class="o_cd2_table">
+                        <thead><tr><th>Sheet</th><th>Task</th><th>Stage</th><th class="o_cd2_r">Budget</th><th class="o_cd2_r">Actual</th><th class="o_cd2_r">Variance</th><th class="o_cd2_w140">Used</th></tr></thead>
+                        <tbody>
+                            <tr t-if="!pr.taskSheets.length"><td colspan="7" class="o_cd2_muted">No Task Cost Sheets yet.</td></tr>
+                            <tr t-foreach="pr.taskSheets" t-as="s" t-key="s.id">
+                                <td><a href="#" class="o_cd2_strong" t-on-click.prevent="() => this.openSheet(s.id)" t-esc="sheetCode(s)"/></td>
+                                <td class="o_cd2_ellipsis o_cd2_ellipsis_sm"><a href="#" t-on-click.prevent="() => this.openTask(s.task_id[0])" t-esc="m2oName(s.task_id)"/></td>
+                                <td><span class="o_cd2_tag o_cd2_tone_muted" t-esc="stageLabel(s.stage)"/></td>
+                                <td class="o_cd2_r o_cd2_num" t-esc="money(s.budget_total)"/>
+                                <td class="o_cd2_r o_cd2_num" t-esc="money(s.actual_total)"/>
+                                <td t-att-class="'o_cd2_r o_cd2_num ' + (s.variance_total &lt; 0 ? 'o_cd2_text_over' : 'o_cd2_text_ok')" t-esc="money(s.variance_total)"/>
+                                <td><div class="o_cd2_meter">
+                                    <div class="o_cd2_track"><div t-att-class="'o_cd2_fill' + ((!s.budget_total and s.actual_total) or s.actual_total &gt; s.budget_total ? ' o_cd2_fill_over' : '')" t-att-style="'width:' + barWidth(s.actual_total, s.budget_total)"/></div>
+                                    <span class="o_cd2_small"><t t-if="!s.budget_total and s.actual_total">No budget</t><t t-else=""><t t-esc="pct(s.actual_total, s.budget_total)"/>%</t></span>
+                                </div></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <section class="o_cd2_card o_cd2_flush">
+            <div class="o_cd2_card_head o_cd2_pad"><h2>Stage Cost Sheets</h2>
+                <span class="o_cd2_muted">Costs of a whole stage (phase) that belong to no single task</span></div>
+            <div class="o_cd2_scroll">
+                <table class="o_cd2_table">
+                    <thead><tr><th>Sheet</th><th>Stage</th><th>Status</th><th class="o_cd2_r">Budget</th><th class="o_cd2_r">Actual</th><th class="o_cd2_r">Variance</th><th class="o_cd2_w140">Used</th></tr></thead>
+                    <tbody>
+                        <tr t-if="!pr.stageSheets.length"><td colspan="7" class="o_cd2_muted">No Stage Cost Sheets yet – use "Create Stage Cost Sheets" on the project, or Dashboard → Tasks → By stage.</td></tr>
+                        <tr t-foreach="pr.stageSheets" t-as="s" t-key="s.id" class="o_cd2_click" t-on-click="() => this.openSheet(s.id)">
+                            <td class="o_cd2_strong o_cd2_link" t-esc="sheetCode(s)"/>
+                            <td t-esc="m2oName(s.stage_id)"/>
+                            <td><span class="o_cd2_tag o_cd2_tone_muted" t-esc="stageLabel(s.stage)"/></td>
+                            <td class="o_cd2_r o_cd2_num" t-esc="money(s.budget_total)"/>
+                            <td class="o_cd2_r o_cd2_num" t-esc="money(s.actual_total)"/>
+                            <td t-att-class="'o_cd2_r o_cd2_num ' + (s.variance_total &lt; 0 ? 'o_cd2_text_over' : 'o_cd2_text_ok')" t-esc="money(s.variance_total)"/>
+                            <td><div class="o_cd2_meter"><div class="o_cd2_track"><div t-att-class="'o_cd2_fill' + ((!s.budget_total and s.actual_total) or s.actual_total &gt; s.budget_total ? ' o_cd2_fill_over' : '')" t-att-style="'width:' + barWidth(s.actual_total, s.budget_total)"/></div><span class="o_cd2_small"><t t-esc="pct(s.actual_total, s.budget_total)"/>%</span></div></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="o_cd2_grid o_cd2_grid_2">
+            <div class="o_cd2_card o_cd2_flush">
+                <div class="o_cd2_card_head o_cd2_pad"><h2>Budget vs Actual by category</h2>
+                    <a href="#" t-on-click.prevent="() => this.openNav('analysis')">Cost analysis</a></div>
+                <div class="o_cd2_scroll">
+                    <table class="o_cd2_table">
+                        <thead><tr><th>Category</th><th class="o_cd2_r">Budget</th><th class="o_cd2_r">Actual</th><th class="o_cd2_r">Variance</th><th class="o_cd2_r">Used</th></tr></thead>
+                        <tbody>
+                            <tr t-foreach="pr.categories" t-as="c" t-key="c.key">
+                                <td class="o_cd2_strong" t-esc="c.label"/>
+                                <td class="o_cd2_r o_cd2_num" t-esc="money(c.budget)"/>
+                                <td class="o_cd2_r o_cd2_num" t-esc="money(c.actual)"/>
+                                <td t-att-class="'o_cd2_r o_cd2_num ' + (c.variance &lt; 0 ? 'o_cd2_text_over' : 'o_cd2_text_ok')" t-esc="money(c.variance)"/>
+                                <td class="o_cd2_r"><t t-esc="c.pct"/>%</td>
+                            </tr>
+                            <tr class="o_cd2_total">
+                                <td>Total</td>
+                                <td class="o_cd2_r o_cd2_num" t-esc="money(pr.totals.budget)"/>
+                                <td class="o_cd2_r o_cd2_num" t-esc="money(pr.totals.actual)"/>
+                                <td t-att-class="'o_cd2_r o_cd2_num ' + (pr.totals.variance &lt; 0 ? 'o_cd2_text_over' : 'o_cd2_text_ok')" t-esc="money(pr.totals.variance)"/>
+                                <td class="o_cd2_r"><t t-esc="pr.totals.pct"/>%</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="o_cd2_card">
+                <h2>Where the money went</h2>
+                <p class="o_cd2_muted">Actual cost <t t-esc="money(pr.totals.actual)"/> by Cost Sheet</p>
+                <div t-if="!pr.slices.length" class="o_cd2_muted o_cd2_pad">No actual cost yet.</div>
+                <div t-else="" class="o_cd2_stack" role="img" t-att-aria-label="'Actual cost by cost sheet: ' + pr.slices.map((s) => s.label + ' ' + s.share + '%').join(', ')">
+                    <span t-foreach="pr.slices" t-as="s" t-key="s_index" t-att-style="'width:' + s.width + ';background:' + s.color"/>
+                </div>
+                <ul class="o_cd2_legend_list">
+                    <li t-foreach="pr.slices" t-as="s" t-key="s_index"><i class="o_cd2_sw" t-att-style="'background:' + s.color"/><span class="o_cd2_ellipsis" t-esc="s.label"/> · <t t-esc="s.share"/>%</li>
+                </ul>
+            </div>
+        </section>
+
+        <section class="o_cd2_card o_cd2_flush">
+            <div class="o_cd2_tabs" role="tablist" aria-label="Project records">
+                <button type="button" role="tab" t-att-aria-selected="state.projectTab === 'po' ? 'true' : 'false'" t-att-class="state.projectTab === 'po' ? 'active' : ''" t-on-click="() => state.projectTab = 'po'">Purchase orders · <t t-esc="pr.pos.length"/></button>
+                <button type="button" role="tab" t-att-aria-selected="state.projectTab === 'bill' ? 'true' : 'false'" t-att-class="state.projectTab === 'bill' ? 'active' : ''" t-on-click="() => state.projectTab = 'bill'">Vendor bills · <t t-esc="pr.bills.length"/></button>
+                <button type="button" role="tab" t-att-aria-selected="state.projectTab === 'stock' ? 'true' : 'false'" t-att-class="state.projectTab === 'stock' ? 'active' : ''" t-on-click="() => state.projectTab = 'stock'">Stock transactions · <t t-esc="pr.stock.length"/></button>
+                <button type="button" role="tab" t-att-aria-selected="state.projectTab === 'site' ? 'true' : 'false'" t-att-class="state.projectTab === 'site' ? 'active' : ''" t-on-click="() => state.projectTab = 'site'">Subcontracts &amp; site</button>
+            </div>
+            <div class="o_cd2_scroll" t-if="state.projectTab === 'po'">
+                <table class="o_cd2_table">
+                    <thead><tr><th>Order</th><th>Vendor</th><th>Cost Sheet</th><th>Date</th><th class="o_cd2_r">Amount</th><th>Status</th></tr></thead>
+                    <tbody>
+                        <tr t-if="!pr.pos.length"><td colspan="6" class="o_cd2_muted">No purchase orders.</td></tr>
+                        <tr t-foreach="pr.pos" t-as="r" t-key="r.id" class="o_cd2_click" t-on-click="() => this.openForm('purchase.order', r.id)">
+                            <td class="o_cd2_strong" t-esc="r.name"/><td t-esc="m2oName(r.partner_id)"/><td class="o_cd2_ellipsis" t-esc="m2oName(r.task_cost_sheet_id) or m2oName(r.task_id)"/>
+                            <td class="o_cd2_muted" t-esc="(r.date_order or '').slice(0, 10)"/><td class="o_cd2_r o_cd2_num" t-esc="money(r.amount_total)"/>
+                            <td><span class="o_cd2_tag o_cd2_tone_muted" t-esc="poStateLabel(r.state)"/></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="o_cd2_scroll" t-if="state.projectTab === 'bill'">
+                <table class="o_cd2_table">
+                    <thead><tr><th>Bill</th><th>Vendor</th><th>Cost Sheet</th><th>Due</th><th class="o_cd2_r">Amount</th><th class="o_cd2_r">Due amount</th><th>Payment</th></tr></thead>
+                    <tbody>
+                        <tr t-if="!pr.bills.length"><td colspan="7" class="o_cd2_muted">No vendor bills.</td></tr>
+                        <tr t-foreach="pr.bills" t-as="r" t-key="r.id" class="o_cd2_click" t-on-click="() => this.openForm('account.move', r.id)">
+                            <td class="o_cd2_strong" t-esc="r.name or 'Draft'"/><td t-esc="m2oName(r.partner_id)"/><td class="o_cd2_ellipsis" t-esc="m2oName(r.task_cost_sheet_id) or m2oName(r.task_id)"/>
+                            <td class="o_cd2_muted" t-esc="r.invoice_date_due or ''"/><td class="o_cd2_r o_cd2_num" t-esc="money(r.amount_total)"/>
+                            <td class="o_cd2_r o_cd2_num" t-esc="money(r.amount_residual)"/>
+                            <td><span t-att-class="'o_cd2_tag ' + paymentTone(r)" t-esc="paymentLabel(r)"/></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="o_cd2_scroll" t-if="state.projectTab === 'stock'">
+                <table class="o_cd2_table">
+                    <thead><tr><th>Transaction</th><th>Type</th><th>Product</th><th>Cost Sheet</th><th>Date</th><th class="o_cd2_r">Qty</th><th class="o_cd2_r">Consumed value</th></tr></thead>
+                    <tbody>
+                        <tr t-if="!pr.stock.length"><td colspan="7" class="o_cd2_muted">No stock transactions on this project's cost sheets.</td></tr>
+                        <tr t-foreach="pr.stock" t-as="r" t-key="r.id" class="o_cd2_click" t-on-click="() => this.openForm('stock.transaction', r.transaction_id[0])">
+                            <td class="o_cd2_strong" t-esc="m2oName(r.transaction_id)"/><td t-esc="txType(r.transaction_type)"/><td t-esc="m2oName(r.product_id)"/>
+                            <td class="o_cd2_ellipsis" t-esc="m2oName(r.task_cost_sheet_id)"/><td class="o_cd2_muted" t-esc="(r.transaction_date or '').slice(0, 10)"/>
+                            <td class="o_cd2_r o_cd2_num"><t t-esc="num(r.scrap_qty)"/> <span class="o_cd2_muted" t-esc="m2oName(r.product_uom_id)"/></td>
+                            <td class="o_cd2_r o_cd2_num" t-esc="money(r.consumed_value)"/>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div t-if="state.projectTab === 'site'" class="o_cd2_grid o_cd2_grid_3 o_cd2_pad">
+                <div>
+                    <div class="o_cd2_lbl">Subcontracts</div>
+                    <div t-if="!pr.subcontracts.length" class="o_cd2_muted o_cd2_mt">None.</div>
+                    <button t-foreach="pr.subcontracts" t-as="r" t-key="r.id" type="button" class="o_cd2_listrow" t-on-click="() => this.openForm('task.subcontract', r.id)">
+                        <span class="o_cd2_ellipsis" t-esc="r.name"/><span class="o_cd2_tag o_cd2_tone_muted" t-esc="r.state"/></button>
+                </div>
+                <div>
+                    <div class="o_cd2_lbl">Inspections</div>
+                    <div t-if="!pr.inspections.length" class="o_cd2_muted o_cd2_mt">None.</div>
+                    <button t-foreach="pr.inspections" t-as="r" t-key="r.id" type="button" class="o_cd2_listrow" t-on-click="() => this.openForm('task.inspection', r.id)">
+                        <span class="o_cd2_ellipsis" t-esc="r.name or r.reference"/><span t-att-class="'o_cd2_tag ' + (r.state === 'complete' ? 'o_cd2_tone_ok' : 'o_cd2_tone_watch')" t-esc="inspectionLabel(r.state)"/></button>
+                </div>
+                <div>
+                    <div class="o_cd2_lbl">Instructions</div>
+                    <div t-if="!pr.instructions.length" class="o_cd2_muted o_cd2_mt">None.</div>
+                    <button t-foreach="pr.instructions" t-as="r" t-key="r.id" type="button" class="o_cd2_listrow" t-on-click="() => this.openForm('task.instruction.details', r.id)">
+                        <span class="o_cd2_ellipsis" t-esc="r.name"/><span class="o_cd2_tag o_cd2_tone_muted" t-esc="instructionLabel(r.state)"/></button>
+                </div>
+            </div>
+        </section>
+    </t>
+
+    <!-- ================= Cost Sheet detail ================= -->
+    <t t-name="construction_dashboard.SheetView">
+        <t t-set="sh" t-value="state.sheet"/>
+        <div class="o_cd2_head">
+            <div>
+                <div class="o_cd2_row">
+                    <span class="o_cd2_tag o_cd2_tone_muted"><t t-esc="sheetTypeLabel(sh.sheet_type)"/> Cost Sheet</span>
+                    <span class="o_cd2_muted" t-esc="sheetCode(sh)"/>
+                </div>
+                <h1 t-esc="sh.name"/>
+            </div>
+            <ol class="o_cd2_stages" aria-label="Stage">
+                <li t-foreach="sh.stages" t-as="st" t-key="st.key" t-att-class="st.current ? 'current' : ''" t-att-aria-current="st.current ? 'step' : 'false'" t-esc="st.label"/>
+            </ol>
+        </div>
+
+        <section class="o_cd2_grid o_cd2_grid_2">
+            <div class="o_cd2_card">
+                <dl class="o_cd2_kv">
+                    <dt>Cost Sheet for</dt><dd><t t-if="sh.sheet_type === 'project'">Project (no task)</t><t t-elif="sh.sheet_type === 'stage'">Stage · <t t-esc="m2oName(sh.stage_id)"/></t><t t-else="">Task</t></dd>
+                    <dt>Project</dt><dd><a href="#" t-on-click.prevent="() => this.openProject(sh.project_id[0])" t-esc="m2oName(sh.project_id)"/></dd>
+                    <t t-if="sh.task_id"><dt>Task</dt><dd><a href="#" t-on-click.prevent="() => this.openForm('project.task', sh.task_id[0])" t-esc="m2oName(sh.task_id)"/></dd></t>
+                    <dt>Analytic account</dt><dd t-esc="m2oName(sh.analytic_account_id) or '–'"/>
+                    <dt>Budget from</dt><dd><t t-if="sh.sheet_type === 'project'"><t t-if="sh.project_budget_id"><a href="#" t-on-click.prevent="() => this.openForm('project.budget', sh.project_budget_id[0])">Project Budget · <t t-esc="m2oName(sh.project_budget_id)"/></a></t><t t-else="">No Project Budget</t></t><t t-elif="sh.budget_source === 'task_budget'"><a href="#" t-on-click.prevent="() => this.openForm('task.budget', sh.task_budget_id[0])">Task Budget · <t t-esc="m2oName(sh.task_budget_id)"/></a></t><t t-else="">Cost Sheet plan</t></dd>
+                    <dt>Created by</dt><dd><t t-esc="m2oName(sh.create_by_id)"/> · <t t-esc="(sh.create_date or '').slice(0, 10)"/></dd>
+                </dl>
+            </div>
+            <div class="o_cd2_card o_cd2_grid o_cd2_grid_halves o_cd2_mt0">
+                <div><div class="o_cd2_lbl">Budget</div><div class="o_cd2_big" t-esc="money(sh.budget_total)"/></div>
+                <div><div class="o_cd2_lbl">Actual</div><div class="o_cd2_big" t-esc="money(sh.actual_total)"/></div>
+                <div><div class="o_cd2_lbl">Variance</div><div t-att-class="'o_cd2_big ' + (sh.variance_total &lt; 0 ? 'o_cd2_text_over' : 'o_cd2_text_ok')" t-esc="money(sh.variance_total)"/></div>
+                <div><div class="o_cd2_lbl">Used</div><div class="o_cd2_big"><t t-esc="Math.round(sh.pct_total)"/>%</div>
+                    <div class="o_cd2_track"><div t-att-class="'o_cd2_fill' + (sh.pct_total &gt; 100 ? ' o_cd2_fill_over' : '')" t-att-style="'width:' + barWidth(sh.actual_total, sh.budget_total)"/></div></div>
+            </div>
+        </section>
+
+        <section class="o_cd2_grid o_cd2_grid_sheets">
+            <div class="o_cd2_card o_cd2_flush o_cd2_span2">
+                <div class="o_cd2_card_head o_cd2_pad"><h2>Budget vs Actual</h2></div>
+                <div class="o_cd2_scroll">
+                    <table class="o_cd2_table">
+                        <thead><tr><th>Category</th><th class="o_cd2_r">Budget</th><th class="o_cd2_r">Actual</th><th class="o_cd2_r">Variance</th><th class="o_cd2_w160">% Consumed</th><th>Actual comes from</th></tr></thead>
+                        <tbody>
+                            <tr t-foreach="sh.cats" t-as="c" t-key="c.key">
+                                <td class="o_cd2_strong" t-esc="c.label"/>
+                                <td class="o_cd2_r o_cd2_num" t-esc="money(c.budget)"/>
+                                <td class="o_cd2_r o_cd2_num" t-esc="money(c.actual)"/>
+                                <td t-att-class="'o_cd2_r o_cd2_num ' + (c.variance &lt; 0 ? 'o_cd2_text_over' : 'o_cd2_text_ok')" t-esc="money(c.variance)"/>
+                                <td><div class="o_cd2_meter"><div class="o_cd2_track"><div t-att-class="'o_cd2_fill' + (c.pct &gt; 100 ? ' o_cd2_fill_over' : '')" t-att-style="'width:' + c.bar"/></div><span class="o_cd2_small"><t t-esc="c.pct"/>%</span></div></td>
+                                <td class="o_cd2_muted o_cd2_wrap" t-esc="c.source"/>
+                            </tr>
+                            <tr class="o_cd2_total">
+                                <td>Total</td>
+                                <td class="o_cd2_r o_cd2_num" t-esc="money(sh.budget_total)"/>
+                                <td class="o_cd2_r o_cd2_num" t-esc="money(sh.actual_total)"/>
+                                <td t-att-class="'o_cd2_r o_cd2_num ' + (sh.variance_total &lt; 0 ? 'o_cd2_text_over' : 'o_cd2_text_ok')" t-esc="money(sh.variance_total)"/>
+                                <td><t t-esc="Math.round(sh.pct_total)"/>%</td><td/>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="o_cd2_card">
+                <h2><t t-if="sh.sheet_type === 'project'">Vendor bills of the project</t><t t-else="">Labour / overhead bills</t></h2>
+                <div class="o_cd2_kvrow o_cd2_mt"><span class="o_cd2_muted">Billed</span><span class="o_cd2_num o_cd2_strong" t-esc="money(sh.billed_amount)"/></div>
+                <div class="o_cd2_kvrow"><span class="o_cd2_muted">Paid</span><span class="o_cd2_num o_cd2_strong" t-esc="money(sh.paid_amount)"/></div>
+                <div class="o_cd2_kvrow"><span class="o_cd2_muted">Due</span><span t-att-class="'o_cd2_num o_cd2_strong ' + (sh.due_amount ? 'o_cd2_text_over' : '')" t-esc="money(sh.due_amount)"/></div>
+                <div class="o_cd2_track o_cd2_track_lg o_cd2_mt"><div class="o_cd2_fill" t-att-style="'width:' + sh.paidPct + '%'"/></div>
+                <div class="o_cd2_muted o_cd2_small o_cd2_mt"><t t-esc="sh.paidPct"/>% of billed amount paid · payments never change Actual</div>
+            </div>
+        </section>
+
+        <section t-if="sh.sheet_type === 'project'" class="o_cd2_card o_cd2_flush">
+            <div class="o_cd2_card_head o_cd2_pad"><h2>Task Cost Sheets</h2>
+                <span class="o_cd2_muted"><t t-esc="sh.projectTaskSheets.length"/> sheets · <t t-esc="sh.taskBudgets.length"/> Task Budgets · Budget and Cost Sheet lines stay in step</span></div>
+            <div class="o_cd2_scroll">
+                <table class="o_cd2_table">
+                    <thead><tr><th>Sheet</th><th>Task</th><th>Status</th><th class="o_cd2_r">Budget</th><th class="o_cd2_r">Actual</th><th class="o_cd2_r">Variance</th><th class="o_cd2_w140">Used</th></tr></thead>
+                    <tbody>
+                        <tr t-if="!sh.projectTaskSheets.length"><td colspan="7" class="o_cd2_muted">No Task Cost Sheets yet.</td></tr>
+                        <tr t-foreach="sh.projectTaskSheets" t-as="s" t-key="s.id" class="o_cd2_click" t-on-click="() => this.openSheet(s.id)">
+                            <td class="o_cd2_strong o_cd2_link" t-esc="sheetCode(s)"/>
+                            <td class="o_cd2_ellipsis" t-esc="m2oName(s.task_id)"/>
+                            <td><span class="o_cd2_tag o_cd2_tone_muted" t-esc="stageLabel(s.stage)"/></td>
+                            <td class="o_cd2_r o_cd2_num" t-esc="money(s.budget_total)"/>
+                            <td class="o_cd2_r o_cd2_num" t-esc="money(s.actual_total)"/>
+                            <td t-att-class="'o_cd2_r o_cd2_num ' + (s.variance_total &lt; 0 ? 'o_cd2_text_over' : 'o_cd2_text_ok')" t-esc="money(s.variance_total)"/>
+                            <td><div class="o_cd2_meter"><div class="o_cd2_track"><div t-att-class="'o_cd2_fill' + ((!s.budget_total and s.actual_total) or s.actual_total &gt; s.budget_total ? ' o_cd2_fill_over' : '')" t-att-style="'width:' + barWidth(s.actual_total, s.budget_total)"/></div><span class="o_cd2_small"><t t-esc="pct(s.actual_total, s.budget_total)"/>%</span></div></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section t-if="sh.sheet_type === 'stage'" class="o_cd2_card o_cd2_flush">
+            <div class="o_cd2_card_head o_cd2_pad"><h2>Tasks in this stage</h2>
+                <span class="o_cd2_muted"><t t-esc="sh.stage_task_count"/> tasks · <t t-esc="sh.stage_tasks_without_sheet"/> without a Cost Sheet ·
+                    Stage total <t t-esc="money(sh.stage_total_actual)"/> of <t t-esc="money(sh.stage_total_budget)"/> (this sheet + its tasks' sheets)</span></div>
+            <div class="o_cd2_scroll">
+                <table class="o_cd2_table">
+                    <thead><tr><th>Sheet</th><th>Task</th><th>Status</th><th class="o_cd2_r">Budget</th><th class="o_cd2_r">Actual</th><th class="o_cd2_r">Variance</th></tr></thead>
+                    <tbody>
+                        <tr t-if="!sh.stageTaskSheets.length"><td colspan="6" class="o_cd2_muted">No task in this stage has a Cost Sheet yet.</td></tr>
+                        <tr t-foreach="sh.stageTaskSheets" t-as="s" t-key="s.id" class="o_cd2_click" t-on-click="() => this.openSheet(s.id)">
+                            <td class="o_cd2_strong o_cd2_link" t-esc="sheetCode(s)"/>
+                            <td class="o_cd2_ellipsis" t-esc="m2oName(s.task_id)"/>
+                            <td><span class="o_cd2_tag o_cd2_tone_muted" t-esc="stageLabel(s.stage)"/></td>
+                            <td class="o_cd2_r o_cd2_num" t-esc="money(s.budget_total)"/>
+                            <td class="o_cd2_r o_cd2_num" t-esc="money(s.actual_total)"/>
+                            <td t-att-class="'o_cd2_r o_cd2_num ' + (s.variance_total &lt; 0 ? 'o_cd2_text_over' : 'o_cd2_text_ok')" t-esc="money(s.variance_total)"/>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="o_cd2_card o_cd2_flush">
+            <div class="o_cd2_tabs" role="tablist" aria-label="Cost sheet lines">
+                <button type="button" role="tab" t-att-aria-selected="state.sheetTab === 'material' ? 'true' : 'false'" t-att-class="state.sheetTab === 'material' ? 'active' : ''" t-on-click="() => state.sheetTab = 'material'">Material · <t t-esc="sh.material.length"/></button>
+                <button type="button" role="tab" t-att-aria-selected="state.sheetTab === 'labour' ? 'true' : 'false'" t-att-class="state.sheetTab === 'labour' ? 'active' : ''" t-on-click="() => state.sheetTab = 'labour'">Labour · <t t-esc="sh.labour.length"/></button>
+                <button type="button" role="tab" t-att-aria-selected="state.sheetTab === 'overhead' ? 'true' : 'false'" t-att-class="state.sheetTab === 'overhead' ? 'active' : ''" t-on-click="() => state.sheetTab = 'overhead'">Overhead · <t t-esc="sh.overhead.length"/></button>
+                <button type="button" role="tab" t-att-aria-selected="state.sheetTab === 'bills' ? 'true' : 'false'" t-att-class="state.sheetTab === 'bills' ? 'active' : ''" t-on-click="() => state.sheetTab = 'bills'">Vendor bills · <t t-esc="sh.bills.length"/></button>
+                <button type="button" role="tab" t-att-aria-selected="state.sheetTab === 'po' ? 'true' : 'false'" t-att-class="state.sheetTab === 'po' ? 'active' : ''" t-on-click="() => state.sheetTab = 'po'">Purchase orders · <t t-esc="sh.poLines.length"/></button>
+            </div>
+
+            <div class="o_cd2_scroll" t-if="state.sheetTab === 'material'">
+                <div class="o_cd2_lbl o_cd2_pad_x o_cd2_mt"><t t-if="sh.sheet_type === 'project'">Project-level material (no task)</t><t t-else="">Planned material</t></div>
+                <table class="o_cd2_table">
+                    <thead><tr><th>Product</th><th>Description</th><th class="o_cd2_r">Quantity</th><th>UoM</th><th class="o_cd2_r">Cost / unit</th><th class="o_cd2_r">Sub total</th><th class="o_cd2_r">Billed qty</th><th class="o_cd2_r">Billed amount</th></tr></thead>
+                    <tbody>
+                        <tr t-if="!sh.material.length"><td colspan="8" class="o_cd2_muted">No planned material.</td></tr>
+                        <tr t-foreach="sh.material" t-as="l" t-key="l.id">
+                            <td class="o_cd2_strong" t-esc="m2oName(l.product_id)"/><td class="o_cd2_muted o_cd2_ellipsis" t-esc="l.description"/>
+                            <td class="o_cd2_r o_cd2_num" t-esc="num(l.quantity)"/><td t-esc="m2oName(l.uom_id)"/>
+                            <td class="o_cd2_r o_cd2_num" t-esc="num(l.unit_price)"/><td class="o_cd2_r o_cd2_num" t-esc="money(l.subtotal)"/>
+                            <td class="o_cd2_r o_cd2_num" t-esc="num(l.billed_qty)"/><td class="o_cd2_r o_cd2_num" t-esc="money(l.billed_amount)"/>
+                        </tr>
+                    </tbody>
+                </table>
+                <div class="o_cd2_lbl o_cd2_pad_x o_cd2_mt_lg">Material consumed at site</div>
+                <table class="o_cd2_table">
+                    <thead><tr><th>Date</th><th>Transaction</th><th>Type</th><th>Product</th><th class="o_cd2_r">Quantity</th><th>UoM</th><th class="o_cd2_r">Consumed value</th></tr></thead>
+                    <tbody>
+                        <tr t-if="!sh.consumed.length"><td colspan="7" class="o_cd2_muted">Nothing consumed on this Cost Sheet yet.</td></tr>
+                        <tr t-foreach="sh.consumed" t-as="l" t-key="l.id" class="o_cd2_click" t-on-click="() => this.openForm('stock.transaction', l.transaction_id[0])">
+                            <td class="o_cd2_muted" t-esc="(l.transaction_date or '').slice(0, 10)"/><td class="o_cd2_strong" t-esc="m2oName(l.transaction_id)"/>
+                            <td t-esc="txType(l.transaction_type)"/><td t-esc="m2oName(l.product_id)"/>
+                            <td class="o_cd2_r o_cd2_num" t-esc="num(l.scrap_qty)"/><td t-esc="m2oName(l.product_uom_id)"/>
+                            <td class="o_cd2_r o_cd2_num" t-esc="money(l.consumed_value)"/>
+                        </tr>
+                        <tr t-if="sh.consumed.length" class="o_cd2_total"><td colspan="6">Total consumed</td><td class="o_cd2_r o_cd2_num" t-esc="money(sh.consumedTotal)"/></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="o_cd2_scroll" t-if="state.sheetTab === 'labour'">
+                <table class="o_cd2_table">
+                    <thead><tr><th>Product</th><th>Description</th><th class="o_cd2_r">Labours</th><th class="o_cd2_r">Hours / labour</th><th class="o_cd2_r">Total hours</th><th class="o_cd2_r">Rate</th><th class="o_cd2_r">Sub total</th><th class="o_cd2_r">Billed amount</th></tr></thead>
+                    <tbody>
+                        <tr t-if="!sh.labour.length"><td colspan="8" class="o_cd2_muted">No planned labour.</td></tr>
+                        <tr t-foreach="sh.labour" t-as="l" t-key="l.id">
+                            <td class="o_cd2_strong" t-esc="m2oName(l.product_id)"/><td class="o_cd2_muted o_cd2_ellipsis" t-esc="l.description"/>
+                            <td class="o_cd2_r" t-esc="num(l.quantity)"/><td class="o_cd2_r" t-esc="num(l.hours)"/><td class="o_cd2_r" t-esc="num(l.total_hours)"/>
+                            <td class="o_cd2_r o_cd2_num" t-esc="num(l.unit_price)"/><td class="o_cd2_r o_cd2_num" t-esc="money(l.subtotal)"/><td class="o_cd2_r o_cd2_num" t-esc="money(l.billed_amount)"/>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="o_cd2_scroll" t-if="state.sheetTab === 'overhead'">
+                <table class="o_cd2_table">
+                    <thead><tr><th>Product</th><th>Description</th><th class="o_cd2_r">Overhead value</th><th class="o_cd2_r">Billed amount</th></tr></thead>
+                    <tbody>
+                        <tr t-if="!sh.overhead.length"><td colspan="4" class="o_cd2_muted">No planned overhead.</td></tr>
+                        <tr t-foreach="sh.overhead" t-as="l" t-key="l.id">
+                            <td class="o_cd2_strong" t-esc="m2oName(l.product_id)"/><td class="o_cd2_muted o_cd2_ellipsis" t-esc="l.description"/>
+                            <td class="o_cd2_r o_cd2_num" t-esc="money(l.over_head_value)"/><td class="o_cd2_r o_cd2_num" t-esc="money(l.billed_amount)"/>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="o_cd2_scroll" t-if="state.sheetTab === 'bills'">
+                <table class="o_cd2_table">
+                    <thead><tr><th>Bill</th><th>Vendor</th><th>Date</th><th class="o_cd2_r">Amount</th><th class="o_cd2_r">Due</th><th>Payment</th></tr></thead>
+                    <tbody>
+                        <tr t-if="!sh.bills.length"><td colspan="6" class="o_cd2_muted"><t t-if="sh.sheet_type === 'project'">No vendor bills on this project.</t><t t-else="">No vendor bills on this Cost Sheet.</t></td></tr>
+                        <tr t-foreach="sh.bills" t-as="b" t-key="b.id" class="o_cd2_click" t-on-click="() => this.openForm('account.move', b.id)">
+                            <td class="o_cd2_strong" t-esc="b.name or 'Draft'"/><td t-esc="m2oName(b.partner_id)"/><td class="o_cd2_muted" t-esc="b.invoice_date or ''"/>
+                            <td class="o_cd2_r o_cd2_num" t-esc="money(b.amount_total)"/><td class="o_cd2_r o_cd2_num" t-esc="money(b.amount_residual)"/>
+                            <td><span t-att-class="'o_cd2_tag ' + paymentTone(b)" t-esc="paymentLabel(b)"/></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="o_cd2_scroll" t-if="state.sheetTab === 'po'">
+                <table class="o_cd2_table">
+                    <thead><tr><th>Order</th><th>Vendor</th><th>Product</th><th class="o_cd2_r">Ordered</th><th class="o_cd2_r">Received</th><th class="o_cd2_r">Billed</th><th class="o_cd2_r">Amount</th></tr></thead>
+                    <tbody>
+                        <tr t-if="!sh.poLines.length"><td colspan="7" class="o_cd2_muted"><t t-if="sh.sheet_type === 'project'">No purchase order lines on this project.</t><t t-else="">No purchase order lines on this Cost Sheet.</t></td></tr>
+                        <tr t-foreach="sh.poLines" t-as="l" t-key="l.id" class="o_cd2_click" t-on-click="() => this.openForm('purchase.order', l.order_id[0])">
+                            <td class="o_cd2_strong" t-esc="m2oName(l.order_id)"/><td t-esc="m2oName(l.partner_id)"/><td t-esc="m2oName(l.product_id)"/>
+                            <td class="o_cd2_r" t-esc="num(l.product_qty)"/><td class="o_cd2_r" t-esc="num(l.qty_received)"/><td class="o_cd2_r" t-esc="num(l.qty_invoiced)"/>
+                            <td class="o_cd2_r o_cd2_num" t-esc="money(l.price_subtotal)"/>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </t>
+
+    <!-- ================= Tasks list ================= -->
+    <t t-name="construction_dashboard.TasksView">
+        <t t-set="tk" t-value="taskKpi"/>
+        <div class="o_cd2_head">
+            <div>
+                <h1>Tasks</h1>
+                <p class="o_cd2_muted">Budget vs Actual of every task, from its Task Cost Sheet</p>
+            </div>
+            <div class="o_cd2_seg" role="group" aria-label="Task filter">
+                <button type="button" t-att-aria-pressed="state.taskFilter.openOnly ? 'true' : 'false'" t-att-class="state.taskFilter.openOnly ? 'active' : ''" t-on-click="() => this.setOpenOnly(true)">Open tasks</button>
+                <button type="button" t-att-aria-pressed="!state.taskFilter.openOnly ? 'true' : 'false'" t-att-class="!state.taskFilter.openOnly ? 'active' : ''" t-on-click="() => this.setOpenOnly(false)">All tasks</button>
+            </div>
+        </div>
+        <section class="o_cd2_grid o_cd2_grid_ops" aria-label="Task summary">
+            <div class="o_cd2_card o_cd2_op"><span class="o_cd2_lbl">Tasks</span><span class="o_cd2_mid" t-esc="tk.count"/><span class="o_cd2_muted o_cd2_small"><t t-esc="tk.withSheet"/> with a Cost Sheet</span></div>
+            <div class="o_cd2_card o_cd2_op"><span class="o_cd2_lbl">Budget</span><span class="o_cd2_mid" t-esc="money(tk.budget, true)"/><span class="o_cd2_muted o_cd2_small">Task Cost Sheets</span></div>
+            <div class="o_cd2_card o_cd2_op"><span class="o_cd2_lbl">Actual</span><span class="o_cd2_mid" t-esc="money(tk.actual, true)"/><span class="o_cd2_muted o_cd2_small"><t t-esc="tk.pct"/>% of budget</span></div>
+            <div class="o_cd2_card o_cd2_op"><span class="o_cd2_lbl">Variance</span><span t-att-class="'o_cd2_mid ' + (tk.variance &lt; 0 ? 'o_cd2_text_over' : 'o_cd2_text_ok')" t-esc="money(tk.variance, true)"/><span class="o_cd2_muted o_cd2_small">Budget − Actual</span></div>
+            <div class="o_cd2_card o_cd2_op"><span class="o_cd2_lbl">Over budget</span><span t-att-class="'o_cd2_mid ' + (tk.over ? 'o_cd2_text_over' : '')" t-esc="tk.over"/><span class="o_cd2_muted o_cd2_small">or spent with no budget</span></div>
+            <div class="o_cd2_card o_cd2_op"><span class="o_cd2_lbl">Past deadline</span><span t-att-class="'o_cd2_mid ' + (tk.late ? 'o_cd2_text_over' : '')" t-esc="tk.late"/><span class="o_cd2_muted o_cd2_small">open tasks</span></div>
+        </section>
+        <section class="o_cd2_card o_cd2_flush">
+            <div class="o_cd2_card_head o_cd2_pad"><h2>By stage</h2>
+                <span class="o_cd2_muted">Tasks per stage, how many have a Cost Sheet, and the stage's own Cost Sheet. Click a stage to list its tasks.</span>
+                <button t-if="state.taskFilter.project and stageRows.some((g) => g.canCreateStageSheet)" type="button" class="o_cd2_btn o_cd2_btn_primary" t-on-click="createStageSheets">Create Stage Cost Sheets</button></div>
+            <div class="o_cd2_scroll">
+                <table class="o_cd2_table">
+                    <thead><tr><th>Stage</th><th class="o_cd2_r">Tasks</th><th class="o_cd2_r">With Cost Sheet</th><th class="o_cd2_r">Without Cost Sheet</th><th class="o_cd2_w120">Coverage</th><th>Stage Cost Sheet</th><th class="o_cd2_r">Budget</th><th class="o_cd2_r">Actual</th><th class="o_cd2_w140">Used</th></tr></thead>
+                    <tbody>
+                        <tr t-if="!stageRows.length"><td colspan="9" class="o_cd2_muted">No tasks match.</td></tr>
+                        <tr t-foreach="stageRows" t-as="g" t-key="g.key" t-att-class="'o_cd2_click' + (g.active ? ' o_cd2_row_active' : '')" t-on-click="() => this.setTaskStage(g.key)">
+                            <td class="o_cd2_strong o_cd2_link" t-esc="g.label"/>
+                            <td class="o_cd2_r o_cd2_num o_cd2_strong" t-esc="g.count"/>
+                            <td class="o_cd2_r o_cd2_num o_cd2_text_ok" t-esc="g.withSheet"/>
+                            <td t-att-class="'o_cd2_r o_cd2_num ' + (g.without ? 'o_cd2_text_over' : '')" t-esc="g.without"/>
+                            <td><div class="o_cd2_meter"><div class="o_cd2_track"><div class="o_cd2_fill o_cd2_fill_alt" t-att-style="'width:' + g.coverage"/></div><span class="o_cd2_small" t-esc="g.coverage"/></div></td>
+                            <td>
+                                <a t-if="g.stageSheets.length" href="#" class="o_cd2_tag o_cd2_tone_ok" t-att-title="'Actual ' + money(g.stageSheetActual)" t-on-click.stop.prevent="() => this.openSheet(g.stageSheets[0].id)" t-esc="g.stageSheetCodes"/>
+                                <span t-elif="g.canCreateStageSheet" class="o_cd2_tag o_cd2_tone_over">None</span>
+                                <span t-else="" class="o_cd2_muted">–</span>
+                            </td>
+                            <td class="o_cd2_r o_cd2_num" t-esc="money(g.budget)"/>
+                            <td class="o_cd2_r o_cd2_num" t-esc="money(g.actual)"/>
+                            <td><div class="o_cd2_meter"><div class="o_cd2_track"><div t-att-class="'o_cd2_fill' + (g.over ? ' o_cd2_fill_over' : '')" t-att-style="'width:' + g.bar"/></div><span class="o_cd2_small"><t t-esc="g.pct"/>%</span></div></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+        <section class="o_cd2_card o_cd2_flush">
+            <div class="o_cd2_card_head o_cd2_pad">
+                <h2><t t-if="state.taskFilter.stage !== false"><t t-esc="state.taskFilter.stage || 'No stage'"/> – tasks</t><t t-else="">All tasks</t></h2>
+                <button t-if="state.taskFilter.stage !== false" type="button" class="o_cd2_btn" t-on-click="() => this.setTaskStage(state.taskFilter.stage)">Show all stages</button>
+            </div>
+            <div class="o_cd2_scroll">
+                <table class="o_cd2_table">
+                    <thead><tr><th>Task</th><th>Project</th><th>Stage</th><th>Cost Sheet</th><th>Deadline</th><th class="o_cd2_r">Budget</th><th class="o_cd2_r">Actual</th><th class="o_cd2_r">Variance</th><th class="o_cd2_w140">Used</th><th>Health</th></tr></thead>
+                    <tbody>
+                        <tr t-if="!taskRows.length"><td colspan="10" class="o_cd2_muted">No tasks match.</td></tr>
+                        <tr t-foreach="taskRows" t-as="t" t-key="t.id" class="o_cd2_click" t-on-click="() => this.openTask(t.id)">
+                            <td class="o_cd2_strong o_cd2_ellipsis o_cd2_ellipsis_md o_cd2_link" t-att-title="t.name" t-esc="t.name"/>
+                            <td class="o_cd2_ellipsis o_cd2_ellipsis_sm" t-esc="m2oName(t.project_id)"/>
+                            <td><span class="o_cd2_tag o_cd2_tone_muted" t-att-title="m2oName(t.stage_id)" t-esc="m2oName(t.stage_id) or '–'"/></td>
+                            <td>
+                                <a t-if="t.sheetCount" href="#" class="o_cd2_tag o_cd2_tone_ok" t-on-click.stop.prevent="() => this.openSheet(t.firstSheetId)" t-esc="t.sheetCodes"/>
+                                <a t-else="" href="#" class="o_cd2_tag o_cd2_tone_over" title="Create a Cost Sheet for this task" t-on-click.stop.prevent="() => this.newTaskCostSheetFor(t)">No Cost Sheet · Create</a>
+                            </td>
+                            <td class="o_cd2_muted" t-esc="t.date_deadline ? t.date_deadline.slice(0, 10) : '–'"/>
+                            <td class="o_cd2_r o_cd2_num" t-esc="money(t.budget)"/>
+                            <td class="o_cd2_r o_cd2_num" t-esc="money(t.actual)"/>
+                            <td t-att-class="'o_cd2_r o_cd2_num ' + (t.variance &lt; 0 ? 'o_cd2_text_over' : 'o_cd2_text_ok')" t-esc="money(t.variance)"/>
+                            <td><div class="o_cd2_meter"><div class="o_cd2_track"><div t-att-class="'o_cd2_fill' + (t.over ? ' o_cd2_fill_over' : '')" t-att-style="'width:' + t.bar"/></div><span class="o_cd2_small"><t t-esc="t.pct"/>%</span></div></td>
+                            <td><span t-if="t.sheetCount" t-att-class="'o_cd2_tag ' + t.health.cls" t-esc="t.health.label"/><span t-else="" class="o_cd2_tag o_cd2_tone_muted">–</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </t>
+
+    <!-- ================= Task detail ================= -->
+    <t t-name="construction_dashboard.TaskView">
+        <t t-set="tk" t-value="state.task"/>
+        <div class="o_cd2_head">
+            <div>
+                <div class="o_cd2_row">
+                    <h1 t-esc="tk.name"/>
+                    <span t-if="tk.sheets.length" t-att-class="'o_cd2_tag ' + tk.health.cls"><t t-esc="tk.health.label"/> · <t t-esc="tk.pct"/>% used</span>
+                </div>
+                <p class="o_cd2_muted">
+                    <a href="#" t-on-click.prevent="() => this.openProject(tk.project_id[0])" t-esc="m2oName(tk.project_id)"/>
+                    <t t-if="tk.stage_id"> · <t t-esc="m2oName(tk.stage_id)"/></t>
+                    <t t-if="tk.date_deadline"> · Deadline <t t-esc="tk.date_deadline.slice(0, 10)"/></t>
+                    <t t-if="tk.parent_id"> · Sub-task of <a href="#" t-on-click.prevent="() => this.openTask(tk.parent_id[0])" t-esc="m2oName(tk.parent_id)"/></t>
+                </p>
+            </div>
+        </div>
+
+        <section class="o_cd2_grid o_cd2_grid_ops" aria-label="Task cost summary">
+            <div t-foreach="tk.kpis" t-as="k" t-key="k_index" class="o_cd2_card o_cd2_op">
+                <span class="o_cd2_lbl" t-esc="k.label"/>
+                <span t-att-class="'o_cd2_mid ' + (k.tone or '')" t-esc="k.value"/>
+                <span class="o_cd2_muted o_cd2_small" t-esc="k.note"/>
+            </div>
+        </section>
+
+        <section class="o_cd2_grid o_cd2_grid_2">
+            <div class="o_cd2_card o_cd2_card_accent">
+                <div class="o_cd2_card_head"><span class="o_cd2_tag o_cd2_tag_dark">Task Cost Sheet</span></div>
+                <t t-if="tk.sheets.length">
+                    <div t-foreach="tk.sheets" t-as="ts" t-key="ts.id" class="o_cd2_mt">
+                        <div class="o_cd2_card_head">
+                            <a href="#" class="o_cd2_sheetcode" t-on-click.prevent="() => this.openSheet(ts.id)" t-esc="sheetCode(ts)"/>
+                            <span class="o_cd2_tag o_cd2_tone_muted" t-esc="stageLabel(ts.stage)"/>
+                        </div>
+                        <div class="o_cd2_grid o_cd2_grid_3fixed o_cd2_mt">
+                            <div><div class="o_cd2_lbl">Budget</div><div class="o_cd2_num o_cd2_strong" t-esc="money(ts.budget_total)"/></div>
+                            <div><div class="o_cd2_lbl">Actual</div><div class="o_cd2_num o_cd2_strong" t-esc="money(ts.actual_total)"/></div>
+                            <div><div class="o_cd2_lbl">Variance</div><div t-att-class="'o_cd2_num o_cd2_strong ' + (ts.variance_total &lt; 0 ? 'o_cd2_text_over' : 'o_cd2_text_ok')" t-esc="money(ts.variance_total)"/></div>
+                        </div>
+                        <div class="o_cd2_track o_cd2_mt"><div t-att-class="'o_cd2_fill' + (ts.actual_total &gt; ts.budget_total ? ' o_cd2_fill_over' : '')" t-att-style="'width:' + barWidth(ts.actual_total, ts.budget_total)"/></div>
+                    </div>
+                </t>
+                <t t-else="">
+                    <p class="o_cd2_muted o_cd2_mt">This task has no Cost Sheet yet, so its costs are not tracked.</p>
+                    <button type="button" class="o_cd2_btn o_cd2_btn_primary" t-on-click="() => this.newTaskCostSheetFor(tk)">Create Task Cost Sheet</button>
+                </t>
+                <div class="o_cd2_lbl o_cd2_mt_lg">Task Budget</div>
+                <div t-if="!tk.budgets.length" class="o_cd2_muted o_cd2_mt">No Task Budget.</div>
+                <button t-foreach="tk.budgets" t-as="b" t-key="b.id" type="button" class="o_cd2_listrow" t-on-click="() => this.openForm('task.budget', b.id)">
+                    <span class="o_cd2_ellipsis"><t t-esc="b.sequence and b.sequence !== 'New' ? b.sequence + ' · ' : ''"/><t t-esc="b.name"/></span>
+                    <span class="o_cd2_num" t-esc="money(b.total)"/>
+                    <span t-att-class="'o_cd2_tag ' + budgetStateTone(b.state)" t-esc="budgetStateLabel(b.state)"/>
+                </button>
+            </div>
+            <div class="o_cd2_card o_cd2_flush">
+                <div class="o_cd2_card_head o_cd2_pad"><h2>Budget vs Actual by category</h2></div>
+                <div class="o_cd2_scroll">
+                    <table class="o_cd2_table">
+                        <thead><tr><th>Category</th><th class="o_cd2_r">Budget</th><th class="o_cd2_r">Actual</th><th class="o_cd2_r">Variance</th><th class="o_cd2_w120">Used</th></tr></thead>
+                        <tbody>
+                            <tr t-foreach="tk.categories" t-as="c" t-key="c.key">
+                                <td class="o_cd2_strong" t-esc="c.label"/>
+                                <td class="o_cd2_r o_cd2_num" t-esc="money(c.budget)"/>
+                                <td class="o_cd2_r o_cd2_num" t-esc="money(c.actual)"/>
+                                <td t-att-class="'o_cd2_r o_cd2_num ' + (c.variance &lt; 0 ? 'o_cd2_text_over' : 'o_cd2_text_ok')" t-esc="money(c.variance)"/>
+                                <td><div class="o_cd2_meter"><div class="o_cd2_track"><div t-att-class="'o_cd2_fill' + (c.pct &gt; 100 ? ' o_cd2_fill_over' : '')" t-att-style="'width:' + c.bar"/></div><span class="o_cd2_small"><t t-esc="c.pct"/>%</span></div></td>
+                            </tr>
+                            <tr class="o_cd2_total">
+                                <td>Total</td>
+                                <td class="o_cd2_r o_cd2_num" t-esc="money(tk.budget)"/>
+                                <td class="o_cd2_r o_cd2_num" t-esc="money(tk.actual)"/>
+                                <td t-att-class="'o_cd2_r o_cd2_num ' + (tk.variance &lt; 0 ? 'o_cd2_text_over' : 'o_cd2_text_ok')" t-esc="money(tk.variance)"/>
+                                <td><t t-esc="tk.pct"/>%</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div t-if="tk.subtasks.length" class="o_cd2_pad">
+                    <div class="o_cd2_lbl">Sub-tasks</div>
+                    <button t-foreach="tk.subtasks" t-as="st" t-key="st.id" type="button" class="o_cd2_listrow" t-on-click="() => this.openTask(st.id)">
+                        <span class="o_cd2_ellipsis" t-esc="st.name"/>
+                        <span t-att-class="'o_cd2_tag ' + (st.is_closed ? 'o_cd2_tone_ok' : 'o_cd2_tone_muted')"><t t-if="st.is_closed">Closed</t><t t-else="">Open</t></span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <section class="o_cd2_card o_cd2_flush">
+            <div class="o_cd2_tabs" role="tablist" aria-label="Task records">
+                <button type="button" role="tab" t-att-aria-selected="state.taskTab === 'po' ? 'true' : 'false'" t-att-class="state.taskTab === 'po' ? 'active' : ''" t-on-click="() => state.taskTab = 'po'">Purchase orders · <t t-esc="tk.pos.length"/></button>
+                <button type="button" role="tab" t-att-aria-selected="state.taskTab === 'bill' ? 'true' : 'false'" t-att-class="state.taskTab === 'bill' ? 'active' : ''" t-on-click="() => state.taskTab = 'bill'">Vendor bills · <t t-esc="tk.bills.length"/></button>
+                <button type="button" role="tab" t-att-aria-selected="state.taskTab === 'stock' ? 'true' : 'false'" t-att-class="state.taskTab === 'stock' ? 'active' : ''" t-on-click="() => state.taskTab = 'stock'">Stock transactions · <t t-esc="tk.stock.length"/></button>
+                <button type="button" role="tab" t-att-aria-selected="state.taskTab === 'site' ? 'true' : 'false'" t-att-class="state.taskTab === 'site' ? 'active' : ''" t-on-click="() => state.taskTab = 'site'">Subcontracts &amp; site</button>
+            </div>
+            <div class="o_cd2_scroll" t-if="state.taskTab === 'po'">
+                <table class="o_cd2_table">
+                    <thead><tr><th>Order</th><th>Vendor</th><th>Date</th><th class="o_cd2_r">Amount</th><th>Status</th></tr></thead>
+                    <tbody>
+                        <tr t-if="!tk.pos.length"><td colspan="5" class="o_cd2_muted">No purchase orders for this task.</td></tr>
+                        <tr t-foreach="tk.pos" t-as="r" t-key="r.id" class="o_cd2_click" t-on-click="() => this.openForm('purchase.order', r.id)">
+                            <td class="o_cd2_strong" t-esc="r.name"/><td t-esc="m2oName(r.partner_id)"/>
+                            <td class="o_cd2_muted" t-esc="(r.date_order or '').slice(0, 10)"/><td class="o_cd2_r o_cd2_num" t-esc="money(r.amount_total)"/>
+                            <td><span class="o_cd2_tag o_cd2_tone_muted" t-esc="poStateLabel(r.state)"/></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="o_cd2_scroll" t-if="state.taskTab === 'bill'">
+                <table class="o_cd2_table">
+                    <thead><tr><th>Bill</th><th>Vendor</th><th>Due</th><th class="o_cd2_r">Amount</th><th class="o_cd2_r">Due amount</th><th>Payment</th></tr></thead>
+                    <tbody>
+                        <tr t-if="!tk.bills.length"><td colspan="6" class="o_cd2_muted">No vendor bills for this task.</td></tr>
+                        <tr t-foreach="tk.bills" t-as="r" t-key="r.id" class="o_cd2_click" t-on-click="() => this.openForm('account.move', r.id)">
+                            <td class="o_cd2_strong" t-esc="r.name or 'Draft'"/><td t-esc="m2oName(r.partner_id)"/>
+                            <td class="o_cd2_muted" t-esc="r.invoice_date_due or ''"/><td class="o_cd2_r o_cd2_num" t-esc="money(r.amount_total)"/>
+                            <td class="o_cd2_r o_cd2_num" t-esc="money(r.amount_residual)"/>
+                            <td><span t-att-class="'o_cd2_tag ' + paymentTone(r)" t-esc="paymentLabel(r)"/></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="o_cd2_scroll" t-if="state.taskTab === 'stock'">
+                <table class="o_cd2_table">
+                    <thead><tr><th>Transaction</th><th>Type</th><th>Product</th><th>Date</th><th class="o_cd2_r">Qty</th><th class="o_cd2_r">Consumed value</th></tr></thead>
+                    <tbody>
+                        <tr t-if="!tk.stock.length"><td colspan="6" class="o_cd2_muted">No material consumed on this task's Cost Sheet.</td></tr>
+                        <tr t-foreach="tk.stock" t-as="r" t-key="r.id" class="o_cd2_click" t-on-click="() => this.openForm('stock.transaction', r.transaction_id[0])">
+                            <td class="o_cd2_strong" t-esc="m2oName(r.transaction_id)"/><td t-esc="txType(r.transaction_type)"/><td t-esc="m2oName(r.product_id)"/>
+                            <td class="o_cd2_muted" t-esc="(r.transaction_date or '').slice(0, 10)"/>
+                            <td class="o_cd2_r o_cd2_num"><t t-esc="num(r.scrap_qty)"/> <span class="o_cd2_muted" t-esc="m2oName(r.product_uom_id)"/></td>
+                            <td class="o_cd2_r o_cd2_num" t-esc="money(r.consumed_value)"/>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div t-if="state.taskTab === 'site'" class="o_cd2_grid o_cd2_grid_3 o_cd2_pad">
+                <div>
+                    <div class="o_cd2_lbl">Subcontracts</div>
+                    <div t-if="!tk.subcontracts.length" class="o_cd2_muted o_cd2_mt">None.</div>
+                    <button t-foreach="tk.subcontracts" t-as="r" t-key="r.id" type="button" class="o_cd2_listrow" t-on-click="() => this.openForm('task.subcontract', r.id)">
+                        <span class="o_cd2_ellipsis" t-esc="r.name"/><span class="o_cd2_tag o_cd2_tone_muted" t-esc="r.state"/></button>
+                </div>
+                <div>
+                    <div class="o_cd2_lbl">Inspections</div>
+                    <div t-if="!tk.inspections.length" class="o_cd2_muted o_cd2_mt">None.</div>
+                    <button t-foreach="tk.inspections" t-as="r" t-key="r.id" type="button" class="o_cd2_listrow" t-on-click="() => this.openForm('task.inspection', r.id)">
+                        <span class="o_cd2_ellipsis" t-esc="r.name or r.reference"/><span t-att-class="'o_cd2_tag ' + (r.state === 'complete' ? 'o_cd2_tone_ok' : 'o_cd2_tone_watch')" t-esc="inspectionLabel(r.state)"/></button>
+                </div>
+                <div>
+                    <div class="o_cd2_lbl">Instructions</div>
+                    <div t-if="!tk.instructions.length" class="o_cd2_muted o_cd2_mt">None.</div>
+                    <button t-foreach="tk.instructions" t-as="r" t-key="r.id" type="button" class="o_cd2_listrow" t-on-click="() => this.openForm('task.instruction.details', r.id)">
+                        <span class="o_cd2_ellipsis" t-esc="r.name"/><span class="o_cd2_tag o_cd2_tone_muted" t-esc="instructionLabel(r.state)"/></button>
+                </div>
+            </div>
+        </section>
+    </t>
+
+    <!-- ================= Cost Sheets list ================= -->
+    <t t-name="construction_dashboard.SheetsView">
+        <t t-set="sk" t-value="sheetKpi"/>
+        <div class="o_cd2_head">
+            <div>
+                <h1>Cost Sheets</h1>
+                <p class="o_cd2_muted">A Project Cost Sheet shows its whole project: Project Budget vs the actual of every Cost Sheet</p>
+            </div>
+            <div class="o_cd2_seg" role="group" aria-label="Cost sheet type">
+                <button type="button" t-att-aria-pressed="state.sheetFilter.type === 'all' ? 'true' : 'false'" t-att-class="state.sheetFilter.type === 'all' ? 'active' : ''" t-on-click="() => this.setSheetType('all')">All sheets</button>
+                <button type="button" t-att-aria-pressed="state.sheetFilter.type === 'project' ? 'true' : 'false'" t-att-class="state.sheetFilter.type === 'project' ? 'active' : ''" t-on-click="() => this.setSheetType('project')">Project sheets</button>
+                <button type="button" t-att-aria-pressed="state.sheetFilter.type === 'stage' ? 'true' : 'false'" t-att-class="state.sheetFilter.type === 'stage' ? 'active' : ''" t-on-click="() => this.setSheetType('stage')">Stage sheets</button>
+                <button type="button" t-att-aria-pressed="state.sheetFilter.type === 'task' ? 'true' : 'false'" t-att-class="state.sheetFilter.type === 'task' ? 'active' : ''" t-on-click="() => this.setSheetType('task')">Task sheets</button>
+            </div>
+        </div>
+        <section class="o_cd2_grid o_cd2_grid_4" aria-label="Cost sheet summary">
+            <div class="o_cd2_card"><div class="o_cd2_lbl">Budget</div><div class="o_cd2_big" t-esc="money(sk.budget, true)"/><div class="o_cd2_muted"><t t-esc="sk.count"/> sheets · <t t-esc="sk.projectSheets"/> project · <t t-esc="sk.stageSheets"/> stage</div></div>
+            <div class="o_cd2_card"><div class="o_cd2_lbl">Actual</div><div class="o_cd2_big" t-esc="money(sk.actual, true)"/><div class="o_cd2_muted"><t t-esc="sk.pct"/>% of budget</div></div>
+            <div class="o_cd2_card"><div class="o_cd2_lbl">Variance</div><div t-att-class="'o_cd2_big ' + (sk.variance &lt; 0 ? 'o_cd2_text_over' : 'o_cd2_text_ok')" t-esc="money(sk.variance, true)"/><div class="o_cd2_muted">Budget − Actual</div></div>
+            <div class="o_cd2_card"><div class="o_cd2_lbl">Over budget</div><div t-att-class="'o_cd2_big ' + (sk.over ? 'o_cd2_text_over' : '')" t-esc="sk.over"/><div class="o_cd2_muted">or spent with no budget</div></div>
+        </section>
+        <div class="o_cd2_row" role="group" aria-label="Stage filter">
+            <span class="o_cd2_lbl">Stage</span>
+            <button t-foreach="sk.stages" t-as="st" t-key="st.key" type="button" t-att-aria-pressed="state.sheetFilter.stage === st.key ? 'true' : 'false'"
+                    t-att-class="'o_cd2_chip' + (state.sheetFilter.stage === st.key ? ' active' : '')" t-on-click="() => this.setSheetStage(st.key)">
+                <t t-esc="st.label"/> · <t t-esc="st.count"/>
+            </button>
+        </div>
+        <section class="o_cd2_card o_cd2_flush">
+            <div class="o_cd2_scroll">
+                <table class="o_cd2_table">
+                    <thead><tr><th>Sheet</th><th>For</th><th>Project</th><th>Task</th><th>Status</th><th class="o_cd2_r">Budget</th><th class="o_cd2_r">Actual</th><th class="o_cd2_r">Variance</th><th class="o_cd2_w140">Used</th><th>Health</th></tr></thead>
+                    <tbody>
+                        <tr t-if="!sheetRows.length"><td colspan="10" class="o_cd2_muted">No cost sheets match.</td></tr>
+                        <tr t-foreach="sheetRows" t-as="s" t-key="s.id" class="o_cd2_click" t-on-click="() => this.openSheet(s.id)">
+                            <td class="o_cd2_strong o_cd2_link" t-esc="s.code"/>
+                            <td><span t-att-class="'o_cd2_tag ' + (s.sheet_type === 'project' ? 'o_cd2_tag_dark' : (s.sheet_type === 'stage' ? 'o_cd2_tone_watch' : 'o_cd2_tone_muted'))" t-esc="sheetTypeLabel(s.sheet_type)"/></td>
+                            <td class="o_cd2_ellipsis o_cd2_ellipsis_sm" t-esc="m2oName(s.project_id)"/>
+                            <td class="o_cd2_ellipsis o_cd2_ellipsis_sm" t-esc="s.sheet_type === 'project' ? s.taskSheetCount + ' Task Cost Sheets' : (s.sheet_type === 'stage' ? 'Stage: ' + m2oName(s.stage_id) : (m2oName(s.task_id) or '–'))"/>
+                            <td><span class="o_cd2_tag o_cd2_tone_muted" t-esc="stageLabel(s.stage)"/></td>
+                            <td class="o_cd2_r o_cd2_num" t-esc="money(s.fig.budget)"/>
+                            <td class="o_cd2_r o_cd2_num" t-esc="money(s.fig.actual)"/>
+                            <td t-att-class="'o_cd2_r o_cd2_num ' + (s.fig.variance &lt; 0 ? 'o_cd2_text_over' : 'o_cd2_text_ok')" t-esc="money(s.fig.variance)"/>
+                            <td><div class="o_cd2_meter"><div class="o_cd2_track"><div t-att-class="'o_cd2_fill' + (s.over ? ' o_cd2_fill_over' : '')" t-att-style="'width:' + s.bar"/></div><span class="o_cd2_small"><t t-esc="s.pct"/>%</span></div></td>
+                            <td><span t-att-class="'o_cd2_tag ' + s.health.cls" t-esc="s.health.label"/></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </t>
+
+    <!-- ================= Budgets ================= -->
+    <t t-name="construction_dashboard.BudgetsView">
+        <t t-set="bd" t-value="budgetData"/>
+        <div class="o_cd2_head">
+            <div>
+                <h1>Budgets</h1>
+                <p class="o_cd2_muted">Project Budget → Task Budgets → Cost Sheets. Lines saved on a Budget or a Cost Sheet are updated on the others.</p>
+            </div>
+        </div>
+        <section class="o_cd2_grid o_cd2_grid_ops" aria-label="Budget summary">
+            <div t-foreach="bd.kpis" t-as="k" t-key="k_index" class="o_cd2_card o_cd2_op">
+                <span class="o_cd2_lbl" t-esc="k.label"/>
+                <span t-att-class="'o_cd2_mid ' + (k.tone or '')" t-esc="k.value"/>
+                <span class="o_cd2_muted o_cd2_small" t-esc="k.note"/>
+            </div>
+        </section>
+        <section class="o_cd2_card o_cd2_flush">
+            <div class="o_cd2_card_head o_cd2_pad"><h2>Project Budgets</h2><span class="o_cd2_muted">Allocated = sum of the project's Task Budgets</span></div>
+            <div class="o_cd2_scroll">
+                <table class="o_cd2_table">
+                    <thead><tr><th>Budget</th><th>Project</th><th>State</th><th class="o_cd2_r">Material</th><th class="o_cd2_r">Labour</th><th class="o_cd2_r">Overhead</th><th class="o_cd2_r">Total</th><th class="o_cd2_w140">Allocated to tasks</th><th class="o_cd2_r">Actual</th><th>Cost Sheet</th><th/></tr></thead>
+                    <tbody>
+                        <tr t-if="!bd.projectRows.length"><td colspan="11" class="o_cd2_muted">No Project Budgets.</td></tr>
+                        <tr t-foreach="bd.projectRows" t-as="b" t-key="b.id" class="o_cd2_click" t-on-click="() => this.openForm('project.budget', b.id)">
+                            <td class="o_cd2_strong o_cd2_link"><t t-esc="b.sequence and b.sequence !== 'New' ? b.sequence + ' · ' : ''"/><t t-esc="b.name"/></td>
+                            <td class="o_cd2_ellipsis o_cd2_ellipsis_sm" t-esc="m2oName(b.project_id)"/>
+                            <td><span t-att-class="'o_cd2_tag ' + budgetStateTone(b.state)" t-esc="budgetStateLabel(b.state)"/></td>
+                            <td class="o_cd2_r o_cd2_num" t-esc="money(b.material_budget)"/>
+                            <td class="o_cd2_r o_cd2_num" t-esc="money(b.labour_budget)"/>
+                            <td class="o_cd2_r o_cd2_num" t-esc="money(b.overhead_budget)"/>
+                            <td class="o_cd2_r o_cd2_num o_cd2_strong" t-esc="money(b.total_budget)"/>
+                            <td><div class="o_cd2_meter"><div class="o_cd2_track"><div t-att-class="'o_cd2_fill o_cd2_fill_alt' + (b.is_overrun ? ' o_cd2_fill_over' : '')" t-att-style="'width:' + b.allocatedBar"/></div><span class="o_cd2_small" t-esc="money(b.task_total, true)"/></div></td>
+                            <td t-att-class="'o_cd2_r o_cd2_num ' + (b.over ? 'o_cd2_text_over' : '')" t-esc="money(b.actual)"/>
+                            <td><a t-if="b.projectSheetId" href="#" t-on-click.stop.prevent="() => this.openSheet(b.projectSheetId)">Project sheet · <t t-esc="b.taskSheetCount"/> tasks</a><span t-else="" class="o_cd2_muted">On confirm</span></td>
+                            <td><span t-if="b.is_overrun" class="o_cd2_tag o_cd2_tone_over" t-att-title="b.overrun_message">Over-allocated</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+        <section class="o_cd2_card o_cd2_flush">
+            <div class="o_cd2_card_head o_cd2_pad"><h2>Task Budgets</h2><span class="o_cd2_muted">Actual comes from the task's Cost Sheet</span></div>
+            <div class="o_cd2_scroll">
+                <table class="o_cd2_table">
+                    <thead><tr><th>Budget</th><th>Task</th><th>Project</th><th>State</th><th class="o_cd2_r">Material</th><th class="o_cd2_r">Labour</th><th class="o_cd2_r">Overhead</th><th class="o_cd2_r">Total</th><th class="o_cd2_r">Actual</th><th class="o_cd2_w140">Used</th><th>Cost Sheet</th></tr></thead>
+                    <tbody>
+                        <tr t-if="!bd.taskRows.length"><td colspan="11" class="o_cd2_muted">No Task Budgets.</td></tr>
+                        <tr t-foreach="bd.taskRows" t-as="b" t-key="b.id" class="o_cd2_click" t-on-click="() => this.openForm('task.budget', b.id)">
+                            <td class="o_cd2_strong o_cd2_link"><t t-esc="b.sequence and b.sequence !== 'New' ? b.sequence + ' · ' : ''"/><t t-esc="b.name"/></td>
+                            <td class="o_cd2_ellipsis o_cd2_ellipsis_sm"><a t-if="b.task_id" href="#" t-on-click.stop.prevent="() => this.openTask(b.task_id[0])" t-esc="m2oName(b.task_id)"/></td>
+                            <td class="o_cd2_ellipsis o_cd2_ellipsis_sm" t-esc="m2oName(b.project_id)"/>
+                            <td><span t-att-class="'o_cd2_tag ' + budgetStateTone(b.state)" t-esc="budgetStateLabel(b.state)"/></td>
+                            <td class="o_cd2_r o_cd2_num" t-esc="money(b.material_total)"/>
+                            <td class="o_cd2_r o_cd2_num" t-esc="money(b.labour_total)"/>
+                            <td class="o_cd2_r o_cd2_num" t-esc="money(b.overhead_total)"/>
+                            <td class="o_cd2_r o_cd2_num o_cd2_strong" t-esc="money(b.total)"/>
+                            <td t-att-class="'o_cd2_r o_cd2_num ' + (b.over ? 'o_cd2_text_over' : '')" t-esc="money(b.actual)"/>
+                            <td><div class="o_cd2_meter"><div class="o_cd2_track"><div t-att-class="'o_cd2_fill' + (b.over ? ' o_cd2_fill_over' : '')" t-att-style="'width:' + b.bar"/></div><span class="o_cd2_small"><t t-if="b.hasSheet"><t t-esc="b.pct"/>%</t><t t-else="">No sheet</t></span></div></td>
+                            <td><a t-if="b.sheetId" href="#" t-on-click.stop.prevent="() => this.openSheet(b.sheetId)">Open</a><span t-else="" class="o_cd2_muted">On approve</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </t>
+
+</templates>

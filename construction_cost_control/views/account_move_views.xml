@@ -1,0 +1,227 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="account_move_form_cost_control" model="ir.ui.view">
+        <field name="name">account.move.form.cost.control</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="construction_po_bridge.account_move_form_po_bridge_ext"/>
+        <field name="arch" type="xml">
+            <!-- Header: Project -> Task -> Cost Sheet (vendor bills and Misc journal entries); each list is
+                 filtered by the field before it. On a Misc entry they are copied to the debit lines on save. -->
+            <xpath expr="//field[@name='tax_cash_basis_origin_move_id']" position="after">
+                <field name="cc_pushed_links" invisible="1"/>
+                <!-- Bills: the Cost Sheet is always offered; Project / Stage / Task show up filled once it
+                     is picked (or comes from the PO through Auto-Complete). Misc entries keep "Is Cost Sheet". -->
+                <field name="task_cost_sheet_id" string="Cost Sheet"
+                       invisible="move_type not in ('in_invoice', 'in_refund', 'entry') or (move_type == 'entry' and not is_cost_sheet)"
+                       readonly="state != 'draft'"
+                       options="{'no_create': True}"/>
+                <field name="project_id" string="Project"
+                       invisible="move_type not in ('in_invoice', 'in_refund', 'entry') or (move_type == 'entry' and not is_cost_sheet) or (move_type != 'entry' and not task_cost_sheet_id)"
+                       readonly="state != 'draft'"
+                       domain="[('company_id', 'in', [company_id, False])]"
+                       options="{'no_create': True}"/>
+                <field name="construction_stage_id" string="Stage"
+                       invisible="move_type not in ('in_invoice', 'in_refund', 'entry') or (move_type == 'entry' and not is_cost_sheet) or (move_type != 'entry' and not task_cost_sheet_id)"
+                       readonly="state != 'draft'"
+                       options="{'no_create': True}"/>
+                <field name="task_id" string="Task"
+                       invisible="move_type not in ('in_invoice', 'in_refund', 'entry') or (move_type == 'entry' and not is_cost_sheet) or (move_type != 'entry' and not task_cost_sheet_id)"
+                       readonly="state != 'draft'"
+                       domain="[('project_id', '=?', project_id), ('stage_id', '=?', construction_stage_id), ('company_id', 'in', [company_id, False])]"
+                       options="{'no_create': True}"/>
+            </xpath>
+            <xpath expr="//field[@name='is_cost_sheet']" position="attributes">
+                <attribute name="invisible">move_type in ('in_invoice', 'in_refund')</attribute>
+            </xpath>
+            <!-- the read-only header copies are replaced by the editable fields above -->
+            <!--<xpath expr="//t/field[@name='task_cost_sheet_id']" position="replace"/>
+            <xpath expr="//t/field[@name='cost_sheet_project_id']" position="replace"/>
+            <xpath expr="//t/field[@name='cost_sheet_task_id']" position="replace"/>-->
+            <xpath expr="//field[@name='task_subcontract_id']/following-sibling::field[@name='project_id'][1]"
+                   position="attributes">
+                <attribute name="invisible">not project_id or move_type in ('in_invoice', 'in_refund') or (is_cost_sheet and move_type == 'entry')</attribute>
+            </xpath>
+            <xpath expr="//field[@name='task_subcontract_id']/following-sibling::field[@name='task_id'][1]"
+                   position="attributes">
+                <attribute name="invisible">not task_id or move_type in ('in_invoice', 'in_refund') or (is_cost_sheet and move_type == 'entry')</attribute>
+            </xpath>
+
+            <!-- New lines start with the header's Cost Sheet / Project / Task (core context kept) -->
+            <field name="invoice_line_ids" position="attributes">
+                <attribute name="context">{
+                    'default_move_type': context.get('default_move_type'),
+                    'journal_id': journal_id,
+                    'default_partner_id': commercial_partner_id,
+                    'default_currency_id': currency_id or company_currency_id,
+                    'default_display_type': 'product',
+                    'quick_encoding_vals': quick_encoding_vals,
+                    'default_task_cost_sheet_id': move_type in ('in_invoice', 'in_refund') and task_cost_sheet_id,
+                    'default_construction_project_id': move_type in ('in_invoice', 'in_refund') and project_id,
+                    'default_construction_stage_id': move_type in ('in_invoice', 'in_refund') and construction_stage_id,
+                    'default_construction_task_id': move_type in ('in_invoice', 'in_refund') and task_id,
+                    }
+                </attribute>
+            </field>
+            <xpath expr="//field[@name='invoice_line_ids']//field[@name='task_cost_sheet_id']" position="attributes">
+                <attribute name="column_invisible">True</attribute>
+                <!-- all Cost Sheets of the line's Project (else the bill's Project), not only the picked Task's -->
+                <attribute name="domain">[('project_id', '=?', construction_project_id or parent.project_id), ('task_id', '=?', construction_task_id), ('company_id', 'in', [company_id, False])]</attribute>
+                <attribute name="options">{'no_create': True}</attribute>
+            </xpath>
+            <!-- Lines: Project -> Task -> Cost Sheet -->
+            <xpath expr="//field[@name='invoice_line_ids']//field[@name='task_cost_sheet_id']" position="before">
+                <field name="construction_project_id" string="Project" optional="show"
+                       column_invisible="True"
+                       domain="[('company_id', 'in', [company_id, False])]"
+                       options="{'no_create': True}"/>
+                <field name="construction_stage_id" string="Stage" optional="show"
+                       column_invisible="True"
+                       options="{'no_create': True}"/>
+                <field name="construction_task_id" string="Task" optional="show"
+                       column_invisible="True"
+                       domain="[('project_id', '=?', construction_project_id or parent.project_id), ('stage_id', '=?', construction_stage_id), ('company_id', 'in', [company_id, False])]"
+                       options="{'no_create': True}"/>
+            </xpath>
+            <xpath expr="//field[@name='invoice_line_ids']//field[@name='task_cost_sheet_id']" position="after">
+                <field name="cc_allowed_categories" column_invisible="True"/>
+                <field name="task_cost_line_id" string="Cost Item" optional="show"
+                       column_invisible="True"
+                       invisible="not task_cost_sheet_id or construction_category == 'overhead'"
+                       domain="[('labour_task_cost_sheet_id', '=', task_cost_sheet_id)] if construction_category == 'labour' else [('material_task_cost_sheet_id', '=', task_cost_sheet_id)]"
+                       options="{'no_create': True, 'no_open': True}"/>
+                <field name="task_cost_overhead_id" string="Overhead Item" optional="hide"
+                       column_invisible="True"
+                       invisible="not task_cost_sheet_id or construction_category != 'overhead'"
+                       domain="[('overhead_task_cost_sheet_id', '=', task_cost_sheet_id)]"
+                       options="{'no_create': True, 'no_open': True}"/>
+            </xpath>
+            <!-- Misc journal entries, Journal Items tab: Project -> Task -> Cost Sheet -> Cost Category on the
+                 expense (debit) lines; hidden on credit lines, which must not carry them (they'd reduce Actual) -->
+            <xpath expr="//field[@name='line_ids']/list/field[@name='name']" position="after">
+                <field name="construction_project_id" string="Project" optional="show"
+                       column_invisible="not parent.is_cost_sheet or parent.move_type != 'entry'"
+                       invisible="credit"
+                       domain="[('company_id', 'in', [company_id, False])]"
+                       options="{'no_create': True}"/>
+                <field name="construction_stage_id" string="Stage" optional="hide"
+                       column_invisible="not parent.is_cost_sheet or parent.move_type != 'entry'"
+                       invisible="credit"
+                       options="{'no_create': True}"/>
+                <field name="construction_task_id" string="Task" optional="show"
+                       column_invisible="not parent.is_cost_sheet or parent.move_type != 'entry'"
+                       invisible="credit"
+                       domain="[('project_id', '=?', construction_project_id or parent.project_id), ('stage_id', '=?', construction_stage_id), ('company_id', 'in', [company_id, False])]"
+                       options="{'no_create': True}"/>
+                <field name="task_cost_sheet_id" string="Cost Sheet" optional="show"
+                       column_invisible="not parent.is_cost_sheet or parent.move_type != 'entry'"
+                       invisible="credit"
+                       required="construction_project_id and not credit"
+                       domain="[('project_id', '=?', construction_project_id or parent.project_id), ('task_id', '=?', construction_task_id), ('company_id', 'in', [company_id, False])]"
+                       options="{'no_create': True}"/>
+                <field name="construction_category" optional="show"
+                       column_invisible="not parent.is_cost_sheet or parent.move_type != 'entry'"
+                       invisible="credit or not task_cost_sheet_id"
+                       required="(construction_project_id or task_cost_sheet_id) and not credit"/>
+            </xpath>
+            <!-- Cost Category next to the Product on vendor bill / refund lines (set from the product, editable) -->
+            <xpath expr="//field[@name='invoice_line_ids']/list/field[@name='product_id']" position="after">
+                <field name="construction_category" string="Cost Category" optional="show"
+                       column_invisible="parent.move_type not in ('in_invoice', 'in_refund')"
+                       invisible="not task_cost_sheet_id"/>
+            </xpath>
+            <xpath expr="//field[@name='invoice_line_ids']//field[@name='price_subtotal']" position="after">
+                <field name="cc_budget_amount" optional="hide"
+                       column_invisible="parent.move_type not in ('in_invoice', 'in_refund')"
+                       invisible="not task_cost_sheet_id"/>
+                <field name="cc_billed_amount" optional="hide"
+                       column_invisible="parent.move_type not in ('in_invoice', 'in_refund')"
+                       invisible="not task_cost_sheet_id"/>
+                <field name="cc_remaining_amount" optional="show"
+                       column_invisible="parent.move_type not in ('in_invoice', 'in_refund')"
+                       invisible="not task_cost_sheet_id"
+                       decoration-danger="cc_remaining_amount &lt; 0"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Bills list -->
+    <record id="view_in_invoice_tree_cost_control" model="ir.ui.view">
+        <field name="name">account.move.in.list.cost.control</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_in_invoice_tree"/>
+        <field name="arch" type="xml">
+            <field name="ref" position="after">
+                <field name="task_cost_sheet_id" optional="show"/>
+                <field name="project_id" optional="show"/>
+                <field name="task_id" optional="show"/>
+            </field>
+        </field>
+    </record>
+
+    <!-- Bills search: filters + group by Cost Sheet / Project / Task / Cost Category -->
+    <record id="view_account_invoice_filter_cost_control" model="ir.ui.view">
+        <field name="name">account.invoice.select.cost.control</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_account_invoice_filter"/>
+        <field name="arch" type="xml">
+            <field name="partner_id" position="after">
+                <field name="task_cost_sheet_id"/>
+                <field name="project_id"/>
+                <field name="task_id"/>
+            </field>
+            <xpath expr="//search/group" position="before">
+                <separator/>
+                <filter string="Material" name="cc_material"
+                        domain="[('invoice_line_ids.construction_category', '=', 'material')]"/>
+                <filter string="Labour" name="cc_labour"
+                        domain="[('invoice_line_ids.construction_category', '=', 'labour')]"/>
+                <filter string="Overhead" name="cc_overhead"
+                        domain="[('invoice_line_ids.construction_category', '=', 'overhead')]"/>
+            </xpath>
+            <xpath expr="//search/group/filter[@name='status']" position="after">
+                <filter string="Cost Sheet" name="group_cost_sheet" context="{'group_by': 'task_cost_sheet_id'}"/>
+                <filter string="Project" name="group_project" context="{'group_by': 'project_id'}"/>
+                <filter string="Task" name="group_task" context="{'group_by': 'task_id'}"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Journal Items: filters + group by Project / Task / Cost Category -->
+    <record id="view_account_move_line_filter_cost_control" model="ir.ui.view">
+        <field name="name">account.move.line.search.cost.control</field>
+        <field name="model">account.move.line</field>
+        <field name="inherit_id" ref="account.view_account_move_line_filter"/>
+        <field name="arch" type="xml">
+            <field name="ref" position="after">
+                <field name="task_cost_sheet_id"/>
+                <field name="construction_project_id" string="Project"/>
+                <field name="construction_task_id" string="Task"/>
+                <field name="construction_category"/>
+            </field>
+            <xpath expr="//filter[@name='group_by_move']" position="before">
+                <filter string="Cost Sheet" name="group_cost_sheet" context="{'group_by': 'task_cost_sheet_id'}"/>
+                <filter string="Project" name="group_construction_project"
+                        context="{'group_by': 'construction_project_id'}"/>
+                <filter string="Task" name="group_construction_task" context="{'group_by': 'construction_task_id'}"/>
+                <filter string="Cost Category" name="group_construction_category"
+                        context="{'group_by': 'construction_category'}"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Journal Items opened grouped Project > Task > Cost Category -->
+    <record id="action_construction_journal_items" model="ir.actions.act_window">
+        <field name="name">Construction Journal Items</field>
+        <field name="res_model">account.move.line</field>
+        <field name="view_mode">list,pivot,form</field>
+        <field name="search_view_id" ref="account.view_account_move_line_filter"/>
+        <field name="domain">[('construction_project_id', '!=', False), ('display_type', '=', 'product')]</field>
+        <field name="context">{
+            'search_default_posted': 1,
+            'search_default_group_construction_project': 1,
+            'search_default_group_construction_task': 1,
+            'search_default_group_construction_category': 1,
+            }
+        </field>
+    </record>
+</odoo>

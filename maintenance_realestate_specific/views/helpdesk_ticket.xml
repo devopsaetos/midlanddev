@@ -70,9 +70,12 @@
                     <attribute name="invisible">True</attribute>
                 </xpath>
                 -->
+                <!-- 2026-12-10: custom contact/property fields commented out on client request,
+                     so the standard helpdesk ticket fields (Customer etc.) show again.
                 <xpath expr="//field[@name='partner_id']" position="attributes">
                     <attribute name="invisible">True</attribute>
                 </xpath>
+                -->
                 <!--
                     Odoo 19 migration note: 'partner_name' and 'partner_email' exist as
                     fields on core helpdesk.ticket, but the core Odoo 19
@@ -97,6 +100,8 @@
                     which preserves the original intent of showing these details in
                     the sheet body above the tabs.
                 -->
+                <!-- 2026-12-10: custom contact/property fields commented out on client request,
+                     so the standard helpdesk ticket fields (Customer etc.) show again.
                 <xpath expr="//notebook" position="before">
                     <separator/>
                     <group name="contact_detail" string="Contact Details">
@@ -191,8 +196,8 @@
                         </group>
                     </group>
                     <separator/>
-                    <!-- original arch had both attrs invisible-if-internal AND a hardcoded invisible="1";
-                         preserved as always-invisible to match the pre-migration behavior exactly -->
+                    <!~~ original arch had both attrs invisible-if-internal AND a hardcoded invisible="1";
+                         preserved as always-invisible to match the pre-migration behavior exactly ~~>
                     <group name="property_detail" string="Property Detail" invisible="1">
                         <group>
                             <field name="society_id" invisible="project_type != 'housing_society'" options="{'no_create': True, 'no_open': True}"/>
@@ -208,6 +213,7 @@
                         </group>
                     </group>
                 </xpath>
+                -->
             </field>
         </record>
     </data>

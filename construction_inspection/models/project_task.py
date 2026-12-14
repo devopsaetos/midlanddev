@@ -1,0 +1,43 @@
+from odoo import fields, models, _
+
+
+class ProjectTask(models.Model):
+    _inherit = 'project.task'
+
+    inspection_count = fields.Integer(string='# Inspections', compute='_compute_inspection_count')
+
+    def _compute_inspection_count(self):
+        data = self.env['task.inspection']._read_group(
+            [('task_id', 'in', self.ids)], ['task_id'], ['__count'],
+        )
+        counts = {task.id: count for task, count in data}
+        for rec in self:
+            rec.inspection_count = counts.get(rec.id, 0)
+
+    def action_create_inspection(self):
+        self.ensure_one()
+        return {
+            'name': _('Inspection'),
+            'type': 'ir.actions.act_window',
+            'view_mode': 'form',
+            'res_model': 'task.inspection',
+            'context': {
+                'default_project_id': self.project_id.id,
+                'default_task_id': self.id,
+                'default_company_id': self.company_id.id,
+            },
+        }
+
+    def button_view_inspection(self):
+        self.ensure_one()
+        return {
+            'name': _('Inspections'),
+            'type': 'ir.actions.act_window',
+            'view_mode': 'list,form',
+            'res_model': 'task.inspection',
+            'domain': [('task_id', '=', self.id)],
+            'context': {
+                'default_project_id': self.project_id.id,
+                'default_task_id': self.id,
+            },
+        }

@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Task stage form ("Edit: <stage>" from the task kanban): the stage's Cost Sheet with
+         Purchase Order / Bill shortcuts -->
+    <record id="task_type_edit_stage_cost_sheet" model="ir.ui.view">
+        <field name="name">project.task.type.form.stage.cost.sheet</field>
+        <field name="model">project.task.type</field>
+        <field name="inherit_id" ref="project.task_type_edit"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="inside">
+                <div invisible="user_id or not id" class="mt-3">
+                    <div class="d-flex align-items-center justify-content-between border-bottom pb-2 mb-2">
+                        <h5 class="mb-0">Stage Cost Sheet</h5>
+                        <button name="action_create_stage_cost_sheet" type="object" class="btn-primary"
+                                string="Create Stage Cost Sheet" invisible="not stage_sheet_missing"
+                                help="One Cost Sheet for this stage of the project, for costs of the whole stage that belong to no single task."/>
+                    </div>
+                    <div class="text-muted mb-2">
+                        <field name="stage_task_total" class="fw-bold"/> task(s) in this stage.
+                        Book a Purchase Order or a Vendor Bill on the stage with the buttons below, or pick
+                        the stage's sheet in the <b>Cost Sheet</b> field of any PO / Bill.
+                    </div>
+                    <field name="stage_sheet_missing" invisible="1"/>
+                    <field name="stage_cost_sheet_ids" readonly="1" nolabel="1"
+                           invisible="not stage_cost_sheet_ids">
+                        <list create="0" delete="0">
+                            <field name="sequence" string="Sheet"/>
+                            <field name="project_id"/>
+                            <field name="stage" string="Status" widget="badge"/>
+                            <field name="budget_total" string="Budget"/>
+                            <field name="actual_total" string="Actual"/>
+                            <field name="stage_task_count" string="Tasks"/>
+                            <field name="stage_tasks_without_sheet" string="Tasks w/o Sheet" optional="show"/>
+                            <field name="purchase_order_count" string="POs"/>
+                            <field name="vendor_bill_count" string="Bills"/>
+                            <field name="currency_id" column_invisible="1"/>
+                            <button name="action_open_sheet" type="object" string="Open" icon="fa-external-link" class="btn-link"/>
+                            <button name="action_create_purchase_order" type="object" string="Create PO" icon="fa-shopping-cart" class="btn-link"/>
+                            <button name="action_create_bill" type="object" string="Create Bill" icon="fa-file-text-o" class="btn-link"/>
+                            <button name="action_view_purchase_orders" type="object" string="POs" icon="fa-list" class="btn-link"/>
+                            <button name="action_view_vendor_bills" type="object" string="Bills" icon="fa-list-alt" class="btn-link"/>
+                        </list>
+                    </field>
+                </div>
+            </xpath>
+        </field>
+    </record>
+</odoo>

@@ -15,6 +15,21 @@
                     <field name="budget_count" widget="statinfo" string="Task Budget"/>
                 </button>
             </div>
+            <!-- Budget (this task + its sub-tasks) -->
+            <notebook position="inside">
+                <page string="Budget" name="construction_budget" invisible="budget_total == 0">
+                    <group>
+                        <group>
+                            <field name="budget_material_total" string="Material"/>
+                            <field name="budget_labour_total" string="Labour"/>
+                        </group>
+                        <group>
+                            <field name="budget_overhead_total" string="Overhead"/>
+                            <field name="budget_total" string="Total" class="fw-bold"/>
+                        </group>
+                    </group>
+                </page>
+            </notebook>
             <!-- Include For Budgets checkbox near task options -->
             <field name="description" position="before">
                 <field name="include_budget"/>

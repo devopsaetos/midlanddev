@@ -36,7 +36,7 @@ class RequisitionOrderLine(models.Model):
     task_cost_sheet_id = fields.Many2one(
         'task.cost.sheet',
         string='Cost Sheet',
-        domain="[('task_id', '=', parent.task_id)]",
+        domain="[('project_id', '=?', parent.project_id), ('task_id', '=', parent.task_id)]",
     )
 
     @api.onchange('task_cost_sheet_id')

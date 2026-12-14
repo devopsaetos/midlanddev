@@ -23,6 +23,30 @@
                     <field name="budget_count" widget="statinfo" string="Budget"/>
                 </button>
             </div>
+            <!-- Budget summary: Project Budget per category vs what its Task Budgets allocate -->
+            <notebook position="inside">
+                <page string="Budget" name="construction_budget" invisible="not project_budget_id">
+                    <field name="project_budget_id" invisible="1"/>
+                    <field name="budget_is_overrun" invisible="1"/>
+                    <div class="alert alert-danger" role="alert" invisible="not budget_is_overrun">
+                        <strong>Over budget: </strong><field name="budget_overrun_message" readonly="1"/>
+                    </div>
+                    <group>
+                        <group string="Project Budget">
+                            <field name="budget_material" string="Material"/>
+                            <field name="budget_labour" string="Labour"/>
+                            <field name="budget_overhead" string="Overhead"/>
+                            <field name="budget_total" string="Total" class="fw-bold"/>
+                        </group>
+                        <group string="Task Budgets">
+                            <field name="budget_task_material" string="Material"/>
+                            <field name="budget_task_labour" string="Labour"/>
+                            <field name="budget_task_overhead" string="Overhead"/>
+                            <field name="budget_task_total" string="Total" class="fw-bold"/>
+                        </group>
+                    </group>
+                </page>
+            </notebook>
         </field>
     </record>
 

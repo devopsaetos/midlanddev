@@ -1,0 +1,5 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_construction_project_cost_report_user,construction.project.cost.report user,model_construction_project_cost_report,project.group_project_user,1,0,0,0
+access_construction_task_cost_report_user,construction.task.cost.report user,model_construction_task_cost_report,project.group_project_user,1,0,0,0
+access_construction_contractor_ledger_user,construction.contractor.ledger user,model_construction_contractor_ledger,project.group_project_user,1,0,0,0
+access_construction_report_wizard_user,construction.report.wizard user,model_construction_report_wizard,project.group_project_user,1,1,1,1

@@ -1,0 +1,256 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Task-wise Cost Report, detailed: data from construction.report.wizard._task_detail_data() -->
+    <template id="report_task_cost_detail_document">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="wiz">
+                <t t-set="data" t-value="wiz._task_detail_data()"/>
+                <t t-set="th" t-value="'padding:5px 5px; background:#0C3A3C; color:#fff; font-weight:bold; border:1px solid #0C3A3C; text-align:left; white-space:nowrap;'"/>
+                <t t-set="thr" t-value="'padding:5px 5px; background:#0C3A3C; color:#fff; font-weight:bold; border:1px solid #0C3A3C; text-align:right; white-space:nowrap;'"/>
+                <t t-set="td" t-value="'padding:4px 5px; border-bottom:1px solid #d3dfdf; vertical-align:top;'"/>
+                <t t-set="tdr" t-value="'padding:4px 5px; border-bottom:1px solid #d3dfdf; vertical-align:top; text-align:right; white-space:nowrap;'"/>
+                <t t-set="tot" t-value="'padding:5px; border-top:2px solid #0C3A3C; background:#e6efef; font-weight:bold; text-align:right; white-space:nowrap;'"/>
+                <t t-set="pill" t-value="{'ok': 'color:#2f7d4f; background:#e4f3ea;', 'near': 'color:#9a6a00; background:#fbf0d6;', 'over': 'color:#b3362c; background:#fbe5e2;', 'nobudget': 'color:#b3362c; background:#fbe5e2;', 'idle': 'color:#6b7778; background:#eef1f1;'}"/>
+                <t t-call="web.basic_layout">
+                    <div class="header">
+                        <t t-call="sahar_custom_reports.sahar_doc_header">
+                            <t t-set="company" t-value="wiz.company_id"/>
+                            <t t-set="f" t-value="1"/><t t-set="ml" t-value="3.2"/><t t-set="mr" t-value="3.2"/><t t-set="mt" t-value="0"/>
+                            <t t-set="gap" t-value="'8px'"/>
+                        </t>
+                        <div style="text-align:center; font-family:Arial, sans-serif; font-weight:700; font-size:15.8pt; letter-spacing:4.2px; padding-left:4.2px; color:#0C3A3C; padding-bottom:8px; margin:0 0 6px 0; line-height:22px; text-transform:uppercase;">
+                            <t t-esc="data['title']"/>
+                        </div>
+                        <table style="width:100%; font-family:Arial, sans-serif; font-size:9pt; color:#222; margin-bottom:14px; border:1px solid #444; border-collapse:collapse;">
+                            <tr>
+                                <td style="width:70%; vertical-align:top; border:0; padding:6px 10px;">
+                                    <strong t-if="data['project']">Project: </strong><strong t-else="">Projects: </strong><t t-esc="data['projects']"/><br/>
+                                    <strong>Tasks: </strong><t t-esc="data['tasks']"/><br/>
+                                    <strong>Period: </strong><t t-esc="data['period']"/>
+                                </td>
+                                <td style="width:30%; text-align:right; vertical-align:top; border:0; padding:6px 10px;">
+                                    Amounts in <t t-esc="data['currency']"/><br/>
+                                    <span style="color:#666;">Posted documents only</span>
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+
+                    <div class="footer" style="width:100%; font-size:10pt; color:#555;">
+                        <div style="display:table; width:100%; table-layout:fixed; margin-bottom:8px;">
+                            <div style="display:table-cell; width:28%; text-align:center; border-top:1px solid #000; padding-top:6px; font-weight:bold; font-size:9.5pt; color:#1a1a1a;">Prepared By</div>
+                            <div style="display:table-cell; width:8%;">&#160;</div>
+                            <div style="display:table-cell; width:28%; text-align:center; border-top:1px solid #000; padding-top:6px; font-weight:bold; font-size:9.5pt; color:#1a1a1a;">Reviewed By</div>
+                            <div style="display:table-cell; width:8%;">&#160;</div>
+                            <div style="display:table-cell; width:28%; text-align:center; border-top:1px solid #000; padding-top:6px; font-weight:bold; font-size:9.5pt; color:#1a1a1a;">Approved By</div>
+                        </div>
+                        <div style="border-top:1px solid #ccc; padding-top:5px; font-style:italic;">
+                            <div style="float:left;">Printed: <t t-esc="context_timestamp(datetime.datetime.now()).strftime('%d-%b-%Y %H:%M')"/></div>
+                            <div style="float:right;">Page <span class="page"/> of <span class="topage"/></div>
+                            <div style="clear:both;"></div>
+                        </div>
+                    </div>
+
+                    <div class="page" style="font-family:Arial, sans-serif; font-size:10.5px; color:#222;">
+                        <t t-set="g" t-value="data['detail_grand']"/>
+                        <!-- KPI strip -->
+                        <table style="width:100%; border-collapse:collapse; margin-bottom:16px; table-layout:fixed;">
+                            <tr>
+                                <t t-foreach="[('Budget', g['budget']), ('Open PO', g['po_open']), ('Actual Cost', g['actual']), ('Paid', g['paid']), ('Payable', g['due']), ('Variance', g['variance'])]" t-as="k">
+                                    <td style="border:1px solid #d3dfdf; padding:7px 9px;">
+                                        <div style="font-size:8.5px; letter-spacing:1px; text-transform:uppercase; color:#5f6f70;"><t t-esc="k[0]"/></div>
+                                        <div t-attf-style="font-size:14px; font-weight:bold; {{ 'color:#b3362c;' if k[1] &lt; 0 else '' }}"><t t-esc="wiz._money(k[1])"/></div>
+                                    </td>
+                                </t>
+                                <td style="border:1px solid #d3dfdf; padding:7px 9px;">
+                                    <div style="font-size:8.5px; letter-spacing:1px; text-transform:uppercase; color:#5f6f70;">Needs Attention</div>
+                                    <div style="font-size:12px; font-weight:bold; color:#b3362c;"><t t-esc="data['detail_attention'][0]"/> no budget, <t t-esc="data['detail_attention'][1]"/> over</div>
+                                </td>
+                            </tr>
+                        </table>
+
+                        <!-- 1. Project summary -->
+                        <div style="font-size:12.5px; font-weight:bold; margin:0 0 6px 0; color:#0C3A3C;">1. Project Summary</div>
+                        <table style="width:100%; border-collapse:collapse; margin-bottom:18px;">
+                            <thead style="display:table-header-group;"><tr>
+                                <th t-att-style="th">Project</th><th t-att-style="thr">Tasks</th><th t-att-style="thr">Budget</th><th t-att-style="thr">Open PO</th>
+                                <th t-att-style="thr">Material</th><th t-att-style="thr">Labour</th><th t-att-style="thr">Overhead</th><th t-att-style="thr">Actual Total</th>
+                                <th t-att-style="thr">Paid</th><th t-att-style="thr">Payable</th><th t-att-style="thr">Variance</th><th t-att-style="th">Status</th>
+                            </tr></thead>
+                            <tbody>
+                                <tr t-foreach="data['detail_projects']" t-as="p" t-att-style="'background:' + ('#f4f8f8' if p_index % 2 else '#ffffff') + '; page-break-inside:avoid;'">
+                                    <td t-attf-style="{{ td }} font-weight:bold;"><t t-esc="p['name']"/></td>
+                                    <td t-att-style="tdr"><t t-esc="p['count']"/></td>
+                                    <td t-att-style="tdr"><t t-esc="wiz._money(p['budget'])"/></td>
+                                    <td t-att-style="tdr"><t t-esc="wiz._money(p['po_open'])"/></td>
+                                    <td t-att-style="tdr"><t t-esc="wiz._money(p['material'])"/></td>
+                                    <td t-att-style="tdr"><t t-esc="wiz._money(p['labour'])"/></td>
+                                    <td t-att-style="tdr"><t t-esc="wiz._money(p['overhead'])"/></td>
+                                    <td t-attf-style="{{ tdr }} font-weight:bold;"><t t-esc="wiz._money(p['actual'])"/></td>
+                                    <td t-att-style="tdr"><t t-esc="wiz._money(p['paid'])"/></td>
+                                    <td t-att-style="tdr"><t t-esc="wiz._money(p['due'])"/></td>
+                                    <td t-attf-style="{{ tdr }} {{ 'color:#b3362c;' if p['variance'] &lt; 0 else '' }}"><t t-esc="wiz._money(p['variance'])"/></td>
+                                    <td t-att-style="td"><span t-attf-style="{{ pill[p['state']] }} padding:1px 7px; border-radius:8px; font-weight:bold; white-space:nowrap;"><t t-esc="p['state_label']"/></span></td>
+                                </tr>
+                                <tr style="page-break-inside:avoid;">
+                                    <td t-attf-style="{{ tot }} text-align:left;">Total</td>
+                                    <td t-att-style="tot"><t t-esc="data['detail_task_count']"/></td>
+                                    <td t-att-style="tot"><t t-esc="wiz._money(g['budget'])"/></td>
+                                    <td t-att-style="tot"><t t-esc="wiz._money(g['po_open'])"/></td>
+                                    <td t-att-style="tot"><t t-esc="wiz._money(g['material'])"/></td>
+                                    <td t-att-style="tot"><t t-esc="wiz._money(g['labour'])"/></td>
+                                    <td t-att-style="tot"><t t-esc="wiz._money(g['overhead'])"/></td>
+                                    <td t-att-style="tot"><t t-esc="wiz._money(g['actual'])"/></td>
+                                    <td t-att-style="tot"><t t-esc="wiz._money(g['paid'])"/></td>
+                                    <td t-att-style="tot"><t t-esc="wiz._money(g['due'])"/></td>
+                                    <td t-att-style="tot"><t t-esc="wiz._money(g['variance'])"/></td>
+                                    <td t-att-style="tot"></td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <!-- 2. Task detail -->
+                        <div style="font-size:12.5px; font-weight:bold; margin:0 0 2px 0; color:#0C3A3C;">2. Task Detail</div>
+                        <div style="color:#5f6f70; margin-bottom:8px;">Budget against actual by cost category, then every posted line behind the actual. Paid and Payable are each line's share of its bill.</div>
+                        <t t-foreach="data['detail_projects']" t-as="p">
+                            <div style="border-bottom:1px solid #222; padding:6px 0 3px 0; margin:12px 0 8px 0; page-break-after:avoid;">
+                                <span style="font-size:8.5px; letter-spacing:1.2px; text-transform:uppercase; color:#5f6f70;">Project</span>
+                                <span style="font-size:13px; font-weight:bold; padding-left:6px;"><t t-esc="p['name']"/></span>
+                            </div>
+                            <t t-foreach="p['tasks']" t-as="t">
+                                <div style="border:1px solid #d3dfdf; padding:8px 10px; margin-bottom:12px;">
+                                    <div style="page-break-inside:avoid;">
+                                    <table style="width:100%; border-collapse:collapse; page-break-inside:avoid;">
+                                        <tr>
+                                            <td style="border:0; padding:0;">
+                                                <div style="font-size:12px; font-weight:bold;"><t t-esc="t['label']"/></div>
+                                                <div style="color:#5f6f70; font-size:9.5px;"><t t-esc="t['sheets']"/><t t-if="t['stage']"> · <t t-esc="t['stage']"/></t> · Budget from <t t-esc="t['budget_from']"/></div>
+                                            </td>
+                                            <td style="border:0; padding:0; text-align:right; vertical-align:top; width:120px;">
+                                                <span t-attf-style="{{ pill[t['state']] }} padding:2px 8px; border-radius:8px; font-weight:bold; white-space:nowrap;"><t t-esc="t['state_label']"/></span>
+                                            </td>
+                                        </tr>
+                                    </table>
+                                    <table style="width:100%; border-collapse:collapse; table-layout:fixed; margin:7px 0; border-top:1px dashed #d3dfdf; border-bottom:1px dashed #d3dfdf; page-break-inside:avoid;">
+                                        <tr>
+                                            <t t-foreach="[('Budget', t['budget']), ('PO Value', t['po_value']), ('Open PO', t['po_open']), ('Actual', t['actual']), ('Paid', t['paid']), ('Payable', t['due']), ('Variance', t['variance'])]" t-as="k">
+                                                <td style="border:0; padding:5px 4px;">
+                                                    <div style="font-size:8px; text-transform:uppercase; letter-spacing:.8px; color:#5f6f70;"><t t-esc="k[0]"/></div>
+                                                    <div t-attf-style="font-weight:bold; {{ 'color:#b3362c;' if k[1] &lt; 0 else '' }}"><t t-esc="wiz._money(k[1])"/></div>
+                                                </td>
+                                            </t>
+                                            <td style="border:0; padding:5px 4px;">
+                                                <div style="font-size:8px; text-transform:uppercase; letter-spacing:.8px; color:#5f6f70;">% Used</div>
+                                                <div style="font-weight:bold;"><t t-esc="'{:,.1f}%'.format(t['pct']) if t['pct'] is not None else '-'"/></div>
+                                            </td>
+                                        </tr>
+                                    </table>
+                                    <table t-if="t['categories']" style="width:72%; border-collapse:collapse; margin-bottom:6px; page-break-inside:avoid;">
+                                        <thead><tr>
+                                            <th t-att-style="th">Category</th><th t-att-style="thr">Budget</th><th t-att-style="thr">Actual</th>
+                                            <th t-att-style="thr">Variance</th><th t-att-style="thr">% Used</th><th t-attf-style="{{ th }} width:150px;">Consumed</th>
+                                        </tr></thead>
+                                        <tbody>
+                                            <tr t-foreach="t['categories']" t-as="c">
+                                                <td t-att-style="td"><t t-esc="c['label']"/></td>
+                                                <td t-att-style="tdr"><t t-esc="wiz._money(c['budget'])"/></td>
+                                                <td t-att-style="tdr"><t t-esc="wiz._money(c['actual'])"/></td>
+                                                <td t-attf-style="{{ tdr }} {{ 'color:#b3362c;' if c['variance'] &lt; 0 else '' }}"><t t-esc="wiz._money(c['variance'])"/></td>
+                                                <td t-att-style="tdr"><t t-esc="'{:,.1f}%'.format(c['pct']) if c['pct'] is not None else '-'"/></td>
+                                                <td t-att-style="td">
+                                                    <div style="height:7px; background:#e6ecec; margin-top:3px;">
+                                                        <div t-attf-style="height:7px; width:{{ '%.1f' % c['bar'] }}%; background:{{ '#b3362c' if c['state'] == 'over' else '#2f7d4f' }};"></div>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                    </div>
+                                    <table t-if="t['groups']" style="width:100%; border-collapse:collapse; margin-top:4px;">
+                                        <thead style="display:table-header-group;"><tr>
+                                            <th t-att-style="th">Date</th><th t-att-style="th">Document</th><th t-att-style="th">Vendor</th><th t-att-style="th">Item / Description</th>
+                                            <th t-att-style="thr">Qty</th><th t-att-style="th">Unit</th><th t-att-style="thr">Rate</th><th t-att-style="thr">Amount</th>
+                                            <th t-att-style="thr">Paid</th><th t-att-style="thr">Payable</th><th t-att-style="th">GL Account</th>
+                                        </tr></thead>
+                                        <tbody>
+                                            <t t-foreach="t['groups']" t-as="grp">
+                                                <tr style="page-break-inside:avoid; page-break-after:avoid;">
+                                                    <td colspan="11" style="background:#e6efef; font-weight:bold; font-size:9.5px; letter-spacing:.8px; text-transform:uppercase; padding:4px 5px;">
+                                                        <t t-esc="grp['label']"/>
+                                                    </td>
+                                                </tr>
+                                                <tr t-foreach="grp['lines']" t-as="l" t-att-style="'page-break-inside:avoid;' + ('' if l['in_actual'] else ' color:#8a6d1f;')">
+                                                    <td t-attf-style="{{ td }} white-space:nowrap;"><t t-esc="l['date'] and l['date'].strftime('%d-%b-%y')"/></td>
+                                                    <td t-attf-style="{{ td }} white-space:nowrap;"><t t-esc="l['ref']"/></td>
+                                                    <td t-att-style="td"><t t-esc="l['partner']"/></td>
+                                                    <td t-att-style="td"><t t-esc="l['item']"/>
+                                                        <div t-if="l['desc']" style="color:#5f6f70; font-size:9px;"><t t-esc="l['desc']"/></div>
+                                                        <div t-if="l['note']" style="font-size:9px; font-style:italic;"><t t-esc="l['note']"/></div>
+                                                    </td>
+                                                    <td t-att-style="tdr"><t t-esc="'{:,.2f}'.format(l['qty']) if l['qty'] else ''"/></td>
+                                                    <td t-att-style="td"><t t-esc="l['uom']"/></td>
+                                                    <td t-att-style="tdr"><t t-esc="wiz._money(l['rate'])"/></td>
+                                                    <td t-attf-style="{{ tdr }} font-weight:bold;"><t t-esc="wiz._money(l['amount'])"/></td>
+                                                    <td t-att-style="tdr"><t t-esc="wiz._money(l['paid']) if l['paid'] is not None else ''"/></td>
+                                                    <td t-att-style="tdr"><t t-esc="wiz._money(l['due']) if l['due'] is not None else ''"/></td>
+                                                    <td t-attf-style="{{ td }} color:#5f6f70; font-size:9.5px;"><t t-esc="l['account_code']"/> <t t-esc="l['account']"/></td>
+                                                </tr>
+                                                <tr style="page-break-inside:avoid;">
+                                                    <td colspan="7" style="padding:4px 5px; font-weight:bold; border-bottom:2px solid #d3dfdf;"><t t-esc="grp['label']"/> subtotal</td>
+                                                    <td style="padding:4px 5px; font-weight:bold; text-align:right; border-bottom:2px solid #d3dfdf;"><t t-esc="wiz._money(grp['amount'])"/></td>
+                                                    <td style="padding:4px 5px; font-weight:bold; text-align:right; border-bottom:2px solid #d3dfdf;"><t t-esc="wiz._money(grp['paid'])"/></td>
+                                                    <td style="padding:4px 5px; font-weight:bold; text-align:right; border-bottom:2px solid #d3dfdf;"><t t-esc="wiz._money(grp['due'])"/></td>
+                                                    <td style="border-bottom:2px solid #d3dfdf;"></td>
+                                                </tr>
+                                            </t>
+                                        </tbody>
+                                    </table>
+                                    <div t-if="not t['groups']" style="color:#5f6f70; font-style:italic;">No posted documents on this task in the period.</div>
+                                </div>
+                            </t>
+                        </t>
+
+                        <!-- 3. Ledger tie-out -->
+                        <div style="page-break-inside:avoid;">
+                            <div style="font-size:12.5px; font-weight:bold; margin:16px 0 2px 0; color:#0C3A3C;">3. Where the Actual Cost Sits in the Ledger</div>
+                            <div style="color:#5f6f70; margin-bottom:6px;">Actual cost by GL account, to tie this report to the trial balance. Only the Capital Work in Progress rows sit under CWIP.</div>
+                            <table style="width:72%; border-collapse:collapse;">
+                                <thead><tr><th t-att-style="th">GL Account</th><th t-att-style="th">Group</th><th t-att-style="thr">Actual</th><th t-att-style="thr">Share</th></tr></thead>
+                                <tbody>
+                                    <tr t-foreach="data['detail_ledger']" t-as="a" t-att-style="'background:' + ('#f4f8f8' if a_index % 2 else '#ffffff')">
+                                        <td t-att-style="td"><t t-esc="a['code']"/> <t t-esc="a['name']"/></td>
+                                        <td t-att-style="td"><t t-esc="a['group']"/></td>
+                                        <td t-att-style="tdr"><t t-esc="wiz._money(a['amount'])"/></td>
+                                        <td t-att-style="tdr"><t t-esc="'{:,.1f}%'.format(a['share'])"/></td>
+                                    </tr>
+                                    <tr>
+                                        <td t-attf-style="{{ tot }} text-align:left;">Total Actual</td><td t-att-style="tot"></td>
+                                        <td t-att-style="tot"><t t-esc="wiz._money(data['detail_ledger_total'])"/></td><td t-att-style="tot">100%</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- 4. Exceptions -->
+                        <div t-if="data['detail_exceptions']" style="page-break-inside:avoid;">
+                            <div style="font-size:12.5px; font-weight:bold; margin:16px 0 6px 0; color:#0C3A3C;">4. Exceptions</div>
+                            <ul style="margin:0; padding-left:16px;">
+                                <li t-foreach="data['detail_exceptions']" t-as="e" style="margin-bottom:2px;"><t t-esc="e"/></li>
+                            </ul>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <record id="action_report_task_cost_detail" model="ir.actions.report">
+        <field name="name">Task-wise Cost Report (Detailed)</field>
+        <field name="model">construction.report.wizard</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">construction_reports.report_task_cost_detail_document</field>
+        <field name="report_file">construction_reports.report_task_cost_detail_document</field>
+        <field name="print_report_name">'Task-wise Cost Report'</field>
+        <field name="paperformat_id" ref="paperformat_construction_report"/>
+    </record>
+</odoo>

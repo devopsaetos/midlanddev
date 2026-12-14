@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <menuitem id="menu_construction_dashboard"
+                  name="Dashboard"
+                  parent="construction_costing.menu_construction_root"
+                  action="action_construction_dashboard"
+                  sequence="0"/>
+
+    </data>
+</odoo>

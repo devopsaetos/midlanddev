@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_cost_analysis" name="Budget vs Actual"
+              parent="construction_reports.menu_construction_reports_root"
+              action="action_cost_analysis" sequence="5"/>
+    <menuitem id="menu_site_material" name="Site Material (Issued / Consumed)"
+              parent="construction_reports.menu_construction_reports_root"
+              action="action_site_material" sequence="6"/>
+    <menuitem id="menu_construction_journal_items" name="Journal Items (Project / Task / Category)"
+              parent="construction_reports.menu_construction_reports_root"
+              action="action_construction_journal_items" sequence="7"
+              groups="account.group_account_readonly"/>
+</odoo>

@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="site_material_view_list" model="ir.ui.view">
+        <field name="name">construction.site.material.list</field>
+        <field name="model">construction.site.material</field>
+        <field name="arch" type="xml">
+            <list string="Site Material" create="0" edit="0" delete="0">
+                <field name="project_id"/>
+                <field name="task_id"/>
+                <field name="warehouse_id" optional="show"/>
+                <field name="location_id"/>
+                <field name="product_id"/>
+                <field name="uom_id" optional="show"/>
+                <field name="issued_qty" sum="Issued"/>
+                <field name="consumed_qty" sum="Consumed"/>
+                <field name="remaining_qty" sum="Remaining" decoration-danger="remaining_qty &lt; 0"/>
+                <field name="consumed_value" sum="Consumed Value" optional="show"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="site_material_view_pivot" model="ir.ui.view">
+        <field name="name">construction.site.material.pivot</field>
+        <field name="model">construction.site.material</field>
+        <field name="arch" type="xml">
+            <pivot string="Site Material" sample="1">
+                <field name="project_id" type="row"/>
+                <field name="product_id" type="row"/>
+                <field name="issued_qty" type="measure"/>
+                <field name="consumed_qty" type="measure"/>
+                <field name="remaining_qty" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="site_material_view_search" model="ir.ui.view">
+        <field name="name">construction.site.material.search</field>
+        <field name="model">construction.site.material</field>
+        <field name="arch" type="xml">
+            <search string="Site Material">
+                <field name="project_id"/>
+                <field name="task_id"/>
+                <field name="location_id"/>
+                <field name="warehouse_id"/>
+                <field name="product_id"/>
+                <filter string="Remaining at Site" name="remaining" domain="[('remaining_qty', '&gt;', 0)]"/>
+                <group>
+                    <filter string="Project" name="group_project" context="{'group_by': 'project_id'}"/>
+                    <filter string="Task" name="group_task" context="{'group_by': 'task_id'}"/>
+                    <filter string="Site Location" name="group_location" context="{'group_by': 'location_id'}"/>
+                    <filter string="Product" name="group_product" context="{'group_by': 'product_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_site_material" model="ir.actions.act_window">
+        <field name="name">Site Material: Issued vs Consumed</field>
+        <field name="res_model">construction.site.material</field>
+        <field name="view_mode">list,pivot</field>
+        <field name="search_view_id" ref="site_material_view_search"/>
+    </record>
+</odoo>

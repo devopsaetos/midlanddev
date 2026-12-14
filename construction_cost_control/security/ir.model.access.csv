@@ -1,0 +1,9 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_cost_analysis_pm,construction.cost.analysis project manager,model_construction_cost_analysis,group_construction_project_manager,1,0,0,0
+access_cost_analysis_acc,construction.cost.analysis accountant,model_construction_cost_analysis,group_construction_accountant,1,0,0,0
+access_cost_analysis_user,construction.cost.analysis project user,model_construction_cost_analysis,project.group_project_user,1,0,0,0
+access_site_material_pm,construction.site.material project manager,model_construction_site_material,group_construction_project_manager,1,0,0,0
+access_site_material_sk,construction.site.material store keeper,model_construction_site_material,group_construction_store_keeper,1,0,0,0
+access_site_material_user,construction.site.material project user,model_construction_site_material,project.group_project_user,1,0,0,0
+access_budget_warning_invoice,construction.budget.warning invoice user,model_construction_budget_warning,account.group_account_invoice,1,1,1,1
+access_budget_warning_line_invoice,construction.budget.warning.line invoice user,model_construction_budget_warning_line,account.group_account_invoice,1,1,1,1

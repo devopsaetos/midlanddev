@@ -33,6 +33,21 @@ class IssueRequistion(models.Model):
                              string='Status', default='draft', tracking=True)
     maintenance_request_id = fields.Many2one('maintenance.request')
 
+    @api.onchange('warehouse_id')
+    def _onchange_warehouse_id(self):
+        # Warehouse was previously a display-only field with no effect; default the Source
+        # Location to it, matching what the field visually implies for a Transfer.
+        if self.warehouse_id and (not self.location_id or self.location_id.warehouse_id != self.warehouse_id):
+            self.location_id = self.warehouse_id.lot_stock_id
+
+    @api.onchange('location_dest_id')
+    def _onchange_location_dest_id(self):
+        # The line-level Location is what the stock picking actually uses as its move
+        # destination (see _get_stock_picking_lines) - keep it in sync with the header so a
+        # line left blank there doesn't silently produce a move with the wrong destination.
+        for line in self.line_ids:
+            line.location_dest_id = self.location_dest_id
+
 
     @api.model
     def _get_picking_type(self, company_id):
@@ -62,6 +77,9 @@ class IssueRequistion(models.Model):
                 'scrap_qty': line.quantity,
                 'total_req_qty': line.quantity,
                 'check_req': True,
+                # Without this, stock.transaction.action_create_moves() rejects the line
+                # outright ("Please select a Source Location") and no move ever gets made.
+                'source_location_id': self.location_id.id or False,
                 'analytic_account_id': line.analytic_account_id.id or False,
                 # 'analytic_tag_ids': [(6, 0, line.analytic_tag_ids.ids)] or False,
                 'memo_text': line.memo_text or False
@@ -83,6 +101,7 @@ class IssueRequistion(models.Model):
 
         return rec_dict
 
+
     def _create_transaction_stock(self):
         stock_transaction = self.env['stock.transaction'].create(self._get_stock_transaction())
         return stock_transaction
@@ -96,7 +115,9 @@ class IssueRequistion(models.Model):
                 'product_uom_qty': line.quantity or False,
                 # 'branch_id': line.issue_requistion_id.branch_id.id or False,
                 'location_id': line.issue_requistion_id.location_id.id or False,
-                'location_dest_id': line.location_dest_id.id or False,
+                # Fall back to the header's Destination Location if the line's own Location
+                # was left blank, instead of silently creating a move with no destination.
+                'location_dest_id': (line.location_dest_id or line.issue_requistion_id.location_dest_id).id or False,
                 'description_picking': line.product_id.name
 
             }
@@ -122,14 +143,46 @@ class IssueRequistion(models.Model):
         return stock_picking.action_confirm()
 
 
+    def _form_missing(self):
+        """Labels of what still has to be filled in before Confirm / Valid."""
+        self.ensure_one()
+        missing = []
+        if not self.operation_type:
+            missing.append(_('Operation'))
+        if not self.location_id:
+            missing.append(_('Source Location'))
+        if not self.line_ids:
+            missing.append(_('Products: add at least one product'))
+        for line in self.line_ids.filtered(lambda l: l.quantity <= 0):
+            missing.append(_('Quantity of %s', line.product_id.display_name))
+        return missing
+
+    def _check_product_lines(self):
+        """No confirming / issuing until the form is filled in."""
+        for rec in self:
+            missing = rec._form_missing()
+            if missing:
+                raise UserError(_("Please fill in before confirming %(doc)s:\n\n- %(fields)s",
+                                  doc=rec.display_name, fields='\n- '.join(missing)))
+
     def action_set_confirm(self):
+        self._check_product_lines()
         return self.write({'state': 'valid'})
 
     def action_set_issued(self):
+        self._check_product_lines()
         if self.maintenance_request_id:
             self.maintenance_request_id.line_ids = self._get_lines()
         if self.operation_type == 'consumption':
-            self._create_transaction_stock()
+            stock_transaction = self._create_transaction_stock()
+            # Creating the stock.transaction only leaves it in draft - nothing actually
+            # happens to stock until it's confirmed. Without this, the requisition reaches
+            # "Issued" but On Hand quantity never moves.
+            result = stock_transaction.action_create_moves()
+            if isinstance(result, dict) and result.get('type') == 'ir.actions.act_window':
+                # Insufficient quantity dialog from action_create_moves(): show it and
+                # don't mark this requisition Issued, since the stock move didn't happen.
+                return result
             for rec in self.line_ids:
                 stock_transaction_line = rec.env['stock.transaction.line'].search(
                     [('product_id', '=', rec.product_id.id)])
@@ -203,9 +256,16 @@ class IssueRequistionLine(models.Model):
     @api.onchange('product_id')
     def onchange_onhand_quantity(self):
         for rec in self:
+            # New line on a Transfer: default this row's destination from the header, so
+            # _get_stock_picking_lines never has to fall back on a blank one.
+            if rec.issue_requistion_id.operation_type == 'transfer' and not rec.location_dest_id:
+                rec.location_dest_id = rec.issue_requistion_id.location_dest_id
             if rec.product_id:
-                quanty =sum( self.env['stock.quant'].search(
-                    [('location_id.usage', '=', 'internal'), ('product_id', '=', rec.product_id.id)]).mapped(
-                    'quantity'))
-                rec.onhand_quantity = quanty
+                # Scoped to the requisition's own Source Location - the qty available
+                # everywhere else in the company isn't what's actually issuable from here.
+                source_location = rec.issue_requistion_id.location_id
+                domain = [('product_id', '=', rec.product_id.id)]
+                domain += [('location_id', '=', source_location.id)] if source_location \
+                    else [('location_id.usage', '=', 'internal')]
+                rec.onhand_quantity = sum(self.env['stock.quant'].search(domain).mapped('quantity'))
 

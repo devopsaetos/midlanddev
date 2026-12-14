@@ -56,7 +56,10 @@ class StockTransaction(models.Model):
 
     scrap_location_id = fields.Many2one(
         'stock.location', 'Scrap Location', default=_get_default_scrap_location_id,
-        domain="[('usage', '=', 'inventory'), ('company_id', 'in', [company_id, False])]", required=True, check_company=True)
+        # Per-state readonly is already handled in the view (readonly="state == 'confirm'"),
+        # so no field-level readonly is needed here.
+        domain="[('usage', '=', 'inventory'), ('company_id', 'in', [company_id, False])]", required=True,
+        check_company=True)
     request_by_id = fields.Many2one('res.users')
     # branch_id = fields.Many2one('res.branch', string="Branch", default=lambda self: self.env.user.branch_id, tracking=True)
     warehouse_id = fields.Many2one('stock.warehouse', 'Source Warehouse', tracking=True)
@@ -84,7 +87,7 @@ class StockTransaction(models.Model):
             rec.total_back_order = len(self.env['stock.transaction'].search([('parent_transtion_id', '=', rec.id)]))
 
     def button_view_suborders(self):
-        context = dict(self._context or {})
+        context = dict(self.env.context or {})
         return {
             'name': _('Sub Contract'),
             'view_type': 'form',
@@ -150,7 +153,10 @@ class StockTransaction(models.Model):
         if self.type == 'transfer_out':
             counterpart_location = self.target_warehouse_id.lot_stock_id
         elif self.type == 'transfer_in':
-            counterpart_location = self.warehouse_id.lot_stock_id
+            # Target Warehouse is the other side stock is coming FROM; using warehouse_id
+            # here made the move go from/to the same location (a no-op self-transfer)
+            # instead of actually moving stock between the two warehouses.
+            counterpart_location = self.target_warehouse_id.lot_stock_id
         elif self.target_warehouse_id:
             # Target Warehouse is shown on every transaction type in the
             # view, not just Transfer Out — if the user filled it in on an
@@ -226,7 +232,31 @@ class StockTransaction(models.Model):
                 break
         return available
 
+    def _form_missing(self):
+        """Labels of what still has to be filled in before Confirm."""
+        self.ensure_one()
+        missing = []
+        if not self.type:
+            missing.append(_('Type'))
+        if self.type in ('issue', 'transfer_out') and not (self.warehouse_id or self.location_id):
+            missing.append(_('Source Warehouse'))
+        draft = self.line_ids.filtered(lambda l: l.state == 'draft')
+        if not draft:
+            missing.append(_('Product Details: add at least one product'))
+        for line in draft.filtered(lambda l: l.scrap_qty <= 0):
+            missing.append(_('Quantity of %s', line.product_id.display_name))
+        return missing
+
+    def _check_product_lines(self):
+        """No confirming until the form is filled in."""
+        for rec in self:
+            missing = rec._form_missing()
+            if missing:
+                raise UserError(_("Please fill in before confirming %(doc)s:\n\n- %(fields)s",
+                                  doc=rec.display_name, fields='\n- '.join(missing)))
+
     def action_create_moves(self):
+        self._check_product_lines()
         precision = self.env['decimal.precision'].precision_get('Product Unit of Measure')
         # Check availability for all lines first
         for line in self.line_ids.filtered(lambda x: x.state == 'draft'):

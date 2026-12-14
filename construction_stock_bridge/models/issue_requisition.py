@@ -1,4 +1,4 @@
-from odoo import api, fields, models
+from odoo import _, api, fields, models
 
 
 class IssueRequistion(models.Model):
@@ -7,25 +7,27 @@ class IssueRequistion(models.Model):
     project_id = fields.Many2one('project.project', string='Project')
     task_id = fields.Many2one('project.task', string='Task')
 
+    def _form_missing(self):
+        missing = super()._form_missing()
+        if self.project_id and not self.task_id:
+            missing.append(_('Task (the Project is set)'))
+        return missing
+
     @api.onchange('project_id')
     def _onchange_project_id(self):
-        self.task_id = False
+        # keep the task (e.g. opened from the task's "Create" button) unless it belongs to another project
+        if self.task_id and self.task_id.project_id != self.project_id:
+            self.task_id = False
         return {'domain': {'task_id': [('project_id', '=', self.project_id.id)]}}
 
     def _get_stock_transaction_lines(self):
-        lines = []
-        for line in self.line_ids:
-            rec_dict = {
-                'product_id': line.product_id.id,
-                'product_uom_id': line.uom_id.id,
-                'scrap_qty': line.quantity,
-                'total_req_qty': line.quantity,
-                'check_req': True,
-                'analytic_account_id': line.analytic_account_id.id or False,
-                'memo_text': line.memo_text or False,
-                'task_cost_sheet_id': line.task_cost_sheet_id.id or False,
-            }
-            lines.append((0, 0, rec_dict))
+        # This used to fully rebuild the line dicts instead of extending the base result,
+        # so it silently dropped whatever the base method added later (e.g. source_location_id)
+        # - matching the base method one field at a time here is a bug waiting to happen again.
+        lines = super()._get_stock_transaction_lines()
+        # Same order/length as self.line_ids - both are built by iterating it once, in order.
+        for command, line in zip(lines, self.line_ids):
+            command[2]['task_cost_sheet_id'] = line.task_cost_sheet_id.id or False
         return lines
 
     def _get_stock_transaction(self):
@@ -42,7 +44,7 @@ class IssueRequistionLine(models.Model):
         'task.cost.sheet',
         string='Cost Sheet',
         store=True,
-        domain="[('task_id', '=', parent.task_id)]",
+        domain="[('project_id', '=?', parent.project_id), ('task_id', '=', parent.task_id)]",
     )
 
     @api.onchange('task_cost_sheet_id')

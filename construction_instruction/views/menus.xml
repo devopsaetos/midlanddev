@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <menuitem id="menu_construction_instruction_root"
+              name="Instructions"
+              parent="construction_costing.menu_construction_root"
+              sequence="31"/>
+
+    <menuitem id="menu_task_instruction_details"
+              name="Task Instructions"
+              parent="menu_construction_instruction_root"
+              action="action_task_instruction_details"
+              sequence="1"/>
+
+    <menuitem id="menu_task_instruction"
+              name="Instructions"
+              parent="menu_construction_instruction_root"
+              action="action_task_instruction"
+              sequence="10"
+              groups="project.group_project_manager"/>
+
+    <menuitem id="menu_quality_checklist"
+              name="Quality Checklists"
+              parent="menu_construction_instruction_root"
+              action="action_quality_checklist"
+              sequence="11"
+              groups="project.group_project_manager"/>
+
+</odoo>

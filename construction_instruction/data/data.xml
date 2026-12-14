@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="seq_task_instruction_details" model="ir.sequence">
+            <field name="name">Task Instruction</field>
+            <field name="code">task.instruction.details</field>
+            <field name="prefix">INST/</field>
+            <field name="padding">4</field>
+            <field name="company_id" eval="False"/>
+        </record>
+    </data>
+</odoo>

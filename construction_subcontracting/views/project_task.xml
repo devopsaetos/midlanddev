@@ -6,13 +6,13 @@
         <field name="model">project.task</field>
         <field name="inherit_id" ref="project.view_task_form2"/>
         <field name="arch" type="xml">
-            <header position="inside">
-                <button name="action_create_subcontract"
-                        string="Create Sub Contract"
-                        type="object"
-                        class="btn-primary"/>
-            </header>
             <div name="button_box" position="inside">
+                <button class="oe_stat_button" type="object" name="action_create_subcontract" icon="fa-handshake-o">
+                    <div class="o_stat_info">
+                        <span class="o_stat_text">Create</span>
+                        <span class="o_stat_text">Sub Contract</span>
+                    </div>
+                </button>
                 <button class="oe_stat_button" type="object"
                         name="button_view_subcontract"
                         invisible="subcontract_count == 0"

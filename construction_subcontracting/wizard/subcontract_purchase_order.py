@@ -25,7 +25,7 @@ class SubcontractPOWizard(models.TransientModel):
         return [(0, 0, {
             'product_id': l.product_id.id,
             'name': l.name,
-            'uom_id': l.uom_id.id,
+            'uom_id': (l.uom_id or l.product_id.uom_id).id,
             'given_qty': l.qty,
             'rate': l.rate,
             'qty': l.qty,
@@ -48,7 +48,10 @@ class SubcontractPOWizard(models.TransientModel):
             'product_qty': l.qty,
             'price_unit': l.rate,
             'date_planned': fields.Datetime.now(),
-            'product_uom_id': l.uom_id.id,
+            # Plan lines can have an empty UoM (e.g. created via import/cost-sheet sync
+            # without one); an explicit False here would stay empty on the PO line and
+            # crash button_confirm, so fall back to the product's own UoM.
+            'product_uom_id': (l.uom_id or l.product_id.uom_id).id,
             'task_subcontract_id': subcontract.id,
             'subcontract_line_id': l.task_subcontract_line_id.id,
         }) for l in lines_to_order]

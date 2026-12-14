@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Product Expense / Requisition / Cost Sheet columns on the PO Products table
+         are only relevant when the order is tied to a construction Task; hide them
+         on a plain purchase order. -->
+    <record id="view_purchase_order_form_hide_task_columns" model="ir.ui.view">
+        <field name="name">purchase.order.form.hide.task.columns</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase_requisitions.view_purchase_order_form_inherit"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='order_line']/list/field[@name='category_id']" position="attributes">
+                <attribute name="column_invisible">not parent.is_cost_sheet</attribute>
+            </xpath>
+            <xpath expr="//field[@name='order_line']/list/field[@name='product_id']" position="attributes">
+                <attribute name="domain">[('categ_id', '=?', category_id)]</attribute>
+            </xpath>
+            <xpath expr="//field[@name='order_line']/list/field[@name='product_expense']" position="attributes">
+                <attribute name="column_invisible">not parent.task_id</attribute>
+            </xpath>
+            <xpath expr="//field[@name='order_line']/list/field[@name='requisition_line_id']" position="attributes">
+                <attribute name="column_invisible">not parent.task_id</attribute>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

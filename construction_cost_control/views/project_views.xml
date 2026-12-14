@@ -1,0 +1,171 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="project_form_cost_control" model="ir.ui.view">
+        <field name="name">project.project.form.cost.control</field>
+        <field name="model">project.project</field>
+        <field name="inherit_id" ref="project.edit_project"/>
+        <field name="arch" type="xml">
+            <div name="button_box" position="inside">
+                <button class="oe_stat_button" type="object" name="action_view_cc_vendor_bills" icon="fa-pencil-square-o">
+                    <field name="cc_vendor_bill_count" widget="statinfo" string="Vendor Bills"/>
+                </button>
+                <button class="oe_stat_button" type="object" name="action_open_cost_analysis" icon="fa-bar-chart">
+                    <div class="o_field_widget o_stat_info">
+                        <span class="o_stat_value">
+                            <field name="cc_actual_total" widget="monetary" options="{'currency_field': 'cc_currency_id'}"/> / <field name="cc_budget_total" widget="monetary" options="{'currency_field': 'cc_currency_id'}"/>
+                        </span>
+                        <span class="o_stat_text">Actual / Budget</span>
+                    </div>
+                </button>
+            </div>
+            <notebook position="inside">
+                <page string="Budget vs Actual" name="cost_control">
+                    <field name="cc_currency_id" invisible="1"/>
+                    <div class="d-flex justify-content-end mb-2">
+                        <button name="action_open_cost_analysis" type="object" string="Budget vs Actual Report"
+                                class="btn-secondary" icon="fa-bar-chart"/>
+                    </div>
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th/>
+                                <th class="text-end">Budget</th>
+                                <th class="text-end">Actual</th>
+                                <th class="text-end">Variance</th>
+                                <th class="text-end">% Consumed</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Material</td>
+                                <td class="text-end"><field name="cc_budget_material" nolabel="1"/></td>
+                                <td class="text-end"><field name="cc_actual_material" nolabel="1"/></td>
+                                <td class="text-end"><field name="cc_variance_material" nolabel="1" decoration-danger="cc_variance_material &lt; 0"/></td>
+                                <td class="text-end"><field name="cc_pct_material" nolabel="1" widget="progressbar"/></td>
+                            </tr>
+                            <tr>
+                                <td>Labour</td>
+                                <td class="text-end"><field name="cc_budget_labour" nolabel="1"/></td>
+                                <td class="text-end"><field name="cc_actual_labour" nolabel="1"/></td>
+                                <td class="text-end"><field name="cc_variance_labour" nolabel="1" decoration-danger="cc_variance_labour &lt; 0"/></td>
+                                <td class="text-end"><field name="cc_pct_labour" nolabel="1" widget="progressbar"/></td>
+                            </tr>
+                            <tr>
+                                <td>Overhead</td>
+                                <td class="text-end"><field name="cc_budget_overhead" nolabel="1"/></td>
+                                <td class="text-end"><field name="cc_actual_overhead" nolabel="1"/></td>
+                                <td class="text-end"><field name="cc_variance_overhead" nolabel="1" decoration-danger="cc_variance_overhead &lt; 0"/></td>
+                                <td class="text-end"><field name="cc_pct_overhead" nolabel="1" widget="progressbar"/></td>
+                            </tr>
+                            <tr class="fw-bold">
+                                <td>Total</td>
+                                <td class="text-end"><field name="cc_budget_total" nolabel="1"/></td>
+                                <td class="text-end"><field name="cc_actual_total" nolabel="1"/></td>
+                                <td class="text-end"><field name="cc_variance_total" nolabel="1" decoration-danger="cc_variance_total &lt; 0"/></td>
+                                <td class="text-end"><field name="cc_pct_total" nolabel="1" widget="progressbar"/></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </page>
+            </notebook>
+        </field>
+    </record>
+
+    <record id="task_form_cost_control" model="ir.ui.view">
+        <field name="name">project.task.form.cost.control</field>
+        <field name="model">project.task</field>
+        <field name="inherit_id" ref="project.view_task_form2"/>
+        <field name="arch" type="xml">
+            <div name="button_box" position="inside">
+                <button class="oe_stat_button" type="object" name="action_view_cc_vendor_bills" icon="fa-pencil-square-o">
+                    <field name="cc_vendor_bill_count" widget="statinfo" string="Vendor Bills"/>
+                </button>
+                <button class="oe_stat_button" type="object" name="action_open_cost_analysis" icon="fa-bar-chart">
+                    <div class="o_field_widget o_stat_info">
+                        <span class="o_stat_value">
+                            <field name="cc_actual_total" widget="monetary" options="{'currency_field': 'cc_currency_id'}"/> / <field name="cc_budget_total" widget="monetary" options="{'currency_field': 'cc_currency_id'}"/>
+                        </span>
+                        <span class="o_stat_text">Actual / Budget</span>
+                    </div>
+                </button>
+            </div>
+            <notebook position="inside">
+                <page string="Budget vs Actual" name="cost_control">
+                    <field name="cc_currency_id" invisible="1"/>
+                    <div class="d-flex justify-content-end mb-2">
+                        <button name="action_open_cost_analysis" type="object" string="Budget vs Actual Report"
+                                class="btn-secondary" icon="fa-bar-chart"/>
+                    </div>
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th/>
+                                <th class="text-end">Budget</th>
+                                <th class="text-end">Actual</th>
+                                <th class="text-end">Variance</th>
+                                <th class="text-end">% Consumed</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Material</td>
+                                <td class="text-end"><field name="cc_budget_material" nolabel="1"/></td>
+                                <td class="text-end"><field name="cc_actual_material" nolabel="1"/></td>
+                                <td class="text-end"><field name="cc_variance_material" nolabel="1" decoration-danger="cc_variance_material &lt; 0"/></td>
+                                <td class="text-end"><field name="cc_pct_material" nolabel="1" widget="progressbar"/></td>
+                            </tr>
+                            <tr>
+                                <td>Labour</td>
+                                <td class="text-end"><field name="cc_budget_labour" nolabel="1"/></td>
+                                <td class="text-end"><field name="cc_actual_labour" nolabel="1"/></td>
+                                <td class="text-end"><field name="cc_variance_labour" nolabel="1" decoration-danger="cc_variance_labour &lt; 0"/></td>
+                                <td class="text-end"><field name="cc_pct_labour" nolabel="1" widget="progressbar"/></td>
+                            </tr>
+                            <tr>
+                                <td>Overhead</td>
+                                <td class="text-end"><field name="cc_budget_overhead" nolabel="1"/></td>
+                                <td class="text-end"><field name="cc_actual_overhead" nolabel="1"/></td>
+                                <td class="text-end"><field name="cc_variance_overhead" nolabel="1" decoration-danger="cc_variance_overhead &lt; 0"/></td>
+                                <td class="text-end"><field name="cc_pct_overhead" nolabel="1" widget="progressbar"/></td>
+                            </tr>
+                            <tr class="fw-bold">
+                                <td>Total</td>
+                                <td class="text-end"><field name="cc_budget_total" nolabel="1"/></td>
+                                <td class="text-end"><field name="cc_actual_total" nolabel="1"/></td>
+                                <td class="text-end"><field name="cc_variance_total" nolabel="1" decoration-danger="cc_variance_total &lt; 0"/></td>
+                                <td class="text-end"><field name="cc_pct_total" nolabel="1" widget="progressbar"/></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </page>
+            </notebook>
+        </field>
+    </record>
+
+    <record id="task_budget_form_cost_control" model="ir.ui.view">
+        <field name="name">task.budget.form.cost.control</field>
+        <field name="model">task.budget</field>
+        <field name="inherit_id" ref="construction_budget.task_budget_view_form"/>
+        <field name="arch" type="xml">
+            <!-- no "Cost Sheet" button: the Task Cost Sheet is made on Approve and reached from the
+                 Project Cost Sheet (Task Cost Sheets tab) -->
+            <xpath expr="//header" position="inside"/>
+        </field>
+    </record>
+
+    <record id="project_budget_form_cost_control" model="ir.ui.view">
+        <field name="name">project.budget.form.cost.control</field>
+        <field name="model">project.budget</field>
+        <field name="inherit_id" ref="construction_budget.project_budget_view_form"/>
+        <field name="arch" type="xml">
+            <header position="inside">
+                <button name="action_generate_cost_sheets" string="Generate Cost Sheets" type="object"
+                        class="btn-secondary" invisible="not task_budget_ids and not material_ids"
+                        groups="construction_cost_control.group_construction_project_manager"/>
+                <!-- the project's roll-up Cost Sheet (created on Confirm) -->
+                <button name="action_open_project_cost_sheet" string="Project Cost Sheet" type="object"
+                        class="btn-secondary" invisible="state in ('draft', 'rejected')"/>
+            </header>
+        </field>
+    </record>
+</odoo>

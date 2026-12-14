@@ -20,7 +20,7 @@ class RequisitionLine(models.Model):
         'task.cost.sheet',
         string='Cost Sheet',
         store=True,
-        domain="[('task_id', '=', parent.task_id)]",
+        domain="[('project_id', '=?', parent.project_id), ('task_id', '=', parent.task_id)]",
     )
 
     @api.onchange('task_cost_sheet_id')

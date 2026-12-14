@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_task_form_instruction_ext" model="ir.ui.view">
+        <field name="name">project.task.form.instruction</field>
+        <field name="model">project.task</field>
+        <field name="inherit_id" ref="project.view_task_form2"/>
+        <field name="arch" type="xml">
+            <div name="button_box" position="inside">
+                <button class="oe_stat_button" type="object" name="action_create_instruction" icon="fa-bullhorn">
+                    <div class="o_stat_info">
+                        <span class="o_stat_text">Create</span>
+                        <span class="o_stat_text">Instruction</span>
+                    </div>
+                </button>
+                <button class="oe_stat_button" type="object"
+                        name="button_view_instruction"
+                        invisible="instruction_count == 0"
+                        icon="fa-list-ol">
+                    <field name="instruction_count" widget="statinfo" string="Instructions"/>
+                </button>
+            </div>
+        </field>
+    </record>
+
+</odoo>

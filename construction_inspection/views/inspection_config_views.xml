@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ─── Inspection Type ───────────────────────────────────────── -->
+    <record id="inspection_type_list_view" model="ir.ui.view">
+        <field name="name">inspection.type.list</field>
+        <field name="model">inspection.type</field>
+        <field name="arch" type="xml">
+            <list string="Inspection Types">
+                <field name="name"/>
+                <field name="code"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="inspection_type_form_view" model="ir.ui.view">
+        <field name="name">inspection.type.form</field>
+        <field name="model">inspection.type</field>
+        <field name="arch" type="xml">
+            <form string="Inspection Type">
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                        <group>
+                            <field name="code"/>
+                        </group>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_inspection_type" model="ir.actions.act_window">
+        <field name="name">Inspection Types</field>
+        <field name="res_model">inspection.type</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- ─── Inspection Result ─────────────────────────────────────── -->
+    <record id="inspection_result_list_view" model="ir.ui.view">
+        <field name="name">inspection.result.list</field>
+        <field name="model">inspection.result</field>
+        <field name="arch" type="xml">
+            <list string="Inspection Results">
+                <field name="name"/>
+                <field name="code"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="inspection_result_form_view" model="ir.ui.view">
+        <field name="name">inspection.result.form</field>
+        <field name="model">inspection.result</field>
+        <field name="arch" type="xml">
+            <form string="Inspection Result">
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                        <group>
+                            <field name="code"/>
+                        </group>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_inspection_result" model="ir.actions.act_window">
+        <field name="name">Inspection Results</field>
+        <field name="res_model">inspection.result</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- ─── Inspection Value ──────────────────────────────────────── -->
+    <record id="inspection_value_list_view" model="ir.ui.view">
+        <field name="name">inspection.value.list</field>
+        <field name="model">inspection.value</field>
+        <field name="arch" type="xml">
+            <list string="Inspection Values">
+                <field name="name"/>
+                <field name="code"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="inspection_value_form_view" model="ir.ui.view">
+        <field name="name">inspection.value.form</field>
+        <field name="model">inspection.value</field>
+        <field name="arch" type="xml">
+            <form string="Inspection Value">
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                        <group>
+                            <field name="code"/>
+                        </group>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_inspection_value" model="ir.actions.act_window">
+        <field name="name">Inspection Values</field>
+        <field name="res_model">inspection.value</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+</odoo>

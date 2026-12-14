@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_construction_reports_root" name="Reports"
+              parent="construction_costing.menu_construction_root" sequence="90"/>
+    <menuitem id="menu_project_cost_report" name="Project Cost Summary"
+              parent="menu_construction_reports_root" action="action_project_cost_report" sequence="10"/>
+    <menuitem id="menu_task_cost_report" name="Task-wise Cost Report"
+              parent="menu_construction_reports_root" action="action_task_cost_report" sequence="20"/>
+    <menuitem id="menu_contractor_ledger" name="Contractor Ledger"
+              parent="menu_construction_reports_root" action="action_contractor_ledger" sequence="30"/>
+    <menuitem id="menu_po_register" name="PO Register"
+              parent="menu_construction_reports_root" action="action_po_register" sequence="40"/>
+    <menuitem id="menu_vendor_bill_register" name="Vendor Bills"
+              parent="menu_construction_reports_root" action="action_vendor_bill_register" sequence="50"/>
+    <menuitem id="menu_construction_report_wizard" name="Project Cost Reports"
+              parent="menu_construction_reports_root" action="action_construction_report_wizard" sequence="100"/>
+    <menuitem id="menu_project_reporting_cost_reports" name="Project Cost Reports"
+              parent="project.menu_project_report" action="action_construction_report_wizard" sequence="100"/>
+</odoo>

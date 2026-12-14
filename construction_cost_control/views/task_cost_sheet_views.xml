@@ -1,0 +1,483 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="task_cost_sheet_form_cost_control" model="ir.ui.view">
+        <field name="name">task.cost.sheet.form.cost.control</field>
+        <field name="model">task.cost.sheet</field>
+        <field name="inherit_id" ref="construction_costing.task_cost_sheet_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button class="oe_stat_button" type="object" name="action_view_vendor_bills" icon="fa-pencil-square-o">
+                    <field name="vendor_bill_count" widget="statinfo" string="Vendor Bills"/>
+                </button>
+                <button class="oe_stat_button" type="object" name="action_view_journal_entries" icon="fa-book"
+                        invisible="not journal_entry_count">
+                    <field name="journal_entry_count" widget="statinfo" string="Journal Entries"/>
+                </button>
+                <button class="oe_stat_button" type="object" name="action_view_vendor_bills" icon="fa-bar-chart"
+                        invisible="sheet_type == 'project'">
+                    <div class="o_field_widget o_stat_info">
+                        <span class="o_stat_value">
+                            <field name="actual_total" widget="monetary"/> / <field name="budget_total" widget="monetary"/>
+                        </span>
+                        <span class="o_stat_text">Actual / Budget</span>
+                    </div>
+                </button>
+                <!-- Project Cost Sheet: the whole project (every sheet's Actual / the Project Budget) -->
+                <button class="oe_stat_button" type="object" name="action_view_vendor_bills" icon="fa-bar-chart"
+                        invisible="sheet_type != 'project'">
+                    <div class="o_field_widget o_stat_info">
+                        <span class="o_stat_value">
+                            <field name="pb_actual_total" widget="monetary"/> / <field name="pb_total" widget="monetary"/>
+                        </span>
+                        <span class="o_stat_text">Actual / Budget</span>
+                    </div>
+                </button>
+                <button class="oe_stat_button" type="object" name="action_view_consumption" icon="fa-cubes"
+                        invisible="sheet_type == 'project'">
+                    <div class="o_field_widget o_stat_info">
+                        <span class="o_stat_value"><field name="actual_material" widget="monetary"/></span>
+                        <span class="o_stat_text">Consumed</span>
+                    </div>
+                </button>
+                <button class="oe_stat_button" type="object" name="action_view_consumption" icon="fa-cubes"
+                        invisible="sheet_type != 'project'">
+                    <div class="o_field_widget o_stat_info">
+                        <span class="o_stat_value"><field name="pb_actual_material" widget="monetary"/></span>
+                        <span class="o_stat_text">Material Actual</span>
+                    </div>
+                </button>
+            </xpath>
+            <xpath expr="//notebook" position="before">
+                <field name="task_budget_id" invisible="1"/>
+                <!-- not a <group>: a group stretches each field over its cell and left-aligns
+                     the numbers under the right-aligned headings -->
+                <div name="budget_vs_actual" invisible="sheet_type == 'project'">
+                    <separator string="Budget vs Actual"/>
+                    <table class="table table-sm o_cost_control_table">
+                        <thead>
+                            <tr>
+                                <th/>
+                                <th class="text-end">Budget</th>
+                                <th class="text-end">Actual</th>
+                                <th class="text-end">Variance</th>
+                                <th class="text-end">% Consumed</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Material</td>
+                                <td class="text-end"><field name="budget_material" nolabel="1"/></td>
+                                <td class="text-end"><field name="actual_material" nolabel="1"/></td>
+                                <td class="text-end"><field name="variance_material" nolabel="1" decoration-danger="variance_material &lt; 0"/></td>
+                                <td class="text-end"><field name="pct_material" nolabel="1" widget="progressbar"/></td>
+                            </tr>
+                            <tr>
+                                <td>Labour</td>
+                                <td class="text-end"><field name="budget_labour" nolabel="1"/></td>
+                                <td class="text-end"><field name="actual_labour" nolabel="1"/></td>
+                                <td class="text-end"><field name="variance_labour" nolabel="1" decoration-danger="variance_labour &lt; 0"/></td>
+                                <td class="text-end"><field name="pct_labour" nolabel="1" widget="progressbar"/></td>
+                            </tr>
+                            <tr>
+                                <td>Overhead</td>
+                                <td class="text-end"><field name="budget_overhead" nolabel="1"/></td>
+                                <td class="text-end"><field name="actual_overhead" nolabel="1"/></td>
+                                <td class="text-end"><field name="variance_overhead" nolabel="1" decoration-danger="variance_overhead &lt; 0"/></td>
+                                <td class="text-end"><field name="pct_overhead" nolabel="1" widget="progressbar"/></td>
+                            </tr>
+                            <tr class="fw-bold">
+                                <td>Total</td>
+                                <td class="text-end"><field name="budget_total" nolabel="1"/></td>
+                                <td class="text-end"><field name="actual_total" nolabel="1"/></td>
+                                <td class="text-end"><field name="variance_total" nolabel="1" decoration-danger="variance_total &lt; 0"/></td>
+                                <td class="text-end"><field name="pct_total" nolabel="1" widget="progressbar"/></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div class="text-muted small">Budget from: <field name="budget_source" readonly="1" class="d-inline"/></div>
+                </div>
+                <!-- Project Cost Sheet shows the project roll-up instead (Budget vs Actual / bills per task sheet) -->
+                <group invisible="sheet_type == 'project'">
+                    <group string="Labour / Overhead Bills">
+                        <field name="billed_amount"/>
+                        <field name="paid_amount"/>
+                        <field name="due_amount"/>
+                    </group>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Stage Cost Sheet: the tasks now in the stage and their Task Cost Sheets -->
+    <record id="task_cost_sheet_form_stage_tasks" model="ir.ui.view">
+        <field name="name">task.cost.sheet.form.stage.tasks</field>
+        <field name="model">task.cost.sheet</field>
+        <field name="inherit_id" ref="construction_costing.task_cost_sheet_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="Tasks in this Stage" name="stage_tasks" invisible="sheet_type != 'stage'">
+                    <group>
+                        <group>
+                            <field name="stage_task_count"/>
+                            <field name="stage_tasks_without_sheet"/>
+                        </group>
+                        <group>
+                            <field name="stage_tasks_budget"/>
+                            <field name="stage_tasks_actual"/>
+                            <field name="stage_total_budget"/>
+                            <field name="stage_total_actual"/>
+                        </group>
+                    </group>
+                    <field name="stage_task_sheet_ids" readonly="1" nolabel="1">
+                        <list>
+                            <field name="sequence"/>
+                            <field name="task_id"/>
+                            <field name="stage"/>
+                            <field name="budget_total" sum="Budget"/>
+                            <field name="actual_total" sum="Actual"/>
+                            <field name="variance_total" sum="Variance"/>
+                            <field name="currency_id" column_invisible="1"/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Project Cost Sheet: the whole project - Project Budget (every task's lines) and
+         every Cost Sheet of the project, with Budget / Task Budgets / Actual / Remaining -->
+    <record id="task_cost_sheet_form_project_rollup" model="ir.ui.view">
+        <field name="name">task.cost.sheet.form.project.rollup</field>
+        <field name="model">task.cost.sheet</field>
+        <field name="inherit_id" ref="construction_costing.task_cost_sheet_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="before">
+                <div invisible="sheet_type != 'project'">
+                    <separator string="Project Budget"/>
+                    <field name="project_budget_id" invisible="1"/>
+                    <div invisible="project_budget_id" class="alert alert-warning" role="alert">
+                        This project has no Project Budget yet: create and confirm it to see the budget here.
+                    </div>
+                    <table class="table table-sm o_cc_project_rollup" invisible="not project_budget_id">
+                        <thead>
+                            <tr>
+                                <th/>
+                                <th class="text-end">Project Budget</th>
+                                <th class="text-end">Task Budgets</th>
+                                <th class="text-end">Actual</th>
+                                <th class="text-end">Remaining</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Material</td>
+                                <td class="text-end"><field name="pb_material" nolabel="1"/></td>
+                                <td class="text-end"><field name="pb_allocated_material" nolabel="1"/></td>
+                                <td class="text-end"><field name="pb_actual_material" nolabel="1"/></td>
+                                <td class="text-end"><field name="pb_remaining_material" nolabel="1"/></td>
+                            </tr>
+                            <tr>
+                                <td>Labour</td>
+                                <td class="text-end"><field name="pb_labour" nolabel="1"/></td>
+                                <td class="text-end"><field name="pb_allocated_labour" nolabel="1"/></td>
+                                <td class="text-end"><field name="pb_actual_labour" nolabel="1"/></td>
+                                <td class="text-end"><field name="pb_remaining_labour" nolabel="1"/></td>
+                            </tr>
+                            <tr>
+                                <td>Overhead</td>
+                                <td class="text-end"><field name="pb_overhead" nolabel="1"/></td>
+                                <td class="text-end"><field name="pb_allocated_overhead" nolabel="1"/></td>
+                                <td class="text-end"><field name="pb_actual_overhead" nolabel="1"/></td>
+                                <td class="text-end"><field name="pb_remaining_overhead" nolabel="1"/></td>
+                            </tr>
+                            <tr class="fw-bold">
+                                <td>Total</td>
+                                <td class="text-end"><field name="pb_total" nolabel="1"/></td>
+                                <td class="text-end"><field name="pb_allocated_total" nolabel="1"/></td>
+                                <td class="text-end"><field name="pb_actual_total" nolabel="1"/></td>
+                                <td class="text-end"><field name="pb_remaining_total" nolabel="1"/></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </xpath>
+            <!-- Project Cost Sheet is a roll-up: POs and Bills are made from the Task Cost Sheets -->
+            <xpath expr="//header/button[@name='action_create_purchase_order']" position="attributes">
+                <attribute name="invisible">stage == 'draft' or sheet_type == 'project'</attribute>
+            </xpath>
+            <xpath expr="//header/button[@name='action_create_bill']" position="attributes">
+                <attribute name="invisible">stage == 'draft' or bill_count or sheet_type == 'project'</attribute>
+            </xpath>
+            <!-- Project Cost Sheet: the footer totals are the project's Actual (bills / consumption of
+                 every Cost Sheet of the project), not this sheet's own (empty) planned lines -->
+            <xpath expr="//group[field[@name='total_material_cost']]" position="attributes">
+                <attribute name="invisible">sheet_type == 'project'</attribute>
+            </xpath>
+            <xpath expr="//group[field[@name='total_material_cost']]" position="after">
+                <group class="oe_subtotal_footer oe_right" colspan="2" invisible="sheet_type != 'project'">
+                    <field name="pb_actual_material" string="Total Material Cost" widget="monetary"/>
+                    <field name="pb_actual_labour" string="Total Labour Cost" widget="monetary"/>
+                    <field name="pb_actual_overhead" string="Total Overhead Cost" widget="monetary"/>
+                    <div class="oe_subtotal_footer_separator oe_inline">
+                        <label for="pb_actual_total" string="Total Cost"/>
+                    </div>
+                    <field name="pb_actual_total" widget="monetary" nolabel="1" class="oe_subtotal_footer_separator"/>
+                </group>
+            </xpath>
+            <xpath expr="//notebook" position="inside">
+                <page string="Project Budget Lines" name="project_budget_lines" invisible="sheet_type != 'project'">
+                    <field name="project_budget_line_ids" readonly="1" nolabel="1">
+                        <list>
+                            <field name="task_id"/>
+                            <field name="cost_type"/>
+                            <field name="name"/>
+                            <field name="quantity"/>
+                            <field name="rate"/>
+                            <field name="value" sum="Total"/>
+                        </list>
+                    </field>
+                </page>
+                <page string="Task Cost Sheets" name="project_task_sheets" invisible="sheet_type != 'project'">
+                    <field name="project_sheet_ids" readonly="1" nolabel="1">
+                        <list>
+                            <field name="name"/>
+                            <field name="sheet_type"/>
+                            <field name="task_id"/>
+                            <field name="budget_total" sum="Budget"/>
+                            <field name="actual_total" sum="Actual"/>
+                            <field name="variance_total" sum="Variance"/>
+                            <field name="currency_id" column_invisible="1"/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Project Cost Sheet: the Labour / Overhead tabs list every Labour / Overhead bill line of the
+         project (any of its Cost Sheets); the sheet's own planned lines only when it has some -->
+    <record id="task_cost_sheet_form_project_bills" model="ir.ui.view">
+        <field name="name">task.cost.sheet.form.project.bills</field>
+        <field name="model">task.cost.sheet</field>
+        <field name="inherit_id" ref="construction_costing.task_cost_sheet_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='bills_line_ids']" position="attributes">
+                <attribute name="invisible">sheet_type == 'project' and not bills_line_ids and stage != 'draft'</attribute>
+            </xpath>
+            <xpath expr="//field[@name='bills_line_ids']" position="after">
+                <field name="project_labour_bill_line_ids" readonly="1" nolabel="1" invisible="sheet_type != 'project'">
+                    <list string="Labour">
+                        <field name="date" string="Date"/>
+                        <field name="construction_task_id" string="Task"/>
+                        <field name="name" string="Description"/>
+                        <field name="move_id" string="Reference"/>
+                        <field name="partner_id" string="Vendor" optional="show"/>
+                        <field name="quantity" string="Quantity" sum="Quantity"/>
+                        <field name="price_unit" string="Rate"/>
+                        <field name="price_subtotal" string="Sub Total" sum="Sub Total"/>
+                        <field name="parent_state" string="Bill Status" widget="badge" optional="show"/>
+                        <field name="cc_payment_state" widget="badge" optional="show"/>
+                        <field name="currency_id" column_invisible="1"/>
+                    </list>
+                </field>
+            </xpath>
+            <xpath expr="//field[@name='overhead_task_cost_line_ids']" position="attributes">
+                <attribute name="invisible">sheet_type == 'project' and not overhead_task_cost_line_ids and stage != 'draft'</attribute>
+            </xpath>
+            <xpath expr="//field[@name='overhead_task_cost_line_ids']" position="after">
+                <field name="project_overhead_bill_line_ids" readonly="1" nolabel="1" invisible="sheet_type != 'project'">
+                    <list string="Overhead">
+                        <field name="date" string="Date"/>
+                        <field name="construction_task_id" string="Task"/>
+                        <field name="name" string="Description"/>
+                        <field name="move_id" string="Reference"/>
+                        <field name="partner_id" string="Vendor" optional="show"/>
+                        <field name="quantity" string="Quantity" sum="Quantity"/>
+                        <field name="price_unit" string="Rate"/>
+                        <field name="price_subtotal" string="Sub Total" sum="Sub Total"/>
+                        <field name="parent_state" string="Bill Status" widget="badge" optional="show"/>
+                        <field name="cc_payment_state" widget="badge" optional="show"/>
+                        <field name="currency_id" column_invisible="1"/>
+                    </list>
+                </field>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Material tab: under the planned lines, what was actually consumed at site
+         (done Stock Transactions on this Cost Sheet = Actual Material from consumption) -->
+    <record id="task_cost_sheet_form_material_consumed" model="ir.ui.view">
+        <field name="name">task.cost.sheet.form.material.consumed</field>
+        <field name="model">task.cost.sheet</field>
+        <field name="inherit_id" ref="construction_costing.task_cost_sheet_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='material_task_cost_line_ids']" position="attributes">
+                <attribute name="invisible">sheet_type == 'project' and not material_task_cost_line_ids and stage != 'draft'</attribute>
+            </xpath>
+            <xpath expr="//field[@name='material_task_cost_line_ids']" position="after">
+                <!-- Project Cost Sheet: the Material tab lists every PO line of the project (as soon as
+                     the PO is made), in the Material columns; its own planned lines only when it has some -->
+                <field name="project_po_line_ids" readonly="1" nolabel="1" invisible="sheet_type != 'project'">
+                    <list string="Material">
+                        <field name="date_order" string="Date"/>
+                        <field name="construction_task_id" string="Task"/>
+                        <field name="product_id" optional="hide"/>
+                        <field name="name" string="Description"/>
+                        <field name="order_id" string="Reference"/>
+                        <field name="partner_id" string="Vendor" optional="hide"/>
+                        <field name="product_qty" string="Quantity" sum="Quantity"/>
+                        <field name="product_uom_id" string="UoM"/>
+                        <field name="price_unit" string="Cost/Unit Price"/>
+                        <field name="price_subtotal" string="Sub Total" sum="Sub Total"/>
+                        <field name="qty_invoiced" string="Billed Qty" sum="Billed Qty"/>
+                        <field name="cc_billed_amount" sum="Billed Amount"/>
+                        <field name="state" string="Status" widget="badge" optional="show"/>
+                        <field name="currency_id" column_invisible="1"/>
+                    </list>
+                </field>
+                <separator string="Material Consumed"/>
+                <field name="consumption_line_ids" readonly="1" nolabel="1">
+                    <list string="Material Consumed">
+                        <field name="transaction_date"/>
+                        <field name="transaction_id" string="Transaction#"/>
+                        <field name="transaction_type"/>
+                        <field name="product_id"/>
+                        <field name="memo_text" optional="hide"/>
+                        <field name="scrap_qty" string="Quantity" sum="Qty"/>
+                        <field name="product_uom_id"/>
+                        <field name="consumed_value" sum="Consumed Value"/>
+                    </list>
+                </field>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- billed from posted vendor bills, per Cost Sheet line -->
+    <record id="task_cost_sheet_form_billed_lines" model="ir.ui.view">
+        <field name="name">task.cost.sheet.form.billed.lines</field>
+        <field name="model">task.cost.sheet</field>
+        <field name="inherit_id" ref="construction_costing.task_cost_sheet_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='material_task_cost_line_ids']/list/field[@name='subtotal']" position="after">
+                <field name="billed_qty" optional="show"/>
+                <field name="billed_amount" optional="show" sum="Billed"/>
+            </xpath>
+            <xpath expr="//field[@name='bills_line_ids']/list/field[@name='subtotal']" position="after">
+                <field name="billed_qty" string="Billed Hours" optional="show"/>
+                <field name="billed_amount" optional="show" sum="Billed"/>
+            </xpath>
+            <xpath expr="//field[@name='overhead_task_cost_line_ids']/list/field[@name='over_head_value']" position="after">
+                <field name="billed_amount" optional="show" sum="Billed"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- the Vendor Bills button above lists every bill on the sheet -->
+    <record id="task_cost_sheet_form_hide_po_bridge_bills" model="ir.ui.view">
+        <field name="name">task.cost.sheet.form.hide.po.bridge.bills</field>
+        <field name="model">task.cost.sheet</field>
+        <field name="inherit_id" ref="construction_po_bridge.task_cost_sheet_form_po_bridge_ext"/>
+        <field name="arch" type="xml">
+            <button name="action_view_bills" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </button>
+        </field>
+    </record>
+
+    <record id="task_cost_sheet_list_cost_control" model="ir.ui.view">
+        <field name="name">task.cost.sheet.list.cost.control</field>
+        <field name="model">task.cost.sheet</field>
+        <field name="inherit_id" ref="construction_costing.task_cost_sheet_list_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list" position="inside">
+                <field name="budget_total" optional="show"/>
+                <field name="actual_total" optional="show"/>
+                <field name="variance_total" optional="show" decoration-danger="variance_total &lt; 0"/>
+                <field name="pct_total" optional="show" widget="progressbar"/>
+            </xpath>
+        </field>
+    </record>
+    <!-- planned lines are entered by Description: the product (Settings > Budget Products) is set
+         automatically and kept out of sight -->
+    <record id="task_cost_sheet_form_description_lines" model="ir.ui.view">
+        <field name="name">task.cost.sheet.form.description.lines</field>
+        <field name="model">task.cost.sheet</field>
+        <field name="inherit_id" ref="construction_costing.task_cost_sheet_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='material_task_cost_line_ids']/list/field[@name='product_id']" position="attributes">
+                <attribute name="column_invisible">1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='material_task_cost_line_ids']/list/field[@name='description']" position="attributes">
+                <attribute name="required">1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='bills_line_ids']/list/field[@name='product_id']" position="attributes">
+                <attribute name="column_invisible">1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='bills_line_ids']/list/field[@name='description']" position="attributes">
+                <attribute name="required">1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='overhead_task_cost_line_ids']/list/field[@name='product_id']" position="attributes">
+                <attribute name="column_invisible">1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='overhead_task_cost_line_ids']/list/field[@name='description']" position="attributes">
+                <attribute name="required">1</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Cost Sheets menu: kanban of the Project Cost Sheets (default view); each card shows how
+         many Task Cost Sheets the project has, clicking it opens their list -->
+    <record id="task_cost_sheet_kanban_project" model="ir.ui.view">
+        <field name="name">task.cost.sheet.kanban.project</field>
+        <field name="model">task.cost.sheet</field>
+        <field name="arch" type="xml">
+            <kanban class="o_kanban_mobile" sample="1">
+                <field name="currency_id"/>
+                <field name="stage"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div class="overflow-hidden">
+                                <field name="project_id" class="fw-bold fs-5"/>
+                                <div class="text-muted small">
+                                    <field name="sequence"/> · <field name="name"/>
+                                </div>
+                            </div>
+                            <field name="stage" widget="badge"
+                                   decoration-info="stage == 'draft'"
+                                   decoration-warning="stage == 'confirm'"
+                                   decoration-primary="stage == 'approve'"
+                                   decoration-success="stage == 'done'"/>
+                        </div>
+                        <div class="row g-0 mt-2 small">
+                            <div class="col-4">
+                                <div class="text-muted">Budget</div>
+                                <field name="pb_total" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                            </div>
+                            <div class="col-4">
+                                <div class="text-muted">Actual</div>
+                                <field name="pb_actual_total" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                            </div>
+                            <div class="col-4">
+                                <div class="text-muted">Remaining</div>
+                                <field name="pb_remaining_total" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                            </div>
+                        </div>
+                        <footer class="mt-2">
+                            <button name="action_view_project_task_sheets" type="object"
+                                    class="btn btn-sm btn-primary">
+                                <i class="fa fa-tasks me-1" title="Task Cost Sheets"/>
+                                <field name="project_task_sheet_count"/> Task Cost Sheets
+                            </button>
+                        </footer>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="construction_costing.action_job_cost_sheet" model="ir.actions.act_window">
+        <field name="view_mode">kanban,list,form</field>
+        <field name="context">{'default_sheet_type': 'project'}</field>
+    </record>
+</odoo>

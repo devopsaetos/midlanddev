@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ─── Inspection Form ───────────────────────────────────────── -->
+    <record id="task_inspection_form_view" model="ir.ui.view">
+        <field name="name">task.inspection.form</field>
+        <field name="model">task.inspection</field>
+        <field name="arch" type="xml">
+            <form string="Inspection">
+                <header>
+                    <button name="action_confirm" string="Confirm" type="object"
+                            class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_process" string="Process" type="object"
+                            class="btn-primary" invisible="state != 'confirm'"
+                            groups="project.group_project_manager"/>
+                    <button name="action_complete" string="Complete" type="object"
+                            class="btn-primary" invisible="state != 'process'"
+                            groups="project.group_project_manager"/>
+                    <button name="action_cancel" string="Cancel" type="object"
+                            invisible="state not in ('confirm', 'process')"
+                            groups="project.group_project_manager"/>
+                    <button name="action_set_to_draft" string="Set to Draft" type="object"
+                            invisible="state != 'cancel'"
+                            groups="project.group_project_manager"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,confirm,process,complete"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="reference" readonly="1"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="name" readonly="state in ('complete', 'cancel')"/>
+                            <field name="project_id" readonly="state in ('complete', 'cancel')"
+                                   options="{'no_quick_create': True, 'no_create_edit': True}"/>
+                            <field name="task_id" readonly="state in ('complete', 'cancel')"
+                                   options="{'no_quick_create': True, 'no_create_edit': True}"/>
+                            <field name="analytic_account_id" readonly="state in ('complete', 'cancel')"/>
+                            <field name="inspection_type_id" readonly="state in ('complete', 'cancel')"/>
+                            <field name="inspection_location" readonly="state in ('complete', 'cancel')"/>
+                            <field name="reference_specification" readonly="state in ('complete', 'cancel')"/>
+                            <field name="inspection_result_id" readonly="state in ('complete', 'cancel')"/>
+                        </group>
+                        <group>
+                            <field name="inspection_date" readonly="state in ('complete', 'cancel')"/>
+                            <field name="inspection_start_date" readonly="state in ('complete', 'cancel')"/>
+                            <field name="inspection_end_date" readonly="state in ('complete', 'cancel')"/>
+                            <field name="responsible_user_id" readonly="state in ('complete', 'cancel')"/>
+                            <field name="inspection_responsible_id" readonly="state in ('complete', 'cancel')"/>
+                            <field name="subcontractor_id" readonly="state in ('complete', 'cancel')"/>
+                            <field name="company_id" readonly="1" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Inspection Lines" name="lines">
+                            <field name="line_ids" readonly="state in ('complete', 'cancel')">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="inspection_value_id"/>
+                                    <field name="inspection_result_id"/>
+                                    <field name="description"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Inspection Photos" name="photos">
+                            <field name="attachment_ids" widget="many2many_binary"
+                                   readonly="state in ('complete', 'cancel')"/>
+                        </page>
+                        <page string="Notes" name="notes">
+                            <field name="notes" readonly="state in ('complete', 'cancel')"/>
+                        </page>
+                        <page string="Result Description" name="result_description">
+                            <field name="result_description" readonly="state in ('complete', 'cancel')"/>
+                        </page>
+                        <page string="Other Info" name="other_info">
+                            <group>
+                                <group>
+                                    <field name="confirmed_by_id"/>
+                                    <field name="processed_by_id"/>
+                                    <field name="completed_by_id"/>
+                                    <field name="cancelled_by_id"/>
+                                </group>
+                                <group>
+                                    <field name="confirm_date"/>
+                                    <field name="process_date"/>
+                                    <field name="complete_date"/>
+                                    <field name="cancel_date"/>
+                                </group>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- ─── Inspection List ───────────────────────────────────────── -->
+    <record id="task_inspection_list_view" model="ir.ui.view">
+        <field name="name">task.inspection.list</field>
+        <field name="model">task.inspection</field>
+        <field name="arch" type="xml">
+            <list string="Inspections">
+                <field name="reference"/>
+                <field name="name"/>
+                <field name="project_id"/>
+                <field name="task_id"/>
+                <field name="inspection_type_id"/>
+                <field name="inspection_result_id"/>
+                <field name="inspection_date"/>
+                <field name="responsible_user_id" widget="many2one_avatar_user" optional="show"/>
+                <field name="state" widget="badge"
+                       decoration-info="state == 'draft'"
+                       decoration-warning="state in ('confirm', 'process')"
+                       decoration-success="state == 'complete'"
+                       decoration-muted="state == 'cancel'"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- ─── Inspection Search ─────────────────────────────────────── -->
+    <record id="task_inspection_search_view" model="ir.ui.view">
+        <field name="name">task.inspection.search</field>
+        <field name="model">task.inspection</field>
+        <field name="arch" type="xml">
+            <search string="Inspections">
+                <field name="reference"/>
+                <field name="name"/>
+                <field name="project_id"/>
+                <field name="task_id"/>
+                <field name="subcontractor_id"/>
+                <filter name="draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+                <filter name="in_progress" string="In Progress" domain="[('state', 'in', ('confirm', 'process'))]"/>
+                <filter name="complete" string="Completed" domain="[('state', '=', 'complete')]"/>
+                <separator/>
+                <filter name="group_project" string="Project" context="{'group_by': 'project_id'}"/>
+                <filter name="group_type" string="Inspection Type" context="{'group_by': 'inspection_type_id'}"/>
+                <filter name="group_result" string="Result" context="{'group_by': 'inspection_result_id'}"/>
+                <filter name="group_state" string="State" context="{'group_by': 'state'}"/>
+            </search>
+        </field>
+    </record>
+
+    <!-- ─── Action ────────────────────────────────────────────────── -->
+    <record id="action_task_inspection" model="ir.actions.act_window">
+        <field name="name">Inspections</field>
+        <field name="res_model">task.inspection</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="task_inspection_search_view"/>
+    </record>
+
+</odoo>

@@ -25,6 +25,9 @@
                            statusbar_visible="draft,confirmed,approved"/>
                 </header>
                 <sheet>
+                    <div class="alert alert-warning" role="alert" invisible="not overrun_message">
+                        <strong>Over Project Budget: </strong><field name="overrun_message" readonly="1"/>
+                    </div>
                     <div class="oe_title">
                         <h1>
                             <field name="sequence" readonly="1"/>
@@ -33,20 +36,31 @@
                     <group>
                         <group>
                             <field name="name" readonly="state in ('approved','rejected')"/>
-                            <field name="project_budget_id"
-                                   required="1"
-                                   readonly="state in ('approved','rejected')"
-                                   options="{'no_quick_create': True, 'no_create_edit': True}"/>
-                            <field name="project_id" readonly="1"
-                                   options="{'no_quick_create': True, 'no_create_edit': True}"/>
+                            <field name="available_task_ids" invisible="1"/>
+                            <!-- the Task picks the Project Budget (if its project has one; it is optional) -->
                             <field name="task_id"
+                                   domain="[('id', 'in', available_task_ids)]"
+                                   required="1"
                                    readonly="context.get('from_task') or state in ('approved','rejected')"
-                                   options="{'no_quick_create': True, 'no_create_edit': True}"/>
+                                   options="{'no_quick_create': True, 'no_create_edit': True, 'no_create': True}"
+                                   placeholder="Select a task"/>
+                            <field name="project_budget_id" readonly="1" force_save="1"/>
+                            <field name="project_id" readonly="1"/>
                         </group>
                         <group>
                             <field name="date_from"/>
                             <field name="date_to"/>
                             <field name="company_id" readonly="1" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <group string="Task Budget Totals">
+                        <group>
+                            <field name="material_total"/>
+                            <field name="labour_total"/>
+                        </group>
+                        <group>
+                            <field name="overhead_total"/>
+                            <field name="total" class="fw-bold"/>
                         </group>
                     </group>
 
@@ -55,35 +69,33 @@
                             <field name="material_ids"
                                    readonly="state in ('approved','rejected')">
                                 <list editable="bottom">
-                                    <field name="category_id"
-                                           options="{'no_quick_create': True, 'no_create_edit': True}"/>
-                                    <field name="product_id"
-                                           options="{'no_quick_create': True, 'no_create_edit': True}"/>
-                                    <field name="name"/>
-                                    <field name="uom_id" readonly="1"/>
-                                    <field name="number"/>
-                                    <field name="length"/>
-                                    <field name="width"/>
-                                    <field name="height"/>
+                                    <field name="product_id" column_invisible="1"/>
+                                    <field name="name" required="1"/>
                                     <field name="quantity"/>
                                     <field name="rate"/>
                                     <field name="value" sum="Total Value"/>
                                 </list>
                             </field>
                         </page>
-                        <page string="Services" name="services">
-                            <field name="service_ids"
+                        <page string="Labour" name="labour">
+                            <field name="labour_ids"
                                    readonly="state in ('approved','rejected')">
                                 <list editable="bottom">
-                                    <field name="category_id"/>
-                                    <field name="product_id"/>
-                                    <field name="name"/>
-                                    <field name="uom_id"/>
-                                    <field name="number"/>
-                                    <field name="length"/>
-                                    <field name="width"/>
-                                    <field name="height"/>
-                                    <field name="quantity"/>
+                                    <field name="cost_type" column_invisible="1"/>
+                                    <field name="product_id" column_invisible="1"/>
+                                    <field name="name" required="1"/>
+                                    <field name="rate" string="Rate"/>
+                                    <field name="value" sum="Total Value"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Overhead" name="overhead">
+                            <field name="overhead_ids"
+                                   readonly="state in ('approved','rejected')">
+                                <list editable="bottom">
+                                    <field name="cost_type" column_invisible="1"/>
+                                    <field name="product_id" column_invisible="1"/>
+                                    <field name="name" required="1"/>
                                     <field name="rate"/>
                                     <field name="value" sum="Total Value"/>
                                 </list>
@@ -112,8 +124,12 @@
                 <field name="name"/>
                 <field name="task_id"/>
                 <field name="project_id"/>
-                <field name="date_from"/>
-                <field name="date_to"/>
+                <field name="date_from" optional="hide"/>
+                <field name="date_to" optional="hide"/>
+                <field name="material_total" sum="Total"/>
+                <field name="labour_total" sum="Total"/>
+                <field name="overhead_total" sum="Total"/>
+                <field name="total" sum="Total"/>
                 <field name="state" widget="badge"
                        decoration-info="state == 'draft'"
                        decoration-warning="state == 'confirmed'"

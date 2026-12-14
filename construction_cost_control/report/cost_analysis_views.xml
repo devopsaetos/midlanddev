@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="cost_analysis_view_list" model="ir.ui.view">
+        <field name="name">construction.cost.analysis.list</field>
+        <field name="model">construction.cost.analysis</field>
+        <field name="arch" type="xml">
+            <list string="Budget vs Actual" create="0" edit="0" delete="0">
+                <field name="date"/>
+                <field name="project_id"/>
+                <field name="task_id"/>
+                <field name="category"/>
+                <field name="source"/>
+                <field name="reference"/>
+                <field name="budget" sum="Budget"/>
+                <field name="actual" sum="Actual"/>
+                <field name="variance" sum="Variance" decoration-danger="variance &lt; 0"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="cost_analysis_view_pivot" model="ir.ui.view">
+        <field name="name">construction.cost.analysis.pivot</field>
+        <field name="model">construction.cost.analysis</field>
+        <field name="arch" type="xml">
+            <pivot string="Budget vs Actual" sample="1">
+                <field name="project_id" type="row"/>
+                <field name="task_id" type="row"/>
+                <field name="category" type="col"/>
+                <field name="budget" type="measure"/>
+                <field name="actual" type="measure"/>
+                <field name="variance" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="cost_analysis_view_graph" model="ir.ui.view">
+        <field name="name">construction.cost.analysis.graph</field>
+        <field name="model">construction.cost.analysis</field>
+        <field name="arch" type="xml">
+            <graph string="Budget vs Actual" type="bar" sample="1">
+                <field name="project_id"/>
+                <field name="budget" type="measure"/>
+                <field name="actual" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="cost_analysis_view_search" model="ir.ui.view">
+        <field name="name">construction.cost.analysis.search</field>
+        <field name="model">construction.cost.analysis</field>
+        <field name="arch" type="xml">
+            <search string="Budget vs Actual">
+                <field name="project_id"/>
+                <field name="task_id"/>
+                <field name="cost_sheet_id"/>
+                <field name="reference"/>
+                <filter string="Material" name="material" domain="[('category', '=', 'material')]"/>
+                <filter string="Labour" name="labour" domain="[('category', '=', 'labour')]"/>
+                <filter string="Overhead" name="overhead" domain="[('category', '=', 'overhead')]"/>
+                <separator/>
+                <filter string="Budget" name="is_budget" domain="[('source', 'in', ('budget', 'plan'))]"/>
+                <filter string="Actual" name="is_actual" domain="[('source', 'not in', ('budget', 'plan'))]"/>
+                <separator/>
+                <filter string="Date" name="filter_date" date="date"/>
+                <group>
+                    <filter string="Project" name="group_project" context="{'group_by': 'project_id'}"/>
+                    <filter string="Task" name="group_task" context="{'group_by': 'task_id'}"/>
+                    <filter string="Category" name="group_category" context="{'group_by': 'category'}"/>
+                    <filter string="Source" name="group_source" context="{'group_by': 'source'}"/>
+                    <filter string="Month" name="group_month" context="{'group_by': 'date:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_cost_analysis" model="ir.actions.act_window">
+        <field name="name">Budget vs Actual</field>
+        <field name="res_model">construction.cost.analysis</field>
+        <field name="view_mode">pivot,list,graph</field>
+        <field name="search_view_id" ref="cost_analysis_view_search"/>
+        <field name="context">{'search_default_group_project': 1}</field>
+    </record>
+</odoo>

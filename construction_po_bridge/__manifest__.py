@@ -1,10 +1,10 @@
 {
     'name': 'Construction PO Bridge',
-    'website': "https://www.aetostechnology.com",
-    'version': '19.0.1.0.1',
+    'version': '19.0.1.0.3',
     'category': 'Construction',
     'summary': 'Links Purchase Orders and Vendor Bills to construction tasks and cost sheets',
     'author': "Hassan Raza, Mubeen Amanat, Ateeb Shahid Baig",
+    'website': "https://www.aetostechnology.com",
     'license': 'LGPL-3',
     'depends': [
         'construction_subcontracting',
@@ -15,6 +15,7 @@
         'views/purchase.xml',
         'views/account_move.xml',
         'views/project_task.xml',
+        'views/costing_management.xml',
     ],
     'installable': True,
     'application': False,

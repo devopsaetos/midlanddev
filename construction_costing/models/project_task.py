@@ -1,4 +1,4 @@
-from odoo import fields, models, _
+from odoo import api, fields, models, _
 from odoo.exceptions import UserError
 
 
@@ -6,6 +6,22 @@ class ProjectTask(models.Model):
     _inherit = 'project.task'
 
     cost_sheet_count = fields.Integer(string='Cost Sheets', compute='_compute_cost_sheet_count')
+    cost_sheet_ids = fields.One2many('task.cost.sheet', 'task_id', string='Task Cost Sheets')
+    # stored so tasks can be filtered / grouped by it (e.g. per stage: which tasks still have no Cost Sheet)
+    has_cost_sheet = fields.Boolean(string='Has Cost Sheet', compute='_compute_has_cost_sheet', store=True)
+    cost_sheet_label = fields.Char(string='Cost Sheet', compute='_compute_cost_sheet_label')
+
+    # separate computes: one field is stored, the other not (Odoo warns when they share one)
+    @api.depends('cost_sheet_ids')
+    def _compute_has_cost_sheet(self):
+        for task in self:
+            task.has_cost_sheet = bool(task.cost_sheet_ids)
+
+    @api.depends('cost_sheet_ids')
+    def _compute_cost_sheet_label(self):
+        for task in self:
+            sheets = task.cost_sheet_ids
+            task.cost_sheet_label = ', '.join(s.sequence or s.name or '' for s in sheets[:2]) + (' +%s' % (len(sheets) - 2) if len(sheets) > 2 else '')
 
     def _compute_cost_sheet_count(self):
         data = self.env['task.cost.sheet']._read_group(

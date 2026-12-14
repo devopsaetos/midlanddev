@@ -1,0 +1,2 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_aetos_helpdesk_timesheet_user,aetos.helpdesk.timesheet.user,model_aetos_helpdesk_timesheet,base.group_user,1,0,0,0

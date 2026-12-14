@@ -6,19 +6,20 @@
         <field name="model">project.task</field>
         <field name="inherit_id" ref="project.view_task_form2"/>
         <field name="arch" type="xml">
-            <!-- Header buttons -->
-            <header position="inside">
-                <button name="action_create_issue_requisition"
-                        string="Create Issue Requisition"
-                        type="object"
-                        class="btn-primary"/>
-                <button name="action_create_stock_transaction"
-                        string="Create Stock Transaction"
-                        type="object"
-                        class="btn-primary"/>
-            </header>
             <!-- Stat buttons -->
             <div name="button_box" position="inside">
+                <button class="oe_stat_button" type="object" name="action_create_issue_requisition" icon="fa-sign-out">
+                    <div class="o_stat_info">
+                        <span class="o_stat_text">Create</span>
+                        <span class="o_stat_text">Issue Req.</span>
+                    </div>
+                </button>
+                <button class="oe_stat_button" type="object" name="action_create_stock_transaction" icon="fa-exchange">
+                    <div class="o_stat_info">
+                        <span class="o_stat_text">Create</span>
+                        <span class="o_stat_text">Stock Trans.</span>
+                    </div>
+                </button>
                 <button class="oe_stat_button" type="object"
                         name="button_view_issue_requisitions"
                         invisible="issue_requisition_count == 0"

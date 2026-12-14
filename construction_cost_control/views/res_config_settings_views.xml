@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form_cost_control" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.cost.control</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="account.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <block id="account_vendor_bills" position="after">
+                <block title="Construction Costing" id="construction_cost_control_settings">
+                    <setting id="construction_material_actual_source"
+                             help="Where a Cost Sheet's Actual Material comes from. Material products not tracked in stock always come from posted vendor bills, as do Labour and Overhead.">
+                        <field name="construction_material_actual_source"/>
+                    </setting>
+                    <setting id="construction_budget_check"
+                             help="On Confirm of a vendor bill whose lines exceed the remaining Cost Sheet budget: show a warning, or block it unless the user is a Project Budget Manager.">
+                        <field name="construction_budget_check"/>
+                    </setting>
+                    <setting id="construction_category_accounts" string="Cost Category Accounts"
+                             help="Account put on a bill line for its Cost Category. Empty = the product's expense account.">
+                        <div class="content-group">
+                            <div class="row mt8">
+                                <label for="construction_material_account_id" string="Material" class="col-lg-4 o_light_label"/>
+                                <field name="construction_material_account_id" options="{'no_create': True}"/>
+                            </div>
+                            <div class="row">
+                                <label for="construction_labour_account_id" string="Labour" class="col-lg-4 o_light_label"/>
+                                <field name="construction_labour_account_id" options="{'no_create': True}"/>
+                            </div>
+                            <div class="row">
+                                <label for="construction_overhead_account_id" string="Overhead" class="col-lg-4 o_light_label"/>
+                                <field name="construction_overhead_account_id" options="{'no_create': True}"/>
+                            </div>
+                        </div>
+                    </setting>
+                    <setting id="construction_budget_products" string="Budget Products"
+                             help="Product used for Task / Project Budget lines (entered by Description + Rate) on the Cost Sheet, Purchase Orders (Material) and Vendor Bills (Labour / Overhead).">
+                        <div class="content-group">
+                            <div class="row mt8">
+                                <label for="construction_budget_material_product_id" string="Material" class="col-lg-4 o_light_label"/>
+                                <field name="construction_budget_material_product_id" domain="[('type', '=', 'consu')]"/>
+                            </div>
+                            <div class="row">
+                                <label for="construction_budget_labour_product_id" string="Labour" class="col-lg-4 o_light_label"/>
+                                <field name="construction_budget_labour_product_id" domain="[('type', '=', 'service')]"/>
+                            </div>
+                            <div class="row">
+                                <label for="construction_budget_overhead_product_id" string="Overhead" class="col-lg-4 o_light_label"/>
+                                <field name="construction_budget_overhead_product_id" domain="[('type', '=', 'service')]"/>
+                            </div>
+                        </div>
+                    </setting>
+                </block>
+            </block>
+        </field>
+    </record>
+</odoo>

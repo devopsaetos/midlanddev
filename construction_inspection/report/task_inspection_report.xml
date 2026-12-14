@@ -1,0 +1,193 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Inspection report in the Sahar document style (same letterhead, colours, signature
+         block and footer as the Vendor Bill / Rental Contract reports). -->
+    <template id="report_task_inspection_document">
+        <t t-call="web.basic_layout">
+            <t t-set="o" t-value="o.with_context(lang=o.env.user.lang)"/>
+            <t t-set="dfmt" t-value="lambda d: d.strftime('%d-%b-%Y') if d else ''"/>
+            <t t-set="dtfmt" t-value="lambda d: context_timestamp(d).strftime('%d-%b-%Y %I:%M %p') if d else ''"/>
+            <t t-set="state_label" t-value="dict(o._fields['state']._description_selection(o.env)).get(o.state, '')"/>
+            <t t-set="photos" t-value="o.attachment_ids.filtered(lambda a: a.mimetype and a.mimetype.startswith('image/'))"/>
+            <div class="page">
+                <style type="text/css">
+                    .page { position: relative; font-family: Arial, 'Liberation Sans', Helvetica, sans-serif; font-size: 10pt; color: #000; line-height: 1.2; }
+                    .doc-title { text-align: center; font-weight: 700; font-size: 15.8pt; letter-spacing: 4.2px; padding-left: 4.2px; color: #0C3A3C; line-height: 22px; margin: 0; }
+                    .doc-sub { text-align: center; font-size: 10.5pt; color: #5a4a4d; border-bottom: 1px solid #b7c9c9; padding: 5px 0 12px 0; margin: 0 0 17px 0; }
+                    .box-wrap { display: table; width: 100%; table-layout: fixed; margin-bottom: 17px; }
+                    .box-cell { display: table-cell; width: 48.5%; vertical-align: top; border: 1px solid #b7c9c9; border-radius: 5px; overflow: hidden; }
+                    .box-gap { display: table-cell; width: 3%; }
+                    .box-head { background-color: #0C3A3C; color: #fff; font-weight: 700; font-size: 10.5pt; letter-spacing: 0.6px; padding: 0 14.8px; margin: -1px -1px 0 -1px; height: 30px; line-height: 30px; }
+                    .box-body { padding: 6px 14.8px; }
+                    .box-row { display: table; width: 100%; padding: 2.6px 0; line-height: 17px; font-size: 10pt; }
+                    .box-row.strong { font-weight: 700; }
+                    .box-lbl { display: table-cell; vertical-align: top; white-space: nowrap; width: 128px; }
+                    .box-val { display: table-cell; vertical-align: top; word-wrap: break-word; }
+                    .badge-res { display: inline-block; color: #fff; font-weight: 700; font-size: 9pt; padding: 1px 9px; border-radius: 3px; line-height: 17px; }
+                    .result-bar { display: table; width: 100%; table-layout: fixed; border: 1px solid #b7c9c9; border-radius: 5px; margin-bottom: 17px; }
+                    .result-bar .rb-cell { display: table-cell; text-align: center; padding: 8px 6px; border-right: 1px solid #d5e0e0; vertical-align: middle; }
+                    .result-bar .rb-cell:last-child { border-right: 0; }
+                    .rb-lbl { display: block; font-size: 8.5pt; color: #5a4a4d; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 3px; }
+                    .rb-val { display: block; font-size: 11pt; font-weight: 700; color: #0C3A3C; }
+                    .sec-title { color: #0C3A3C; font-weight: 700; font-size: 11pt; letter-spacing: 0.6px; text-transform: uppercase; border-bottom: 1.4px solid #0C3A3C; padding-bottom: 4px; margin: 4px 0 8px 0; page-break-after: avoid; }
+                    .page table.line-tbl, .page table.line-tbl tr, .page table.line-tbl td, .page table.line-tbl th { border-left: 0 none transparent !important; border-right: 0 none transparent !important; border-top: 0 none transparent !important; }
+                    .line-tbl { width: 100%; border-collapse: collapse; margin-bottom: 17px; }
+                    .line-tbl th { white-space: nowrap; vertical-align: middle; background-color: #0C3A3C; color: #fff; font-size: 9.5pt; font-weight: 700; height: 30px; padding: 0 8px; border: 0 !important; text-align: left; }
+                    .line-tbl td { vertical-align: top; padding: 7px 8px; font-size: 9.5pt; color: #000; border: 0 !important; border-bottom: 1px solid #d5e0e0 !important; line-height: 15px; }
+                    .line-tbl tr { page-break-inside: avoid; }
+                    .note-box { border: 1px solid #b7c9c9; border-left: 4px solid #0C3A3C; padding: 8px 12px; margin-bottom: 17px; white-space: pre-wrap; line-height: 16px; page-break-inside: avoid; }
+                    .photo-row { display: table; width: 100%; table-layout: fixed; margin-bottom: 12px; page-break-inside: avoid; }
+                    .photo-cell { display: table-cell; width: 50%; vertical-align: top; text-align: center; padding: 0 5px; }
+                    .photo-cell img { max-width: 100%; max-height: 240px; border: 1px solid #b7c9c9; }
+                    .photo-cap { font-size: 8.5pt; color: #5a4a4d; padding-top: 3px; }
+                    .sign-wrap { display: table; width: 100%; table-layout: fixed; margin-top: 60px; page-break-inside: avoid; }
+                    .sign-cell { display: table-cell; width: 29.57%; text-align: center; border-top: 1.4px solid #0C3A3C; padding-top: 8.8px; font-weight: 700; font-size: 10pt; line-height: 18.5px; }
+                    .sign-cell span { display: block; font-weight: 400; font-size: 10pt; }
+                    .sign-cell span.sd { font-size: 9pt; color: #5a4a4d; }
+                    .sign-gap { display: table-cell; width: 5.6%; }
+                </style>
+
+                <t t-call="sahar_custom_reports.sahar_doc_header">
+                    <t t-set="company" t-value="o.company_id"/>
+                </t>
+                <div class="doc-title">INSPECTION REPORT</div>
+                <div class="doc-sub"><t t-esc="o.reference"/> - <t t-esc="o.name"/></div>
+
+                <div class="result-bar">
+                    <div class="rb-cell"><span class="rb-lbl">Inspection No</span><span class="rb-val"><t t-esc="o.reference"/></span></div>
+                    <div class="rb-cell"><span class="rb-lbl">Inspection Type</span><span class="rb-val"><t t-esc="o.inspection_type_id.name or '-'"/></span></div>
+                    <div class="rb-cell"><span class="rb-lbl">Status</span><span class="rb-val"><t t-esc="state_label"/></span></div>
+                    <div class="rb-cell">
+                        <span class="rb-lbl">Inspection Result</span>
+                        <span t-if="o.inspection_result_id" class="badge-res" t-attf-style="background-color: #{o.inspection_result_id._report_color()}; font-size: 10.5pt;"><t t-esc="o.inspection_result_id.name"/></span>
+                        <span t-else="" class="rb-val">-</span>
+                    </div>
+                </div>
+
+                <div class="box-wrap">
+                    <div class="box-cell">
+                        <div class="box-head">Project Details</div>
+                        <div class="box-body">
+                            <div class="box-row strong"><span class="box-lbl">Project</span><span class="box-val"><t t-esc="o.project_id.name or ''"/></span></div>
+                            <div class="box-row"><span class="box-lbl">Task</span><span class="box-val"><t t-esc="o.task_id.name or ''"/></span></div>
+                            <div class="box-row" t-if="o.analytic_account_id"><span class="box-lbl">Analytic Account</span><span class="box-val"><t t-esc="o.analytic_account_id.name"/></span></div>
+                            <div class="box-row" t-if="o.inspection_location"><span class="box-lbl">Location</span><span class="box-val"><t t-esc="o.inspection_location"/></span></div>
+                            <div class="box-row" t-if="o.subcontractor_id"><span class="box-lbl">Subcontractor</span><span class="box-val"><t t-esc="o.subcontractor_id.name"/></span></div>
+                            <div class="box-row" t-if="o.reference_specification"><span class="box-lbl">Reference Spec.</span><span class="box-val"><t t-esc="o.reference_specification"/></span></div>
+                            <div class="box-row"><span class="box-lbl">Company</span><span class="box-val"><t t-esc="o.company_id.name"/></span></div>
+                        </div>
+                    </div>
+                    <div class="box-gap"></div>
+                    <div class="box-cell">
+                        <div class="box-head">Inspection Information</div>
+                        <div class="box-body">
+                            <div class="box-row strong"><span class="box-lbl">Inspection No</span><span class="box-val"><t t-esc="o.reference"/></span></div>
+                            <div class="box-row" t-if="o.inspection_date"><span class="box-lbl">Date</span><span class="box-val"><t t-esc="dfmt(o.inspection_date)"/></span></div>
+                            <div class="box-row" t-if="o.inspection_start_date"><span class="box-lbl">Start Date</span><span class="box-val"><t t-esc="dtfmt(o.inspection_start_date)"/></span></div>
+                            <div class="box-row" t-if="o.inspection_end_date"><span class="box-lbl">End Date</span><span class="box-val"><t t-esc="dtfmt(o.inspection_end_date)"/></span></div>
+                            <div class="box-row" t-if="o.inspection_responsible_id"><span class="box-lbl">Inspected By</span><span class="box-val"><t t-esc="o.inspection_responsible_id.name"/></span></div>
+                            <div class="box-row" t-if="o.responsible_user_id"><span class="box-lbl">Responsible</span><span class="box-val"><t t-esc="o.responsible_user_id.name"/></span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="sec-title">Inspection Checklist</div>
+                <table class="line-tbl">
+                    <thead>
+                        <tr>
+                            <th style="width:5%;">#</th>
+                            <th style="width:23%;">Inspection Point</th>
+                            <th style="width:17%;">Result</th>
+                            <th>Remarks</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr t-foreach="o.line_ids" t-as="line">
+                            <td><t t-esc="line_index + 1"/></td>
+                            <td style="font-weight:700;"><t t-esc="line.inspection_value_id.name or ''"/></td>
+                            <td>
+                                <span t-if="line.inspection_result_id" class="badge-res" t-attf-style="background-color: #{line.inspection_result_id._report_color()};"><t t-esc="line.inspection_result_id.name"/></span>
+                            </td>
+                            <td><t t-esc="line.description or ''"/></td>
+                        </tr>
+                        <tr t-if="not o.line_ids">
+                            <td colspan="4" style="text-align:center; color:#5a4a4d;">No checklist lines recorded.</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <t t-if="o.notes">
+                    <div class="sec-title">Inspection Notes</div>
+                    <div class="note-box"><t t-esc="o.notes"/></div>
+                </t>
+                <t t-if="o.result_description">
+                    <div class="sec-title">Result Description</div>
+                    <div class="note-box"><t t-esc="o.result_description"/></div>
+                </t>
+
+                <t t-if="photos">
+                    <div class="sec-title">Inspection Photos</div>
+                    <div class="photo-row" t-foreach="range(0, len(photos), 2)" t-as="i">
+                        <div class="photo-cell" t-foreach="photos[i:i + 2]" t-as="attach">
+                            <img t-att-src="image_data_uri(attach.datas)"/>
+                            <div class="photo-cap"><t t-esc="attach.name"/></div>
+                        </div>
+                        <div class="photo-cell" t-if="len(photos[i:i + 2]) == 1"></div>
+                    </div>
+                </t>
+
+                <t t-if="o.confirmed_by_id or o.processed_by_id or o.completed_by_id or o.cancelled_by_id">
+                    <div class="sec-title">Approval Trail</div>
+                    <table class="line-tbl">
+                        <thead>
+                            <tr><th style="width:25%;">Step</th><th>By</th><th style="width:30%;">Date</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr t-if="o.confirmed_by_id"><td>Confirmed</td><td><t t-esc="o.confirmed_by_id.name"/></td><td><t t-esc="dtfmt(o.confirm_date)"/></td></tr>
+                            <tr t-if="o.processed_by_id"><td>In Process</td><td><t t-esc="o.processed_by_id.name"/></td><td><t t-esc="dtfmt(o.process_date)"/></td></tr>
+                            <tr t-if="o.completed_by_id"><td>Completed</td><td><t t-esc="o.completed_by_id.name"/></td><td><t t-esc="dtfmt(o.complete_date)"/></td></tr>
+                            <tr t-if="o.cancelled_by_id"><td>Cancelled</td><td><t t-esc="o.cancelled_by_id.name"/></td><td><t t-esc="dtfmt(o.cancel_date)"/></td></tr>
+                        </tbody>
+                    </table>
+                </t>
+
+                <div class="sign-wrap">
+                    <div class="sign-cell">Inspector<span><t t-esc="o.inspection_responsible_id.name or ''"/></span><span class="sd">Date: ____________</span></div>
+                    <div class="sign-gap"></div>
+                    <div class="sign-cell">Subcontractor<span><t t-esc="o.subcontractor_id.name or ''"/></span><span class="sd">Date: ____________</span></div>
+                    <div class="sign-gap"></div>
+                    <div class="sign-cell">Authorised By<span>Project Manager</span><span class="sd">Date: ____________</span></div>
+                </div>
+            </div>
+
+            <div class="footer">
+                <div style="width:100%; border-top:1px solid #d5e0e0; padding-top:6px; font-size:8pt; color:#000; font-family:Arial, 'Liberation Sans', Helvetica, sans-serif; display:table;">
+                    <div style="display:table-cell; width:70%;">This is a system-generated document.</div>
+                    <div style="display:table-cell; width:30%; text-align:right;">Page <span class="page"/> of <span class="topage"/></div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <template id="report_task_inspection">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="construction_inspection.report_task_inspection_document"/>
+            </t>
+        </t>
+    </template>
+
+    <record id="action_report_task_inspection" model="ir.actions.report">
+        <field name="name">Inspection</field>
+        <field name="model">task.inspection</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">construction_inspection.report_task_inspection</field>
+        <field name="report_file">construction_inspection.report_task_inspection</field>
+        <field name="print_report_name">'Inspection - %s' % (object.reference or object.name)</field>
+        <field name="binding_model_id" ref="model_task_inspection"/>
+        <field name="binding_type">report</field>
+        <field name="paperformat_id" ref="sahar_custom_reports.paperformat_custom_invoice"/>
+    </record>
+
+</odoo>

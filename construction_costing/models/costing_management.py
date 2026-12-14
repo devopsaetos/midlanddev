@@ -1,5 +1,5 @@
 from odoo import api, fields, models, _
-from odoo.exceptions import UserError
+from odoo.exceptions import UserError, ValidationError
 import logging
 
 _logger = logging.getLogger(__name__)
@@ -12,6 +12,19 @@ class TaskCostSheet(models.Model):
     _order = 'sequence desc'
 
     name = fields.Char(string='Name')
+    # Task sheet: the costs of one task. Stage sheet: costs of a whole task stage / phase of the
+    # project (e.g. scaffolding for FINISHING) - one per project and stage, task left empty.
+    # Project sheet: the project's own costs that belong to no task or stage (site office,
+    # security, general material) - one per project.
+    sheet_type = fields.Selection([
+        ('task', 'Task'),
+        ('stage', 'Stage'),
+        ('project', 'Project'),
+    ], string='Cost Sheet For', default='task', required=True, index=True)
+    stage_id = fields.Many2one(
+        'project.task.type', string='Stage', index='btree_not_null',
+        domain="[('project_ids', 'in', project_id)]",
+        help='For a Stage Cost Sheet: the task stage (phase) of the project it is for.')
     sequence = fields.Char(
         string='Sequence', readonly=True, copy=False, index=True,
         default=lambda self: self.env['ir.sequence'].next_by_code('task.cost.sheet'),
@@ -65,20 +78,120 @@ class TaskCostSheet(models.Model):
         ('confirm', 'Confirmed'),
         ('approve', 'Approved'),
         ('done', 'Done'),
-    ], string='Stage', copy=False, default='draft', tracking=True)
+    ], string='Status', copy=False, default='draft', tracking=True)
     company_id = fields.Many2one(
         'res.company', string='Company', default=lambda self: self.env.company,
     )
     sale_reference = fields.Text(string='Description Sale Reference')
-    task_id = fields.Many2one('project.task', string='Task', required=True)
+    # required for Task sheets only (see _check_sheet_type)
+    task_id = fields.Many2one('project.task', string='Task')
+
+    _project_sheet_unique = models.UniqueIndex(
+        '(project_id) WHERE sheet_type = \'project\'',
+        'A project can have only one Project Cost Sheet.',
+    )
+    _stage_sheet_unique = models.UniqueIndex(
+        '(project_id, stage_id) WHERE sheet_type = \'stage\'',
+        'A project can have only one Cost Sheet per stage.',
+    )
+
+    @api.constrains('sheet_type', 'task_id', 'project_id', 'stage_id')
+    def _check_sheet_type(self):
+        for rec in self:
+            if rec.sheet_type == 'task' and not rec.task_id:
+                raise ValidationError(_('A Task Cost Sheet needs a Task.'))
+            if rec.sheet_type == 'stage':
+                if not rec.project_id or not rec.stage_id:
+                    raise ValidationError(_('A Stage Cost Sheet needs a Project and a Stage.'))
+                if rec.task_id:
+                    raise ValidationError(_('A Stage Cost Sheet is for costs of a whole stage: leave the Task empty.'))
+                if rec.project_id not in rec.stage_id.project_ids:
+                    raise ValidationError(_('Stage "%(stage)s" is not a stage of Project "%(project)s".',
+                                            stage=rec.stage_id.name, project=rec.project_id.name))
+            if rec.sheet_type == 'project':
+                if not rec.project_id:
+                    raise ValidationError(_('A Project Cost Sheet needs a Project.'))
+                if rec.task_id:
+                    raise ValidationError(_('A Project Cost Sheet is for costs of no task: leave the Task empty.'))
+
+    # ── which sheet a document books on ──────────────────────────────────────
+
+    @api.model
+    def _project_sheet(self, project):
+        """The project's own (task-less) Cost Sheet."""
+        if not project:
+            return self.browse()
+        return self.search([('sheet_type', '=', 'project'), ('project_id', '=', project.id)], limit=1)
+
+    @api.model
+    def _stage_sheet(self, project, stage):
+        """The Cost Sheet of a stage of the project."""
+        if not project or not stage:
+            return self.browse()
+        return self.search([('sheet_type', '=', 'stage'), ('project_id', '=', project.id),
+                            ('stage_id', '=', stage.id)], limit=1)
+
+    @api.model
+    def _create_stage_sheets(self, project, stages=None):
+        """Create the missing Stage Cost Sheets of a project (one per stage, or only for
+        the given stages); returns them all."""
+        sheets = self.browse()
+        stages = project.type_ids if stages is None else (stages & project.type_ids)
+        for stage in stages.sorted(lambda s: (s.sequence, s.id)):
+            sheet = self._stage_sheet(project, stage)
+            if not sheet:
+                sheet = self.create({
+                    'sheet_type': 'stage', 'project_id': project.id, 'stage_id': stage.id,
+                    'name': '%s - %s Cost Sheet' % (project.name, stage.name),
+                    'company_id': project.company_id.id or self.env.company.id,
+                })
+            sheets |= sheet
+        return sheets
+
+    @api.model
+    def _sheet_for(self, project, task):
+        """Cost Sheet a document of this project / task books on: the task's sheet when a
+        task is given, otherwise the project's own sheet."""
+        if task:
+            return self.search([('sheet_type', '=', 'task'), ('task_id', '=', task.id)], limit=1)
+        return self._project_sheet(project)
+
+    # ── planned lines from the Project Budget ─────────────────────────────────
 
     @api.onchange('project_id')
     def _onchange_project_id(self):
-        return {'domain': {'task_id': [('project_id', '=', self.project_id.id)]}}
+        if self.sheet_type == 'project':
+            self._onchange_project_sheet()
+
+    @api.onchange('sheet_type')
+    def _onchange_sheet_type(self):
+        if self.sheet_type != 'stage':
+            self.stage_id = False
+        if self.sheet_type in ('project', 'stage'):
+            self.task_id = False
+        if self.sheet_type == 'project':
+            self._onchange_project_sheet()
+
+    @api.onchange('stage_id')
+    def _onchange_stage_id(self):
+        if self.sheet_type == 'stage' and self.stage_id and self.project_id:
+            if self._stage_sheet(self.project_id, self.stage_id) - self._origin:
+                raise UserError(_('Project "%(project)s" already has a Cost Sheet for stage "%(stage)s".',
+                                  project=self.project_id.name, stage=self.stage_id.name))
+            self.name = '%s - %s Cost Sheet' % (self.project_id.name, self.stage_id.name)
+
+    def _onchange_project_sheet(self):
+        if not self.project_id:
+            return
+        if self._project_sheet(self.project_id) - self._origin:
+            raise UserError(_('Project "%s" already has a Project Cost Sheet.', self.project_id.name))
+        self.name = '%s - Project Cost Sheet' % self.project_id.name
+        self._fill_from_budget_lines(self._project_budget_lines(self.project_id))
 
     @api.onchange('task_id')
     def _onchange_task_id(self):
         if self.task_id:
+            self.sheet_type = 'task'
             existing = self.env['task.cost.sheet'].search([
                 ('project_id', '=', self.project_id.id),
                 ('task_id', '=', self.task_id.id),
@@ -86,18 +199,88 @@ class TaskCostSheet(models.Model):
             if existing:
                 raise UserError(_('You cannot create more than one Cost Sheet for the same task.'))
             self.name = '%s - Cost Sheet' % self.task_id.name
-            if not self.material_task_cost_line_ids:
-                budget_lines = self.env['project.budget.material.line'].search([
+            if 'project.budget.material.line' in self.env:
+                self._fill_from_budget_lines(self.env['project.budget.material.line'].search([
                     ('task_id', '=', self.task_id.id),
-                ])
-                self.material_task_cost_line_ids = [(0, 0, {
+                ]))
+
+    @api.model
+    def _project_budget_lines(self, project):
+        """The project's Project Budget lines that belong to no task."""
+        if 'project.budget.material.line' not in self.env or not project:
+            return []
+        return self.env['project.budget.material.line'].search([
+            ('project_material_id.project_id', '=', project.id),
+            ('project_material_id.state', '!=', 'rejected'),
+            ('task_id', '=', False),
+        ])
+
+    def _fill_from_budget_lines(self, budget_lines):
+        """Planned lines from Project Budget lines, when the sheet has none yet."""
+        if self.material_task_cost_line_ids or self.bills_line_ids or self.overhead_task_cost_line_ids:
+            return
+        material, labour, overhead = self._budget_line_commands(budget_lines)
+        self.material_task_cost_line_ids = material
+        self.bills_line_ids = labour
+        self.overhead_task_cost_line_ids = overhead
+
+    @api.model
+    def _budget_line_commands(self, budget_lines):
+        """(material, labour, overhead) create commands for Project Budget lines."""
+        material, labour, overhead = [], [], []
+        for line in budget_lines:
+            cost_type = self._budget_line_cost_type(line)
+            if cost_type == 'overhead':
+                overhead.append((0, 0, {
                     'product_id': line.product_id.id,
                     'description': line.name or line.product_id.name,
                     'quantity': line.quantity,
                     'uom_id': line.uom_id.id,
                     'unit_price': line.rate,
-                    'job_type': 'material',
-                }) for line in budget_lines]
+                    'subtotal': line.value,
+                    'over_head_value': line.value,
+                    'job_type': 'overhead',
+                }))
+                continue
+            vals = {
+                'product_id': line.product_id.id,
+                'description': line.name or line.product_id.name,
+                'quantity': line.quantity,
+                'uom_id': line.uom_id.id,
+                'unit_price': line.rate,
+                'job_type': cost_type,
+            }
+            (labour if cost_type == 'labour' else material).append((0, 0, vals))
+        return material, labour, overhead
+
+    @api.model
+    def _budget_line_cost_type(self, budget_line):
+        """Which Cost Sheet tab a Project Budget material line belongs to.
+
+        Expense category -> overhead, service product -> labour, goods -> material.
+        """
+        product = budget_line.product_id
+        categ = product.categ_id or budget_line.category_id
+        if 'expense' in (categ.complete_name or '').lower():
+            return 'overhead'
+        if product.type == 'service':
+            return 'labour'
+        return 'material'
+
+    def action_create_purchase_order(self):
+        self.ensure_one()
+        return {
+            'name': _('Purchase Order'),
+            'type': 'ir.actions.act_window',
+            'res_model': 'purchase.order',
+            'view_mode': 'form',
+            'context': {
+                'default_project_id': self.project_id.id,
+                'default_task_id': self.task_id.id,
+                # the PO books on this very sheet (a Stage / Project sheet has no task to find it by)
+                'default_task_cost_sheet_id': self.id,
+            },
+        }
 
     def purchase_order_line_button(self):
         self.ensure_one()
@@ -206,17 +389,25 @@ class TaskCostLine(models.Model):
         ('overhead', 'Overhead'),
     ], string='Job Cost Type')
     hours = fields.Float(string='Hours')
+    # labour: Quantity = number of labourers, Hours = hours each; with only one of them
+    # filled it is the total hours itself
+    total_hours = fields.Float(string='Total Hours', compute='_compute_total_hours', store=True)
     actual_timesheet_hours = fields.Float(string='Actual Timesheet Hours')
     over_head_value = fields.Float(string='Overhead Value')
     total_over_head_value = fields.Float(string='Total Overhead')
 
-    @api.depends('quantity', 'unit_price', 'hours')
+    @api.depends('quantity', 'hours')
+    def _compute_total_hours(self):
+        for line in self:
+            if line.hours and line.quantity:
+                line.total_hours = line.quantity * line.hours
+            else:
+                line.total_hours = line.hours or line.quantity
+
+    @api.depends('total_hours', 'unit_price')
     def _compute_subtotal(self):
         for line in self:
-            if line.hours:
-                line.subtotal = line.hours * line.unit_price
-            else:
-                line.subtotal = line.quantity * line.unit_price
+            line.subtotal = line.total_hours * line.unit_price
 
     @api.onchange('product_id')
     def _onchange_product_id(self):

@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="project_cost_report_list" model="ir.ui.view">
+        <field name="name">construction.project.cost.report.list</field>
+        <field name="model">construction.project.cost.report</field>
+        <field name="arch" type="xml">
+            <list string="Project Cost Summary" create="0" edit="0" delete="0"
+                  decoration-danger="over_budget">
+                <header>
+                    <button name="%(construction_reports.action_construction_report_wizard)d" type="action"
+                            string="Print / Export" display="always" icon="fa-print"
+                            context="{'default_report_type': 'project'}"/>
+                </header>
+                <field name="project_id"/>
+                <field name="budget_amount" sum="Total"/>
+                <field name="cost_sheet_amount" sum="Total" optional="hide"/>
+                <field name="committed_amount" sum="Total" optional="hide"/>
+                <field name="actual_material" sum="Total"/>
+                <field name="actual_labour" sum="Total"/>
+                <field name="actual_overhead" sum="Total"/>
+                <field name="actual_amount" sum="Total"/>
+                <field name="paid_amount" sum="Total"/>
+                <field name="balance_amount" sum="Total"/>
+                <field name="variance" sum="Total"/>
+                <field name="used_pct" widget="float" string="% Used"/>
+                <field name="over_budget" column_invisible="1"/>
+                <field name="company_id" optional="hide" groups="base.group_multi_company"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="project_cost_report_pivot" model="ir.ui.view">
+        <field name="name">construction.project.cost.report.pivot</field>
+        <field name="model">construction.project.cost.report</field>
+        <field name="arch" type="xml">
+            <pivot string="Project Cost Summary">
+                <field name="project_id" type="row"/>
+                <field name="budget_amount" type="measure"/>
+                <field name="committed_amount" type="measure"/>
+                <field name="actual_amount" type="measure"/>
+                <field name="variance" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="project_cost_report_graph" model="ir.ui.view">
+        <field name="name">construction.project.cost.report.graph</field>
+        <field name="model">construction.project.cost.report</field>
+        <field name="arch" type="xml">
+            <graph string="Budget vs Committed vs Actual" type="bar">
+                <field name="project_id" type="row"/>
+                <field name="budget_amount" type="measure"/>
+                <field name="committed_amount" type="measure"/>
+                <field name="actual_amount" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="project_cost_report_search" model="ir.ui.view">
+        <field name="name">construction.project.cost.report.search</field>
+        <field name="model">construction.project.cost.report</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="project_id"/>
+                <filter string="Over Budget" name="over_budget" domain="[('over_budget', '=', True)]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_project_cost_report" model="ir.actions.act_window">
+        <field name="name">Project Cost Summary</field>
+        <field name="res_model">construction.project.cost.report</field>
+        <field name="view_mode">list,pivot,graph</field>
+        <field name="search_view_id" ref="project_cost_report_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_empty_folder">No project has a budget or cost sheet yet.</p>
+            <p>Budget is the Cost Sheets' budget (Task Budget, else the planned cost), Committed comes from
+               confirmed Purchase Orders and Actual is the Cost Sheets' Actual.</p>
+        </field>
+    </record>
+</odoo>

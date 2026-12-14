@@ -1,4 +1,5 @@
 from odoo import api, fields, models, _
+from odoo.exceptions import UserError
 
 
 class TaskSubContract(models.Model):
@@ -45,6 +46,8 @@ class TaskSubContract(models.Model):
 
     @api.onchange('project_id')
     def _onchange_project_id(self):
+        if self.task_id and self.task_id.project_id != self.project_id:
+            self.task_id = False
         return {'domain': {'task_id': [('project_id', '=', self.project_id.id)]}}
 
     @api.onchange('task_id')
@@ -73,9 +76,13 @@ class TaskSubContract(models.Model):
             else:
                 # No Cost Sheet exists yet for this task at all — fall back to the
                 # Project Budget's planned material lines for this task, if any.
+                # Budget lines also hold labour (services) and expenses; only goods are
+                # purchasable material, matching the Cost Sheet's Material tab.
                 budget_lines = self.env['project.budget.material.line'].search([
                     ('task_id', '=', self.task_id.id),
-                ])
+                ]).filtered(
+                    lambda l: self.env['task.cost.sheet']._budget_line_cost_type(l) == 'material'
+                )
                 self.purchase_line_ids = [(0, 0, {
                     'product_id': line.product_id.id,
                     'name': line.name or line.product_id.name,
@@ -108,10 +115,30 @@ class TaskSubContract(models.Model):
         for rec in self:
             rec.po_count = counts.get(rec.id, 0)
 
+    def _check_form_complete(self, step):
+        for rec in self:
+            missing = [rec._fields[f].string for f in ('name', 'project_id', 'task_id', 'assigned_to',
+                                                       'start_date', 'close_date') if not rec[f]]
+            if not rec.purchase_line_ids:
+                missing.append(_('Purchase Order Lines: add at least one line'))
+            for line in rec.purchase_line_ids:
+                label = line.name or line.product_id.display_name or _('a line')
+                if not line.product_id:
+                    missing.append(_('Product on %s', label))
+                if line.qty <= 0:
+                    missing.append(_('Quantity on %s', label))
+                if line.rate <= 0:
+                    missing.append(_('Rate on %s', label))
+            if missing:
+                raise UserError(_("Please fill in before %(step)s %(doc)s:\n\n- %(fields)s",
+                                  step=step, doc=rec.display_name, fields='\n- '.join(missing)))
+
     def action_validate(self):
+        self._check_form_complete(_('validating'))
         self.write({'state': 'valid'})
 
     def action_confirm(self):
+        self._check_form_complete(_('confirming'))
         self.write({'state': 'confirm'})
 
     def action_open_create_po_wizard(self):
@@ -176,6 +203,15 @@ class SubContractPurchaseLine(models.Model):
     rate = fields.Float(string='Rate', default=1.0)
     value = fields.Float(string='Value', compute='_compute_value', store=True)
     order_qty = fields.Float(string='Ordered Qty')
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        # The UoM is only defaulted by the form onchange; lines created from code
+        # (cost sheet sync, etc.) can otherwise end up without one.
+        for vals in vals_list:
+            if not vals.get('uom_id') and vals.get('product_id'):
+                vals['uom_id'] = self.env['product.product'].browse(vals['product_id']).uom_id.id
+        return super().create(vals_list)
 
     @api.depends('qty', 'rate')
     def _compute_value(self):

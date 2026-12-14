@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="po_register_list" model="ir.ui.view">
+        <field name="name">purchase.order.line.po.register.list</field>
+        <field name="model">purchase.order.line</field>
+        <field name="priority">100</field>
+        <field name="arch" type="xml">
+            <list string="PO Register" create="0" edit="0" delete="0">
+                <header>
+                    <button name="%(construction_reports.action_construction_report_wizard)d" type="action"
+                            string="Print / Export" display="always" icon="fa-print"
+                            context="{'default_report_type': 'po'}"/>
+                </header>
+                <field name="order_id"/>
+                <field name="partner_id"/>
+                <field name="task_cost_sheet_id"/>
+                <field name="product_id"/>
+                <field name="product_qty" sum="Ordered"/>
+                <field name="qty_received" sum="Received"/>
+                <field name="qty_invoiced" sum="Billed"/>
+                <field name="price_unit"/>
+                <field name="price_subtotal" sum="Total"/>
+                <field name="is_pending_delivery" optional="show"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="po_register_search" model="ir.ui.view">
+        <field name="name">purchase.order.line.po.register.search</field>
+        <field name="model">purchase.order.line</field>
+        <field name="priority">100</field>
+        <field name="arch" type="xml">
+            <search string="PO Register">
+                <field name="order_id"/>
+                <field name="partner_id"/>
+                <field name="product_id"/>
+                <field name="task_cost_sheet_id"/>
+                <filter string="Pending Delivery" name="pending_delivery" domain="[('is_pending_delivery', '=', True)]"/>
+                <group>
+                    <filter string="Cost Sheet" name="group_cost_sheet" context="{'group_by': 'task_cost_sheet_id'}"/>
+                    <filter string="Vendor" name="group_vendor" context="{'group_by': 'partner_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_po_register" model="ir.actions.act_window">
+        <field name="name">PO Register</field>
+        <field name="res_model">purchase.order.line</field>
+        <field name="view_mode">list</field>
+        <field name="domain">[('task_cost_sheet_id', '!=', False), ('order_id.state', '=', 'purchase'), ('display_type', '=', False)]</field>
+        <field name="view_id" ref="po_register_list"/>
+        <field name="search_view_id" ref="po_register_search"/>
+    </record>
+</odoo>

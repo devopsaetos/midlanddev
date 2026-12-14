@@ -17,6 +17,9 @@
                     <button name="action_done" string="Done" type="object"
                             class="btn-primary"
                             invisible="stage in ('draft','confirm','done')"/>
+                    <button name="action_create_purchase_order" string="Create Purchase Order" type="object"
+                            class="btn-secondary"
+                            invisible="stage == 'draft'"/>
                     <field name="stage" widget="statusbar"
                            statusbar_visible="draft,confirm,approve,done"/>
                 </header>
@@ -28,11 +31,21 @@
                     </div>
                     <group>
                         <group>
+                            <field name="sheet_type" widget="radio" options="{'horizontal': true}"
+                                   readonly="id or context.get('from_task') or context.get('from_project')"/>
                             <field name="name" required="1" readonly="stage == 'done'"/>
-                            <field name="project_id"
-                                   readonly="context.get('from_task') or stage == 'done'"
+                            <field name="project_id" required="sheet_type == 'project'"
+                                   readonly="context.get('from_task') or context.get('from_project') or stage == 'done'"
+                                   options="{'no_quick_create': True, 'no_create_edit': True}"/>
+                            <field name="stage_id"
+                                   invisible="sheet_type != 'stage'"
+                                   required="sheet_type == 'stage'"
+                                   readonly="id or stage == 'done'"
                                    options="{'no_quick_create': True, 'no_create_edit': True}"/>
                             <field name="task_id"
+                                   invisible="sheet_type != 'task'"
+                                   required="sheet_type == 'task'"
+                                   domain="[('project_id', '=?', project_id)]"
                                    readonly="context.get('from_task') or stage == 'done'"
                                    options="{'no_quick_create': True, 'no_create_edit': True}"/>
                             <field name="analytic_account_id" readonly="1"
@@ -79,9 +92,10 @@
                                     <field name="product_id"/>
                                     <field name="description"/>
                                     <field name="reference"/>
-                                    <field name="hours" sum="Hours"/>
-                                    <field name="quantity"/>
-                                    <field name="unit_price"/>
+                                    <field name="quantity" string="Labours"/>
+                                    <field name="hours" string="Hours / Labour"/>
+                                    <field name="total_hours" sum="Total Hours"/>
+                                    <field name="unit_price" string="Rate" help="Per hour when Hours / Labour is set, otherwise per labour."/>
                                     <field name="actual_timesheet_hours" sum="Actual Hours" optional="hide"/>
                                     <field name="subtotal" widget="monetary" sum="Sub Total"/>
                                     <field name="currency_id" column_invisible="1"/>
@@ -131,7 +145,9 @@
             <list string="Cost Sheets" decoration-muted="stage == 'done'">
                 <field name="sequence"/>
                 <field name="name"/>
+                <field name="sheet_type" optional="show"/>
                 <field name="project_id"/>
+                <field name="stage_id" optional="show"/>
                 <field name="task_id"/>
                 <field name="stage" widget="badge"
                        decoration-info="stage == 'draft'"
@@ -158,6 +174,10 @@
                 <field name="name"/>
                 <field name="project_id"/>
                 <field name="task_id"/>
+                <filter string="Project Cost Sheets" name="project_sheets" domain="[('sheet_type','=','project')]"/>
+                <filter string="Stage Cost Sheets"   name="stage_sheets"   domain="[('sheet_type','=','stage')]"/>
+                <filter string="Task Cost Sheets"    name="task_sheets"    domain="[('sheet_type','=','task')]"/>
+                <separator/>
                 <filter string="Draft"     name="draft"     domain="[('stage','=','draft')]"/>
                 <filter string="Confirmed" name="confirmed" domain="[('stage','=','confirm')]"/>
                 <filter string="Approved"  name="approved"  domain="[('stage','=','approve')]"/>
@@ -165,6 +185,8 @@
                 <separator/>
                 <group>
                     <filter string="Project" name="group_project" context="{'group_by': 'project_id'}"/>
+                    <filter string="Cost Sheet For" name="group_type" context="{'group_by': 'sheet_type'}"/>
+                    <filter string="Stage"   name="group_stage_id" context="{'group_by': 'stage_id'}"/>
                     <filter string="Task"    name="group_task"    context="{'group_by': 'task_id'}"/>
                     <filter string="Stage"   name="group_stage"   context="{'group_by': 'stage'}"/>
                 </group>
@@ -178,7 +200,10 @@
         <field name="res_model">task.cost.sheet</field>
         <field name="view_mode">list,form</field>
         <field name="search_view_id" ref="task_cost_sheet_search_view"/>
-        <field name="context">{'search_default_group_project': 1}</field>
+        <!-- the menu lists the Project Cost Sheets only; Task / Stage sheets are reached from the
+             Project Cost Sheet (Task Cost Sheets tab), the task and the Task Budget -->
+        <field name="domain">[('sheet_type', '=', 'project')]</field>
+        <field name="context">{'search_default_group_project': 1, 'default_sheet_type': 'project'}</field>
     </record>
 
     <!-- ─── Sequence ──────────────────────────────────────────────── -->

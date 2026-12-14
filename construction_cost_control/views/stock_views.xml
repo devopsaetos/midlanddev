@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="stock_transaction_form_cost_control" model="ir.ui.view">
+        <field name="name">stock.transaction.form.cost.control</field>
+        <field name="model">stock.transaction</field>
+        <field name="inherit_id" ref="construction_stock_bridge.stock_transaction_form_bridge_ext"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_cancel_consumption" string="Cancel Consumption" type="object"
+                        invisible="state != 'confirm'"
+                        confirm="Return the stock to the site location and reverse the cost entries?"
+                        groups="construction_cost_control.group_construction_store_keeper"/>
+            </xpath>
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button class="oe_stat_button" type="object" name="action_view_cost_moves" icon="fa-book"
+                        invisible="not cost_move_ids" groups="account.group_account_readonly">
+                    <field name="cost_move_ids" invisible="1"/>
+                    <div class="o_stat_info"><span class="o_stat_text">Cost Entries</span></div>
+                </button>
+            </xpath>
+            <xpath expr="//field[@name='line_ids']//list//field[@name='task_cost_sheet_id']" position="after">
+                <field name="consumed_value" optional="show" readonly="1"/>
+                <field name="cost_move_id" optional="hide" readonly="1"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="stock_picking_form_cost_control" model="ir.ui.view">
+        <field name="name">stock.picking.form.cost.control</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.view_picking_form"/>
+        <field name="arch" type="xml">
+            <field name="origin" position="after">
+                <field name="construction_project_id" invisible="not construction_project_id" readonly="1"/>
+                <field name="construction_task_id" invisible="not construction_task_id" readonly="1"/>
+            </field>
+        </field>
+    </record>
+</odoo>

@@ -25,12 +25,14 @@
                             <field name="operation_type" readonly="state == 'issue'"/>
                             <field name="warehouse_id" readonly="state == 'issue'"
                                    invisible="operation_type != 'transfer'"
-                                   options='{"no_create": True}' force_sace="1"/>
+                                   options='{"no_create": True}'/>
                             <field name="location_id" readonly="state == 'issue'"
                                    options='{"no_create": True}'/>
                             <field name="picking_type_id"
                                    readonly="state == 'issue'"
-                                   options='{"no_create": True}' invisible="1"/>
+                                   invisible="operation_type != 'transfer'"
+                                   required="operation_type == 'transfer'"
+                                   options='{"no_create": True}'/>
                             <field name="location_dest_id"
                                    readonly="state == 'issue'" invisible="operation_type != 'transfer'"
                                    required="operation_type == 'transfer'"
@@ -52,7 +54,12 @@
                                     <field name="uom_id" options='{"no_create": True}'/>
                                     <field name="quantity"/>
                                     <field name="onhand_quantity"/>
-                                    <field name="location_dest_id" invisible="0"/>
+                                    <!-- This is what the actual stock move destination comes
+                                         from for a Transfer (see _get_stock_picking_lines);
+                                         unused for Consumption. -->
+                                    <field name="location_dest_id"
+                                           invisible="parent.operation_type != 'transfer'"
+                                           required="parent.operation_type == 'transfer'"/>
                                     <field name="analytic_account_id" options='{"no_create": True}'/>
                                     <!--                                    <field name="analytic_tag_ids" widget="many2many_tags"-->
                                     <!--                                           options='{"no_create": True}'/>-->

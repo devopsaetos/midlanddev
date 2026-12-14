@@ -26,16 +26,16 @@ class ProductProduct(models.Model):
         PriceHistory = self.env['product.price.history']
         for product in self:
             active_obj = False
-            active_model = self._context.get('active_model') if self._context.get('active_model') else (self._context.get('params').get('model') if self._context.get('params') else False)
-            active_id = self._context.get('active_id') if self._context.get('active_id') else (self._context.get('params').get('id') if self._context.get('params') else False)
+            active_model = self.env.context.get('active_model') if self.env.context.get('active_model') else (self.env.context.get('params').get('model') if self.env.context.get('params') else False)
+            active_id = self.env.context.get('active_id') if self.env.context.get('active_id') else (self.env.context.get('params').get('id') if self.env.context.get('params') else False)
             if active_model and active_id:
                 active_obj = self.env[active_model].browse(active_id)
             PriceHistory.create({
                 'product_id': product.id,
                 'cost': value,
-                'company_id': self._context.get('force_company', self.env.company.id),
+                'company_id': self.env.context.get('force_company', self.env.company.id),
                 'datetime': active_obj.date_planned if active_obj and active_model == 'purchase.order' else (active_obj.date_start if active_obj and active_model == 'mrp.production' else fields.Date.today()),
-                'stock_move_id': self._context.get('stock_move_id') or False,
+                'stock_move_id': self.env.context.get('stock_move_id') or False,
                 'reference': self.name if active_model == 'product.template' else (active_obj.name if active_obj else False)
             })
 
@@ -47,7 +47,7 @@ class ProductPriceHistory(models.Model):
     _description = 'Product Price List History'
 
     def _get_default_company_id(self):
-        return self._context.get('force_company', self.env.company.id)
+        return self.env.context.get('force_company', self.env.company.id)
 
 
     company_id = fields.Many2one('res.company', string='Company',

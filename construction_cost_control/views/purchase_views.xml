@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="purchase_order_form_cost_control" model="ir.ui.view">
+        <field name="name">purchase.order.form.cost.control</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="construction_po_bridge.purchase_order_form_po_bridge_ext"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='partner_ref']/following-sibling::field[@name='project_id'][1]" position="before">
+                <field name="task_cost_sheet_id"
+                       readonly="state in ('cancel', 'done') or locked"
+                       options="{'no_create': True}"/>
+            </xpath>
+            <xpath expr="//field[@name='partner_ref']/following-sibling::field[@name='project_id'][1]" position="attributes">
+                <attribute name="invisible">not task_cost_sheet_id</attribute>
+                <attribute name="domain">[('company_id', 'in', [company_id, False])]</attribute>
+            </xpath>
+            <xpath expr="//field[@name='partner_ref']/following-sibling::field[@name='task_id'][1]" position="attributes">
+                <attribute name="invisible">not task_cost_sheet_id</attribute>
+                <attribute name="domain">[('project_id', '=?', project_id), ('stage_id', '=?', construction_stage_id), ('company_id', 'in', [company_id, False])]</attribute>
+            </xpath>
+            <!-- Stage (phase) between Project and Task: limits the tasks, books a task-less PO on the stage -->
+            <xpath expr="//field[@name='partner_ref']/following-sibling::field[@name='task_id'][1]" position="before">
+                <field name="construction_stage_id" string="Stage" invisible="not task_cost_sheet_id"
+                       readonly="state in ('cancel', 'done') or locked"
+                       options="{'no_create': True}"/>
+            </xpath>
+            <!-- "Is Cost Sheet" is set from the Cost Sheet field; the checkbox is not shown -->
+            <xpath expr="//field[@name='partner_ref']/following-sibling::field[@name='is_cost_sheet'][1]" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <!-- new lines start with the header's Cost Sheet / Project / Task -->
+            <field name="order_line" position="attributes">
+                <attribute name="context">{
+                    'default_state': 'draft',
+                    'default_task_cost_sheet_id': task_cost_sheet_id,
+                    'default_construction_project_id': project_id,
+                    'default_construction_stage_id': construction_stage_id,
+                    'default_construction_task_id': task_id,
+                }</attribute>
+            </field>
+            <xpath expr="//field[@name='order_line']//field[@name='task_cost_sheet_id']" position="attributes">
+                <attribute name="column_invisible">True</attribute>
+            </xpath>
+            <!-- line-level costing columns are not shown: values come from the header (Cost Sheet / Project / Stage / Task) -->
+            <xpath expr="//field[@name='order_line']//field[@name='task_cost_sheet_id']" position="after">
+                <field name="construction_project_id" column_invisible="True"/>
+                <field name="construction_stage_id" column_invisible="True"/>
+                <field name="construction_task_id" column_invisible="True"/>
+                <field name="construction_category" column_invisible="True"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>
