@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'Construction Dashboard',
-    'version': '19.0.1.3.0',
+    'version': '19.0.1.3.1',
     'category': 'Construction',
     'summary': 'Unified dashboard for construction projects, tasks, budgets, cost sheets, subcontracts, purchase orders, vendor bills, inspections and instructions',
     'description': """

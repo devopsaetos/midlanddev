@@ -1,5 +1,5 @@
 // Construction Dashboard - sidebar + top bar + Overview / Project / Cost Sheet views.
-// Palette: Sahar dark teal, orange only for "over budget".
+// Palette: dark teal, orange only for "over budget".
 $cd-teal: #0C3A3C;
 $cd-teal-2: #12474A;
 $cd-teal-3: #2F7F7A;
@@ -41,15 +41,15 @@ $cd-orange: #C2570C;
     gap: 16px;
 }
 .o_cd2_brand {
-    display: flex; align-items: center; gap: 12px; padding: 4px 8px;
+    display: flex; align-items: center; gap: 12px; padding: 4px 8px; min-width: 0; max-width: 100%;
     border: 0; background: transparent; color: #FFFFFF; text-align: left; cursor: pointer;
 }
 .o_cd2_logo {
     width: 40px; height: 40px; border-radius: 10px; background: #FFFFFF; color: $cd-teal;
     display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 18px; flex-shrink: 0;
 }
-.o_cd2_brand_text { display: flex; flex-direction: column; }
-.o_cd2_brand_name { font-size: 15px; font-weight: 600; }
+.o_cd2_brand_text { display: flex; flex-direction: column; min-width: 0; }
+.o_cd2_brand_name { font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .o_cd2_brand_sub { font-size: 12px; color: #BFD6D5; }
 .o_cd2_create {
     min-height: 44px; border-radius: 10px; border: 1px solid #3E6A6B; background: $cd-teal-2; color: #FFFFFF;

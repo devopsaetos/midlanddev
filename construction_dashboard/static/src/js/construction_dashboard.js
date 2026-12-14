@@ -51,6 +51,9 @@ export class ConstructionDashboard extends Component {
         this.orm = useService("orm");
         this.action = useService("action");
         this.currencyId = user.activeCompany?.currency_id;
+        // sidebar brand: the company currently selected in the company switcher
+        this.companyName = user.activeCompany?.name || "";
+        this.companyInitial = (this.companyName.trim()[0] || "").toUpperCase();
         this.icons = ICONS;
         this.categories = CATEGORIES;
         this.categoryLabels = CATEGORY_LABELS;

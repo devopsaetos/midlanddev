@@ -32,9 +32,9 @@
     <t t-name="construction_dashboard.Sidebar">
         <nav class="o_cd2_nav" aria-label="Construction">
             <button type="button" class="o_cd2_brand" t-on-click="() => this.onNav('overview')">
-                <span class="o_cd2_logo">S</span>
+                <span class="o_cd2_logo" t-esc="companyInitial"/>
                 <span class="o_cd2_brand_text">
-                    <span class="o_cd2_brand_name">Sahar Developments</span>
+                    <span class="o_cd2_brand_name" t-att-title="companyName" t-esc="companyName"/>
                     <span class="o_cd2_brand_sub">Construction</span>
                 </span>
             </button>
