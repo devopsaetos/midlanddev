@@ -10,6 +10,7 @@
         'construction_subcontracting',
         'purchase',
         'account',
+        'maintenance_charges',  # view anchors on account.move.is_maintenance_batch
     ],
     'data': [
         'views/purchase.xml',
