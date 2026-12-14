@@ -58,7 +58,7 @@ class AccountMove(models.Model):
 
         :param changed_fields: Set of modified fields triggering synchronization.
         """
-        if self._context.get('skip_account_move_synchronization'):
+        if self.env.context.get('skip_account_move_synchronization'):
             return
 
         # Call parent method to handle standard synchronization

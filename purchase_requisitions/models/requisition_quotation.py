@@ -71,7 +71,7 @@ class QuotationOrder(models.Model):
         ('cancel', 'Cancelled')
     ], string='Status', readonly=True, index=True, copy=False, default='draft')
     order_line = fields.One2many('quotation.order.line', 'order_id', string='Order Lines', copy=True)
-    order_line_details = fields.One2many('quotation.order.line', 'order_id', string='Order Lines', related='order_line',
+    order_line_details = fields.One2many('quotation.order.line', 'order_id', string='Order Line Details', related='order_line',
                                          readonly=True)
     notes = fields.Text('Terms and Conditions')
     date_submission = fields.Datetime(string='Date Response')
