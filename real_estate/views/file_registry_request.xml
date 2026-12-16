@@ -80,19 +80,6 @@
                         </group>
                         <notebook colspan="4">
                             <page string="Payment Plan" autofocus="autofocus">
-                                <form>
-                                    <header>
-
-                                        <field name="installment_created" invisible='1'/>
-                                            <!-- <button 
-                                                name="create_installment_plan" 
-                                                type="object"
-                                                string="Create Installment Plan" 
-                                                class="oe_highlight"
-                                                invisible="(installment_created == True or payment_states != 'open')"
-                                            /> -->
-                                    </header>
-                                    <sheet>
                                         <group>
                                             <group>
                                                 <field name="booking_date"/>
@@ -166,9 +153,7 @@
                                                 </field>
                                             </page>
                                         </notebook>
-                                    </sheet>
                                 
-                                </form>
                             </page>
                             <page string="Required Documents">
 <!--                                <group invisible="transaction_type != 'transfer'">-->

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Company letterhead of the petty cash PDF reports.
+         Call with `company` set; optional `gap` = space below the header (CSS length). -->
+    <template id="petty_cash_doc_header">
+        <div t-attf-style="display:table; width:100%; font-family:Arial, 'Liberation Sans', Helvetica, sans-serif; line-height:1.3; margin-bottom:#{gap or '20px'}; padding-bottom:8px; border-bottom:1.4px solid #0C3A3C;">
+            <div style="display:table-cell; width:25%; vertical-align:middle;">
+                <img t-if="company.logo" t-att-src="image_data_uri(company.logo)" style="max-height:80px; max-width:100%;"/>
+            </div>
+            <div style="display:table-cell; width:45%; vertical-align:middle; text-align:center; font-size:18pt; letter-spacing:3px; text-transform:uppercase; color:#5a4a4d;">
+                <t t-esc="company.name"/>
+            </div>
+            <div style="display:table-cell; width:30%; vertical-align:middle; text-align:right; font-size:9pt; color:#0C3A3C;">
+                <div t-if="company.street"><t t-esc="company.street"/></div>
+                <div t-if="company.street2 or company.city"><t t-esc="', '.join(x for x in [company.street2, company.city] if x)"/></div>
+                <div t-if="company.country_id"><t t-esc="company.country_id.name"/></div>
+                <div t-if="company.phone"><t t-esc="company.phone"/></div>
+                <div t-if="company.website"><t t-esc="company.website.replace('https://', '').replace('http://', '')"/></div>
+            </div>
+        </div>
+    </template>
+
+    <!-- A4 portrait for reports that draw their own header in the body -->
+    <record id="paperformat_petty_cash_a4" model="report.paperformat">
+        <field name="name">Petty Cash A4</field>
+        <field name="format">A4</field>
+        <field name="default" eval="False"/>
+        <field name="orientation">Portrait</field>
+        <field name="margin_top">6</field>
+        <field name="margin_bottom">13.6</field>
+        <field name="margin_left">9.2</field>
+        <field name="margin_right">9</field>
+        <field name="header_line" eval="False"/>
+        <field name="header_spacing">0</field>
+        <field name="dpi">90</field>
+    </record>
+
+</odoo>

@@ -6,10 +6,10 @@ from collections import defaultdict
 import xlsxwriter
 
 from odoo import _, api, fields, models
+
 from odoo.exceptions import UserError
 from odoo.tools.misc import format_date, format_datetime
 
-FUNDED_STATES = ('approve',)
 SPENT_STATES = ('payment', 'done')
 
 GROUP_LABELS = {
@@ -79,17 +79,18 @@ class PettyCashReport(models.TransientModel):
 
     def _get_report_data(self):
         self.ensure_one()
-        Request = self.env['petty.cash.request']
+        Release = self.env['petty.cash.release']
         Expense = self.env['petty.cash.expense']
-        req_base = self._base_domain('request_by') + [('state', 'in', FUNDED_STATES)]
+        # funding = each payment into the fund (a request may be paid in parts)
+        req_base = self._base_domain('request_by')
         exp_base = self._base_domain('employee_id') + [('state', 'in', self._spent_states())]
 
         # opening = everything before the period; the period's own documents feed the rest
         before = [('date', '<', self.date_from)]
         period = [('date', '>=', self.date_from), ('date', '<=', self.date_to)]
-        open_req = Request._read_group(req_base + before, ['petty_journal_id', 'request_by'], ['request_amount:sum'])
+        open_req = Release._read_group(req_base + before, ['petty_journal_id', 'request_by'], ['amount:sum'])
         open_exp = Expense._read_group(exp_base + before, ['petty_journal_id', 'employee_id'], ['expense_amount:sum'])
-        requests = Request.search(req_base + period, order='date, name, id')
+        requests = Release.search(req_base + period, order='date, id')
         expenses = Expense.search(exp_base + period, order='date, name, id')
 
         opening_fund = defaultdict(float)
@@ -103,12 +104,17 @@ class PettyCashReport(models.TransientModel):
 
         # ── cash book: one statement per fund, running balance ──
         moves = defaultdict(list)
-        for r in requests:
-            moves[r.petty_journal_id].append({
-                'date': r.date, 'ref': r.name, 'type': _('Funding'),
-                'employee': r.request_by.name or '',
-                'description': r.note or _('Cash from %s', r.payment_journal_id.name or ''),
-                'received': r.request_amount, 'paid': 0.0, 'sort': 0,
+        for line in requests:
+            r = line.request_id
+            part = r.currency_id.compare_amounts(line.amount, r.request_amount)
+            moves[line.petty_journal_id].append({
+                'date': line.date, 'ref': r.name, 'type': _('Funding'),
+                'employee': line.request_by.name or '',
+                'description': ' - '.join(filter(None, [
+                    r.note or _('Cash from %s', line.payment_journal_id.name or ''),
+                    part and _('part payment of %s', r.currency_id.format(r.request_amount)),
+                ])),
+                'received': line.amount, 'paid': 0.0, 'sort': 0,
             })
         for e in expenses:
             moves[e.petty_journal_id].append({
@@ -142,8 +148,8 @@ class PettyCashReport(models.TransientModel):
 
         # ── summary per employee ──
         emp_funded, emp_spent = defaultdict(float), defaultdict(float)
-        for r in requests:
-            emp_funded[r.request_by] += r.request_amount
+        for line in requests:
+            emp_funded[line.request_by] += line.amount
         for e in expenses:
             emp_spent[e.employee_id] += e.expense_amount
         employees = []
@@ -277,17 +283,17 @@ class PettyCashReport(models.TransientModel):
         money_fmt = '%s;[Red]-%s' % (money_fmt, money_fmt)
         f = {
             'sub': book.add_format({'italic': True, 'font_color': '#595959'}),
-            'section': book.add_format({'bold': True, 'font_size': 12, 'font_color': '#1F4E79', 'bottom': 2, 'bottom_color': '#1F4E79'}),
-            'head': book.add_format({'bold': True, 'bg_color': '#1F4E79', 'font_color': 'white', 'border': 1, 'valign': 'vcenter', 'text_wrap': True}),
-            'head_r': book.add_format({'bold': True, 'bg_color': '#1F4E79', 'font_color': 'white', 'border': 1, 'align': 'right', 'valign': 'vcenter', 'text_wrap': True}),
+            'section': book.add_format({'bold': True, 'font_size': 12, 'font_color': '#1e6b66', 'bottom': 2, 'bottom_color': '#1e6b66'}),
+            'head': book.add_format({'bold': True, 'bg_color': '#1e6b66', 'font_color': 'white', 'border': 1, 'valign': 'vcenter', 'text_wrap': True}),
+            'head_r': book.add_format({'bold': True, 'bg_color': '#1e6b66', 'font_color': 'white', 'border': 1, 'align': 'right', 'valign': 'vcenter', 'text_wrap': True}),
             'cell': book.add_format({'border': 1, 'border_color': '#BFBFBF'}),
             'wrap': book.add_format({'border': 1, 'border_color': '#BFBFBF', 'text_wrap': True, 'valign': 'top'}),
             'date': book.add_format({'border': 1, 'border_color': '#BFBFBF', 'num_format': 'dd/mm/yyyy', 'align': 'left'}),
             'money': book.add_format({'border': 1, 'border_color': '#BFBFBF', 'num_format': money_fmt}),
             'pct': book.add_format({'border': 1, 'border_color': '#BFBFBF', 'num_format': '0.0"%"'}),
             'int': book.add_format({'border': 1, 'border_color': '#BFBFBF', 'num_format': '0'}),
-            'group': book.add_format({'bold': True, 'bg_color': '#DDEBF7', 'border': 1, 'border_color': '#BFBFBF'}),
-            'group_money': book.add_format({'bold': True, 'bg_color': '#DDEBF7', 'border': 1, 'border_color': '#BFBFBF', 'num_format': money_fmt}),
+            'group': book.add_format({'bold': True, 'bg_color': '#dcefed', 'border': 1, 'border_color': '#BFBFBF'}),
+            'group_money': book.add_format({'bold': True, 'bg_color': '#dcefed', 'border': 1, 'border_color': '#BFBFBF', 'num_format': money_fmt}),
             'total': book.add_format({'bold': True, 'bg_color': '#F2F2F2', 'top': 2, 'border': 1, 'border_color': '#808080'}),
             'total_money': book.add_format({'bold': True, 'bg_color': '#F2F2F2', 'top': 2, 'border': 1, 'border_color': '#808080', 'num_format': money_fmt}),
             'opening': book.add_format({'italic': True, 'bg_color': '#FFF2CC', 'border': 1, 'border_color': '#BFBFBF'}),
@@ -301,9 +307,9 @@ class PettyCashReport(models.TransientModel):
         logo = self._xlsx_logo(data['company'])
         indent = {'indent': 7} if logo else {}
         lh = {
-            'company': book.add_format(dict(indent, bold=True, font_size=15, font_color='#1F4E79', valign='vcenter')),
+            'company': book.add_format(dict(indent, bold=True, font_size=15, font_color='#1e6b66', valign='vcenter')),
             'address': book.add_format(dict(indent, font_size=9, font_color='#595959', valign='top')),
-            'title': book.add_format(dict(indent, bold=True, font_size=12, font_color='#1F4E79', valign='vcenter', bottom=2, bottom_color='#1F4E79')),
+            'title': book.add_format(dict(indent, bold=True, font_size=12, font_color='#1e6b66', valign='vcenter', bottom=2, bottom_color='#1e6b66')),
             'filters': book.add_format({'italic': True, 'font_size': 9, 'font_color': '#595959'}),
         }
 
@@ -389,7 +395,7 @@ class PettyCashReport(models.TransientModel):
                     sheet.write_number(row, 3, item['pct'], f['pct'])
                     row += 1
                 if rows:
-                    sheet.conditional_format(first, 3, row - 1, 3, {'type': 'data_bar', 'bar_color': '#9BC2E6', 'bar_solid': True})
+                    sheet.conditional_format(first, 3, row - 1, 3, {'type': 'data_bar', 'bar_color': '#8fc7c1', 'bar_solid': True})
                 sheet.write(row, 0, _('Total'), f['total'])
                 sheet.write_number(row, 1, sum(i['count'] for i in rows), f['total'])
                 sheet.write_number(row, 2, data['detail_total'], f['total_money'])

@@ -38,11 +38,11 @@
 
                 <!-- KPI cards -->
                 <div class="o_pc_kpis d-flex flex-wrap gap-3 p-3">
-                    <div class="o_pc_kpi o_pc_kpi_funded" t-on-click="() => this.openList('petty.cash.request', 'Approved Requests', [['state', '=', 'approve']])">
+                    <div class="o_pc_kpi o_pc_kpi_funded" t-on-click="() => this.openList('petty.cash.request', 'Paid Requests', [['state', 'in', ['partial', 'paid']]])">
                         <i class="fa fa-arrow-circle-down o_pc_kpi_icon"/>
                         <div class="o_pc_kpi_label">Funded</div>
                         <div class="o_pc_kpi_value" data-kpi="funded"><t t-esc="fmt(kpi.funded)"/></div>
-                        <div class="o_pc_kpi_sub"><t t-esc="kpi.funded_count"/> approved request(s)</div>
+                        <div class="o_pc_kpi_sub"><t t-esc="kpi.funded_count"/> payment(s)</div>
                     </div>
                     <div class="o_pc_kpi o_pc_kpi_spent" t-on-click="() => this.openList('petty.cash.expense', 'Posted Expenses', [['state', 'in', ['payment', 'done']]])">
                         <i class="fa fa-arrow-circle-up o_pc_kpi_icon"/>
@@ -61,6 +61,7 @@
                         <div class="o_pc_kpi_label">Awaiting Approval</div>
                         <div class="o_pc_kpi_value" data-kpi="pending_requests"><t t-esc="fmt(kpi.pending_requests)"/></div>
                         <div class="o_pc_kpi_sub"><t t-esc="kpi.pending_request_count"/> request(s), <t t-esc="kpi.draft_request_count"/> draft</div>
+                        <div class="o_pc_kpi_sub" data-kpi="to_pay">Approved, still to pay: <t t-esc="fmt(kpi.to_pay)"/> (<t t-esc="kpi.to_pay_count"/>)</div>
                     </div>
                     <div class="o_pc_kpi o_pc_kpi_expense" t-on-click="() => this.openList('petty.cash.expense', 'Open Expenses', [['state', 'in', ['draft', 'confirm']]])">
                         <i class="fa fa-file-text-o o_pc_kpi_icon"/>
@@ -151,7 +152,7 @@
                     </div>
                     <div class="o_pc_card flex-grow-1">
                         <div class="o_pc_card_title">Employee Balances</div>
-                        <div t-if="!data.employees.length" class="text-muted small py-4 text-center">No approved requests yet.</div>
+                        <div t-if="!data.employees.length" class="text-muted small py-4 text-center">No paid requests yet.</div>
                         <t t-foreach="data.employees" t-as="e" t-key="e.id">
                             <div class="o_pc_hbar_row o_pc_employee">
                                 <div class="d-flex justify-content-between small">
@@ -185,6 +186,29 @@
                                     <td class="text-end fw-bold" t-esc="fmt(r.amount)"/>
                                     <td class="text-end">
                                         <button t-if="data.is_manager" class="btn btn-sm btn-success o_pc_approve" t-on-click="() => this.approve(r)">Approve</button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="o_pc_card flex-grow-1">
+                        <div class="o_pc_card_title">Approved / Partially Paid - Awaiting Payment</div>
+                        <div t-if="!data.to_pay.length" class="text-muted small py-3 text-center">Nothing waiting for payment.</div>
+                        <table t-else="" class="table table-sm table-hover mb-0 o_pc_to_pay">
+                            <tbody>
+                                <tr t-foreach="data.to_pay" t-as="r" t-key="r.id">
+                                    <td><a href="#" t-on-click.prevent="() => this.openRecord('petty.cash.request', r.id)" t-esc="r.name"/></td>
+                                    <td>
+                                        <t t-esc="r.employee"/>
+                                        <div t-if="r.state == 'partial'" class="small text-warning o_pc_partial">
+                                            Paid <t t-esc="fmt(r.paid)"/> of <t t-esc="fmt(r.request_amount)"/>
+                                        </div>
+                                    </td>
+                                    <td class="small text-muted" t-esc="r.journal"/>
+                                    <td class="text-end fw-bold" t-esc="fmt(r.amount)"/>
+                                    <td class="text-end">
+                                        <button t-if="data.can_pay" class="btn btn-sm btn-primary o_pc_pay" title="Choose the payment journal and pay"
+                                                t-on-click="() => this.openRecord('petty.cash.request', r.id)">Pay</button>
                                     </td>
                                 </tr>
                             </tbody>

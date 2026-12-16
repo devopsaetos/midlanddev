@@ -15,7 +15,7 @@ class PlotInventoryStatus(models.TransientModel):
 
 
     def status_confirm(self):
-        context = dict(self._context or {})
+        context = dict(self.env.context or {})
         active_ids = context.get('active_ids', []) or []
 
         for record in self.env['plot.inventory'].browse(active_ids):

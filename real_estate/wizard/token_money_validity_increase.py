@@ -10,8 +10,8 @@ class ValidityIncrease(models.TransientModel):
 
 
     def increase_validity_date(self):
-        active_id = self._context.get('active_id', False)
-        active_model = self._context.get('active_model', False)
+        active_id = self.env.context.get('active_id', False)
+        active_model = self.env.context.get('active_model', False)
         if active_model == 'token.money' and active_id:
             token = self.env['token.money'].browse(active_id)
             if self.current_date < self.valid_up_to_date and self.valid_up_to_date >= fields.Date.today():

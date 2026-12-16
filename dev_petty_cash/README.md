@@ -27,11 +27,16 @@ Depends on: `account`, `hr`. Odoo 19.
  Petty Cash Request                         Petty Cash Expense
  ──────────────────                         ──────────────────
  Draft ──Request Cash──> Requested          Draft ──Confirm──> Confirm ──Post Expense──> Done
-                           │  │                                   (balance check)   (manager; journal entry)
-            Approve Request│  │Reject / Cancel
-               (manager)   v  v                          Cancel (any time after Confirm)
-                     Approved  Reject / Cancel           -> the journal entry is cancelled too
-        (payment posted: bank -> petty cash)            Set To Draft (from Confirm / Cancel)
+                           │                                      (balance check)   (manager; journal entry)
+                    Approve│ (manager, no money moves)
+                           v                                 Cancel (any time after Confirm)
+                       Approved ──Pay──> Paid                -> the journal entry is cancelled too
+                           │  (all of it)                    Set To Draft (from Confirm / Cancel)
+                           │Pay (part)
+                           v
+                     Partially Paid ──Pay (rest)──> Paid
+ (each Pay: payer picks From journal + amount; payment posted bank -> petty cash)
+ Reject (manager) / Cancel: from Requested or Approved (before Pay); Set To Draft reopens it
 ```
 
 ### 2.1 Request (fund the petty cash)
@@ -42,22 +47,41 @@ Depends on: `account`, `hr`. Odoo 19.
 |---|---|
 | Request By | the employee who will hold / spend the cash (defaults to you) |
 | Request To | the person asked to approve |
-| From (Payment Journal) | bank / cash journal the money leaves (a normal journal) |
 | To (Petty Cash Journal) | the petty cash fund receiving it (Is Petty Cash) |
 | Request Amount | must be more than 0 |
 
+The requester does **not** choose where the money comes from: **From (Payment Journal)** is in
+the *Release of Funds* section, which appears after approval and can only be filled by whoever
+pays (Petty Cash Manager or an accounting user with Invoicing / Billing rights). A requester
+setting it through import / API is refused.
+
 1. **Request Cash** -> state *Requested* (amount must be positive).
-2. A manager clicks **Approve Request** -> a payment is created and posted:
+2. A manager clicks **Approve** -> state *Approved*. **No payment is created** - the dashboard
+   shows the request under *Approved - Awaiting Payment*. Approved By / On are recorded.
+3. The person releasing the funds (Petty Cash Manager or accounts) opens the request, picks
+   **From (Payment Journal)**, checks the **Amount to Pay** (filled with what is still remaining)
+   and optionally the **Payment Date** (default: today) and clicks **Pay** -> a payment of that
+   amount is created and posted:
 
    | Account | Debit | Credit |
    |---|---|---|
-   | Petty cash journal's account (e.g. 11260000002 Petty Cash - Site Office) | 10,000 | |
-   | Bank journal's account (or its *Outstanding Payments* account, if the bank journal uses one) | | 10,000 |
+   | Petty cash journal's account (e.g. 11260000002 Petty Cash - Site Office) | 5,000 | |
+   | Bank journal's account (or its *Outstanding Payments* account, if the bank journal uses one) | | 5,000 |
 
-   The payment is shown on the request (**Payment**). State becomes *Approved*.
-3. **Reject** / **Cancel** stop the request (nothing is posted); **Set To Draft** reopens it.
+   * Paid **less than remaining** -> state **Partially Paid**. *Paid Amount* / *Remaining* show
+     the split (e.g. 5,000 / 5,000) and the next *Amount to Pay* is the remaining amount.
+     Click **Pay** again (now or later, from the same or another journal) to pay more.
+   * Paid **everything remaining** -> state **Paid**.
 
-Only a **Manager** can approve or reject (the buttons are hidden for users and the server refuses it too).
+   Every Pay adds a line on the **Payments** tab (date, journal, payment, paid by, amount) and
+   the **Payments** smart button opens the accounting payments. Only paid money counts as
+   funded - balances, dashboard and reports add **each payment on its own date** (request
+   10,000 paid 5,000 + 5,000 -> funded +5,000, later +5,000; never 10,000 at once).
+4. **Reject** / **Cancel** stop the request while it is *Requested* or *Approved* (nothing is
+   posted); **Set To Draft** reopens it. A *Partially Paid* or *Paid* request can't be cancelled
+   and its amount / fund can't be edited - reverse a payment in Accounting instead.
+
+Only a **Manager** can approve or reject; only a Manager or an accounting user can pay (the buttons are hidden for others and the server refuses it too).
 
 ### 2.2 Expense (spend from the petty cash)
 
@@ -68,7 +92,7 @@ Only a **Manager** can approve or reject (the buttons are hidden for users and t
 | Employee | who spent the money (defaults to you) |
 | From (Petty Cash Journal) | the fund the money was taken from |
 | Expense Lines | Particulars (product), Description, Account (expense account), Analytic Account, Amount |
-| Balance | what this employee still has in this fund = approved requests - confirmed/done expenses (other than this one) |
+| Balance | what this employee still has in this fund = all payments released to them - confirmed/done expenses (other than this one) |
 | Remaining Amount | Balance - this expense |
 
 1. **Confirm** - checks there is at least one line, the total is positive and the total is
@@ -87,9 +111,9 @@ Only a **Manager** can approve or reject (the buttons are hidden for users and t
 
 ### 2.3 Balances - where the numbers come from
 
-* **Employee balance in a fund** = approved requests (Request By = employee) - expenses in
+* **Employee balance in a fund** = payments released on their requests (Request By = employee) - expenses in
   *Confirm* / *Done* for the same employee and fund. Used by the Confirm check.
-* **Fund balance** (dashboard) = approved requests - posted expenses of that fund.
+* **Fund balance** (dashboard) = all payments into the fund - posted expenses of that fund.
 * **Ledger balance** (dashboard, accounting users only) = the posted balance of the fund's
   account in the general ledger. It should equal the fund balance; a difference means
   something was posted to that account outside this app.
@@ -105,10 +129,10 @@ Only a **Manager** can approve or reject (the buttons are hidden for users and t
 | Part | Shows | Click |
 |---|---|---|
 | Toolbar | Period (This Month / Quarter / Year / All Time) and fund filter; **Request Cash** / **Record Expense** | |
-| Funded | approved requests in the period | list of those requests |
+| Funded | payments into the fund in the period (each on its own date; a request paid in parts counts part by part) | list of paid / partially paid requests |
 | Spent | posted expenses in the period | list of those expenses |
 | Cash in Hand | all-time funded - spent (+ what is left after confirmed expenses) | |
-| Awaiting Approval | requests in *Requested* (+ drafts count) | list |
+| Awaiting Approval | requests in *Requested* (+ drafts count, + amount still to pay on approved / partially paid requests) | list |
 | Open Expenses | expenses in Draft / Confirm | list |
 | Utilisation | spent / funded in the period | |
 | Funded vs Spent | bar chart, last 12 months | hover for amounts |
@@ -192,6 +216,23 @@ addons/staging_sahar/sahardevlopment/dev_petty_cash/e2e/run_e2e.sh
 ---
 
 ## 6. Changes (vs. the original DevIntelle module)
+
+19.0.1.9: **partial payments**. A request can be paid in several parts: Pay releases the
+*Amount to Pay* (default: remaining); less than remaining -> **Partially Paid**, the rest -> **Paid**.
+Each payment is a line (*Payments* tab / smart button); funded figures, employee balances, dashboard
+and report cash book use these lines on their own dates. Dashboard card *Approved / Partially Paid -
+Awaiting Payment* shows "Paid x of y". Upgrade migration: one line per existing payment; requests
+released for less than requested become *Partially Paid* (the rest can now be paid).
+
+19.0.1.8: **Payment Amount** in *Release of Funds* - the amount actually released (defaults to the
+request amount, may be lower, not higher; set by the payer only). The payment, balances, dashboard
+and reports use it. Migration fills it from the existing payments.
+
+19.0.1.7: request flow Draft -> Requested -> Approved -> Paid. Approve no longer pays; a separate
+**Pay** button (manager / accounts) posts the payment. The payment journal is chosen by the payer,
+not the requester. New fields Payment Date, Approved By / On, Paid By; dashboard card *Approved -
+Awaiting Payment*. Funded = Paid requests by Payment Date. Upgrade migration: approved requests
+that already had a payment become *Paid* (payment date = the payment's date).
 
 19.0.1.6: Petty Cash Report wizard (PDF + Excel), Reports button on the dashboard,
 *Petty Cash Funds* menu hidden.

@@ -31,19 +31,6 @@
                         </notebook>
                         <notebook colspan="4" invisible="not visibility_check">
                              <page string="Payment Plan">
-                                 <form>
-                                     <header>
- 
-                                         <field name="installment_created" invisible='1'/>
-                                         <!-- <button
-                                                 name="create_installment_plan"
-                                                 type="object"
-                                                 string="Create Installment Plan"
-                                                 class="oe_highlight"
-                                                 invisible="installment_created or payment_states != 'open'"
-                                         /> -->
-                                     </header>
-                                    <sheet>
                                         <group>
                                             <group>
                                                 <field name="visibility_check" invisible='1'/>
@@ -97,9 +84,7 @@
                                                  </field>
                                              </page>
                                         </notebook>
-                                    </sheet>
 
-                                </form>
                             </page>
                         </notebook>
                     </sheet>

@@ -380,5 +380,5 @@ class ProjectBudgetProjectExt(models.Model):
             'view_mode': 'list,form',
             'res_model': 'project.budget',
             'domain': [('project_id', '=', self.id)],
-            'context': dict(self._context),
+            'context': dict(self.env.context),
         }

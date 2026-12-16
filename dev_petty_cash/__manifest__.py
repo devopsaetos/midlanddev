@@ -2,8 +2,8 @@
 
 {
     'name': 'Petty Cash Management | Petty Cash Request | Petty Cash Expense',
-    'version': '19.0.1.6',
-    'author': 'DevIntelle Consulting Service Pvt.Ltd, Ateeb Shahid Baig',
+    'version': '19.0.2.2',
+    'author': 'Aetos, Ateeb Shahid Baig',
     'sequence': 1,
     'category': 'Accouting',
     'description':
@@ -48,6 +48,7 @@ odoo app allow Petty Cash Management, Petty Cash Request, Petty cash expense, Pe
              'security/ir.model.access.csv',
              'views/petty_cash_request_views.xml',
              'data/ez_sequence.xml',
+             'report/report_header.xml',
              'report/print_pettycash_template.xml',
              'report/print_pettycash_menu.xml',
              'report/print_pettycash_exp_template.xml',

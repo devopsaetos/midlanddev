@@ -308,7 +308,7 @@ class QuotationOrderLine(models.Model):
     _order = 'order_id, sequence, id'
 
     def name_get(self):
-        if not self._context.get('show_line_price', True):  # TDE FIXME: not used
+        if not self.env.context.get('show_line_price', True):  # TDE FIXME: not used
             return super(QuotationOrderLine, self).name_get()
         return [(value.id, "%s: %s" % (value.product_id.name, value.price_unit)) for value in self]
 
@@ -573,14 +573,14 @@ class MailComposeMessage(models.TransientModel):
     _inherit = 'mail.compose.message'
 
     def mail_quotation_order_on_send(self):
-        if self._context.get('quotation_mark_rfq_sent'):
-            order = self.env['quotation.order'].browse(self._context['default_res_id'])
+        if self.env.context.get('quotation_mark_rfq_sent'):
+            order = self.env['quotation.order'].browse(self.env.context['default_res_id'])
             if order.state == 'draft':
                 order.state = 'sent'
 
     def send_mail(self, auto_commit=False):
-        if self._context.get('default_model') == 'quotation.order' and self._context.get('default_res_id'):
-            order = self.env['quotation.order'].browse(self._context['default_res_id'])
+        if self.env.context.get('default_model') == 'quotation.order' and self.env.context.get('default_res_id'):
+            order = self.env['quotation.order'].browse(self.env.context['default_res_id'])
             self = self.with_context(mail_post_autofollow=True, lang=order.partner_id.lang)
             self.mail_quotation_order_on_send()
         return super(MailComposeMessage, self).send_mail(auto_commit=auto_commit)

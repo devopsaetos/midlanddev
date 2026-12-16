@@ -58,5 +58,5 @@ class ProjectTask(models.Model):
             'view_mode': 'list,form',
             'res_model': 'task.cost.sheet',
             'domain': [('task_id', '=', self.id)],
-            'context': dict(self._context),
+            'context': dict(self.env.context),
         }

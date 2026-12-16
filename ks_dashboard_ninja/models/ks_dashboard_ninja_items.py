@@ -924,7 +924,7 @@ class KsDashboardNinjaItems(models.Model):
                             fields.append(row)
                             values[row] = None
                             del_group_by_field = """delete from ks_dashboard_csv_new;"""
-                            self._cr.execute(del_group_by_field)
+                            self.env.cr.execute(del_group_by_field)
                             self.env['ks.dashboard.csv.new'].search([])
                             for rec in fields:
                                 self.env['ks.dashboard.csv.new'].create({
@@ -974,7 +974,7 @@ class KsDashboardNinjaItems(models.Model):
                 fields = df.columns.tolist()
                 val = {}
                 del_group_by_field = """delete from ks_dashboard_new;"""
-                self._cr.execute(del_group_by_field)
+                self.env.cr.execute(del_group_by_field)
                 self.env['ks.dashboard.new'].search([])
                 for rec in fields:
                     self.env['ks.dashboard.new'].create({

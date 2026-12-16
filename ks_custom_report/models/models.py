@@ -274,7 +274,7 @@ class KsCustomReport(models.Model):
 
         domain = []
         if rec.ks_is_enable_multi_company:
-            allowed_company_ids = self._context.get('allowed_company_ids') or []
+            allowed_company_ids = self.env.context.get('allowed_company_ids') or []
             if allowed_company_ids and isinstance(allowed_company_ids[0], dict):
                 allowed_company_ids = [c.get('id') for c in allowed_company_ids if 'id' in c]
             domain = [('x_company_id', 'in', allowed_company_ids)]
@@ -575,7 +575,7 @@ class KsCustomReport(models.Model):
             table_query = self._create_custom_query(self)
 
         try:
-            self._cr.execute("""CREATE or REPLACE VIEW %s as (%s)""" % (table, table_query[0]))
+            self.env.cr.execute("""CREATE or REPLACE VIEW %s as (%s)""" % (table, table_query[0]))
         except Exception as e:
             raise ValidationError(_("An error occurred while creating the view: %s") % str(e))
 

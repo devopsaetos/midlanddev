@@ -276,7 +276,7 @@ class AccountPayment(models.Model):
             record.check_partner()
             domain = {'domain': {}}
             constraints = [('id', '=', False)]
-            if record._context.get('active_model', False) != 'account.move':
+            if record.env.context.get('active_model', False) != 'account.move':
                 record.multi_invoice_ids = False
                 if record.partner_id:
                     move_ids = record.multi_line_domain()
@@ -434,7 +434,7 @@ class AccountPayment(models.Model):
         active_ids = self.env.context.get('active_ids')
         if not active_ids:
             return ''
-        new_context = self._context.copy()
+        new_context = self.env.context.copy()
         new_context['default_payment_category'] = 'inv_payment'
         if active_ids:
             invoice = self.env['account.move'].browse(active_ids)

@@ -6,6 +6,8 @@ from dateutil.relativedelta import relativedelta
 
 from odoo import _, api, fields, models
 
+from .petty_cash_request import FUNDED_STATES, PAYABLE_STATES
+
 SPENT_STATES = ('payment', 'done')
 PENDING_EXPENSE_STATES = ('draft', 'confirm')
 
@@ -31,6 +33,7 @@ class PettyCashDashboard(models.AbstractModel):
     @api.model
     def get_dashboard_data(self, period='year', journal_id=False):
         Request = self.env['petty.cash.request']
+        Release = self.env['petty.cash.release']
         Expense = self.env['petty.cash.expense']
         company_ids = self.env.companies.ids
         base = [('company_id', 'in', company_ids + [False])]
@@ -38,18 +41,21 @@ class PettyCashDashboard(models.AbstractModel):
             base.append(('petty_journal_id', '=', journal_id))
         start = self._period_start(period)
         in_period = base + ([('date', '>=', start)] if start else [])
+        # funding = the payments (a request can be paid in parts), each on its own date
+        funded_period = base + ([('date', '>=', start)] if start else [])
 
         def total(model, domain, field):
             amount, count = model._read_group(domain, aggregates=['%s:sum' % field, '__count'])[0]
             return amount or 0.0, count
 
-        funded, funded_count = total(Request, in_period + [('state', '=', 'approve')], 'request_amount')
+        funded, funded_count = total(Release, funded_period, 'amount')
         spent, spent_count = total(Expense, in_period + [('state', 'in', SPENT_STATES)], 'expense_amount')
         pending_req, pending_req_count = total(Request, base + [('state', '=', 'request')], 'request_amount')
         draft_req_count = Request.search_count(base + [('state', '=', 'draft')])
+        to_pay, to_pay_count = total(Request, base + [('state', 'in', PAYABLE_STATES)], 'remaining_amount')
         pending_exp, pending_exp_count = total(Expense, base + [('state', 'in', PENDING_EXPENSE_STATES)], 'expense_amount')
         # cash in hand is never limited to the period
-        all_funded, _count = total(Request, base + [('state', '=', 'approve')], 'request_amount')
+        all_funded, _count = total(Release, base, 'amount')
         all_spent, _count = total(Expense, base + [('state', 'in', SPENT_STATES)], 'expense_amount')
         committed, _count = total(Expense, base + [('state', '=', 'confirm')], 'expense_amount')
 
@@ -66,6 +72,7 @@ class PettyCashDashboard(models.AbstractModel):
                 'committed': committed,
                 'pending_requests': pending_req, 'pending_request_count': pending_req_count,
                 'draft_request_count': draft_req_count,
+                'to_pay': to_pay, 'to_pay_count': to_pay_count,
                 'pending_expenses': pending_exp, 'pending_expense_count': pending_exp_count,
                 'utilisation': round(100.0 * spent / funded, 1) if funded else 0.0,
             },
@@ -73,7 +80,9 @@ class PettyCashDashboard(models.AbstractModel):
             'employees': self._employee_rows(base),
             'monthly': self._monthly_rows(base),
             'heads': self._expense_heads(in_period),
+            'can_pay': self.env['petty.cash.request']._user_can_pay(),
             'to_approve': self._to_approve(base),
+            'to_pay': self._to_approve(base, states=PAYABLE_STATES),
             'recent': self._recent(base),
         }
 
@@ -81,8 +90,8 @@ class PettyCashDashboard(models.AbstractModel):
         journals = self.env['account.journal'].search([
             ('is_petty_cash', '=', True), ('company_id', 'in', self.env.companies.ids)])
         domain = [d for d in base if d[0] != 'petty_journal_id']
-        funded = dict(self.env['petty.cash.request']._read_group(
-            domain + [('state', '=', 'approve')], ['petty_journal_id'], ['request_amount:sum']))
+        funded = dict(self.env['petty.cash.release']._read_group(
+            domain, ['petty_journal_id'], ['amount:sum']))
         spent = dict(self.env['petty.cash.expense']._read_group(
             domain + [('state', 'in', SPENT_STATES)], ['petty_journal_id'], ['expense_amount:sum']))
         pending = dict(self.env['petty.cash.expense']._read_group(
@@ -113,8 +122,8 @@ class PettyCashDashboard(models.AbstractModel):
         return rows
 
     def _employee_rows(self, base):
-        funded = dict(self.env['petty.cash.request']._read_group(
-            base + [('state', '=', 'approve')], ['request_by'], ['request_amount:sum']))
+        funded = dict(self.env['petty.cash.release']._read_group(
+            base, ['request_by'], ['amount:sum']))
         spent = dict(self.env['petty.cash.expense']._read_group(
             base + [('state', 'in', SPENT_STATES)], ['employee_id'], ['expense_amount:sum']))
         rows = []
@@ -130,8 +139,8 @@ class PettyCashDashboard(models.AbstractModel):
         domain = base + [('date', '>=', first)]
         funded = defaultdict(float)
         spent = defaultdict(float)
-        for month, amount in self.env['petty.cash.request']._read_group(
-                domain + [('state', '=', 'approve')], ['date:month'], ['request_amount:sum']):
+        for month, amount in self.env['petty.cash.release']._read_group(
+                domain, ['date:month'], ['amount:sum']):
             funded[month.strftime('%Y-%m')] += amount
         for month, amount in self.env['petty.cash.expense']._read_group(
                 domain + [('state', 'in', SPENT_STATES)], ['date:month'], ['expense_amount:sum']):
@@ -153,12 +162,15 @@ class PettyCashDashboard(models.AbstractModel):
         rows.sort(key=lambda r: -r['amount'])
         return rows[:8]
 
-    def _to_approve(self, base):
-        requests = self.env['petty.cash.request'].search(base + [('state', '=', 'request')], order='date, id', limit=8)
+    def _to_approve(self, base, states=('request',)):
+        requests = self.env['petty.cash.request'].search(base + [('state', 'in', states)], order='date, id', limit=8)
         return [{
             'id': r.id, 'name': r.name, 'employee': r.request_by.name or '',
             'journal': r.petty_journal_id.name or '', 'date': fields.Date.to_string(r.date),
-            'amount': r.request_amount,
+            # what is still to be paid (all of it, or the rest of a partly paid request)
+            'amount': r.remaining_amount if r.state in PAYABLE_STATES else r.request_amount,
+            'paid': r.paid_amount, 'request_amount': r.request_amount, 'state': r.state,
+            'payment_journal_id': r.payment_journal_id.id,
         } for r in requests]
 
     def _recent(self, base):
@@ -167,7 +179,8 @@ class PettyCashDashboard(models.AbstractModel):
         rows = [{
             'model': 'petty.cash.request', 'id': r.id, 'name': r.name, 'type': _('Request'),
             'employee': r.request_by.name or '', 'date': fields.Date.to_string(r.date),
-            'amount': r.request_amount, 'state': r.state, 'state_label': req_states.get(r.state),
+            'amount': r.paid_amount if r.state in FUNDED_STATES else r.request_amount,
+            'state': r.state, 'state_label': req_states.get(r.state),
         } for r in self.env['petty.cash.request'].search(base, order='date desc, id desc', limit=8)]
         rows += [{
             'model': 'petty.cash.expense', 'id': e.id, 'name': e.name, 'type': _('Expense'),

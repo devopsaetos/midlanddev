@@ -24,8 +24,8 @@ class TokenRefund(models.TransientModel):
 
     def token_refund_req(self):
         token_refund = self.env.ref('real_estate.token_refund')
-        active_id = self._context.get('active_id', False)
-        active_model = self._context.get('active_model', False)
+        active_id = self.env.context.get('active_id', False)
+        active_model = self.env.context.get('active_model', False)
         if active_model == 'token.money' and active_id:
             token = self.env['token.money'].browse(active_id)
             company = self.env.company

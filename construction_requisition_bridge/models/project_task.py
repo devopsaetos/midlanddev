@@ -65,7 +65,7 @@ class ProjectTask(models.Model):
             'view_mode': 'list,form',
             'res_model': 'material.purchase.requisition',
             'domain': [('task_id', '=', self.id)],
-            'context': dict(self._context),
+            'context': dict(self.env.context),
         }
 
     def button_view_purchase_requisitions(self):
@@ -76,5 +76,5 @@ class ProjectTask(models.Model):
             'view_mode': 'list,form',
             'res_model': 'requisition.order',
             'domain': [('task_id', '=', self.id)],
-            'context': dict(self._context),
+            'context': dict(self.env.context),
         }

@@ -170,7 +170,7 @@ class OpenAccountChart(models.TransientModel):
 	@api.model
 	def _float_html_formating(self, value, company):
 		html_formating = True
-		if 'output_format' in self._context.keys() and self._context.get('output_format') == 'xls':
+		if 'output_format' in self.env.context.keys() and self.env.context.get('output_format') == 'xls':
 			html_formating = False
 		return html_formating and self._amount_to_str(value, company.currency_id) or value
 		# return value # manged in view
@@ -187,7 +187,7 @@ class OpenAccountChart(models.TransientModel):
 			'wiz_id': wiz_id,
 			'level': level,
 			'unfoldable': account.account_type == 'view' and True or False,
-			'auto_unfold' : self._context.get('auto_unfold',False),
+			'auto_unfold' : self.env.context.get('auto_unfold',False),
 			'model_id': account.id,
 			'parent_id': parent_id,
 			'code': account.code,
@@ -201,7 +201,7 @@ class OpenAccountChart(models.TransientModel):
 			'credit': self._float_html_formating(account.credit, self.company_id),
 			'balance': self._float_html_formating(account.balance, self.company_id),
 			'company_obj':self.company_id,
-			'show_initial_balance': self._context.get('show_initial_balance',False),
+			'show_initial_balance': self.env.context.get('show_initial_balance',False),
 			'initial_balance': self._float_html_formating(account.initial_balance, self.company_id),
 			'ending_balance': self._float_html_formating(account.initial_balance + account.balance, self.company_id),
 			'db' : account.debit,
@@ -214,7 +214,7 @@ class OpenAccountChart(models.TransientModel):
 	@api.model
 	def _lines(self, wiz_id=None, line_id=None, level=1, obj_ids=[]):
 		final_vals = []
-		display_account = self._context.get('display_account', 'all')
+		display_account = self.env.context.get('display_account', 'all')
 		for account in obj_ids:
 			if display_account == 'movement':
 				if account.credit or account.debit:
@@ -226,7 +226,7 @@ class OpenAccountChart(models.TransientModel):
 	
 	@api.model
 	def get_account_lines(self, wiz_id=None, line_id=None,level=1):
-		accounts = self.get_accounts(line_id, self._context)
+		accounts = self.get_accounts(line_id, self.env.context)
 		return self._lines(wiz_id, line_id, level=level, obj_ids=accounts)
 	
 	def account_type_data(self):
@@ -300,14 +300,14 @@ class OpenAccountChart(models.TransientModel):
 		total_balance = sum(accounts.mapped('balance'))
 		total_initial_balance = sum(accounts.mapped('initial_balance'))
 		total_ending_balance = total_initial_balance + total_balance
-		company = self.env['res.company'].browse(self._context.get('company_id', False))
+		company = self.env['res.company'].browse(self.env.context.get('company_id', False))
 		data = at_data.copy()
 		data.update({
-			'show_initial_balance': self._context.get('show_initial_balance', False),
+			'show_initial_balance': self.env.context.get('show_initial_balance', False),
 			'wiz_id': wiz_id,
 			'level': level,
 			'unfoldable': True,
-			'auto_unfold' : self._context.get('auto_unfold', False),
+			'auto_unfold' : self.env.context.get('auto_unfold', False),
 			'model_id': at_data['id'],
 			'parent_id': parent_id,
 			'code': at_data['name'].upper(),
@@ -331,7 +331,7 @@ class OpenAccountChart(models.TransientModel):
 		return data
 
 	def _at_lines(self, wiz_id, line_id, level=1):
-		context = self._context
+		context = self.env.context
 		final_vals = []
 		display_account = context.get('display_account', 'all')
 		if not line_id:

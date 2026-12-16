@@ -14,7 +14,8 @@ For Module Support : devintelle@gmail.com  or Skype : devintelle
         <field name="report_file">dev_petty_cash.petty_cash_template</field>
         <field name="binding_model_id" ref="model_petty_cash_request"/>
         <field name="binding_type">report</field>
-       <!-- <field name="print_report_name">'%s - Petty Cash' % (object.name)</field>-->
+        <field name="print_report_name">'Petty Cash Request - %s' % (object.name)</field>
+        <field name="paperformat_id" ref="dev_petty_cash.paperformat_petty_cash_a4"/>
     </record>
 
     <record id="action_petty_cash_exp_pdf_template" model="ir.actions.report">
@@ -25,6 +26,7 @@ For Module Support : devintelle@gmail.com  or Skype : devintelle
         <field name="report_file">dev_petty_cash.petty_cash_exp_template</field>
         <field name="binding_model_id" ref="model_petty_cash_expense"/>
         <field name="binding_type">report</field>
-       <!-- <field name="print_report_name">'%s - Petty Cash Expense' % (object.name)</field>-->
+        <field name="print_report_name">'Petty Cash Expense - %s' % (object.name)</field>
+        <field name="paperformat_id" ref="dev_petty_cash.paperformat_petty_cash_a4"/>
     </record>
 </odoo>

@@ -1,8 +1,6 @@
 # -*- coding: utf-8 -*-
 
 import base64
-import random
-import string
 from io import BytesIO
 
 import qrcode
@@ -915,8 +913,10 @@ class FileExtension(models.Model):
     def approve(self):
         confirmation_exist = False
         confirmation_invoice_paid = False
-        if self.no_of_invoices < 1 and self.type == 'normal':
+        if self.no_of_invoices < 1 and self.type == 'normal' and not self.has_invoiced_line:
             raise ValidationError("Please generate initial invoice first.")
+        if self.payment_states == 'draft' and self.has_invoiced_line:
+            self.payment_states = 'open'
         if self.payment_states == 'draft':
             raise ValidationError("Please pay the booking payment invoice.")
         if self.installment_plan_ids:
@@ -934,15 +934,6 @@ class FileExtension(models.Model):
         self.inventory_id.state = 'sold'
         if not self.installment_plan_ids and self.payment_type != 'lump_sum' and self.balance_amount != 0:
             raise ValidationError("Please create installment plan first.")
-        # self.file_status = 'lock'
-        random_num = ''.join(random.choices(string.ascii_uppercase + string.digits, k=6))
-        # if self.society_id.company_id.id != "New City Housing Project":
-        if self.env.company.id != 1:
-            self.name = random_num
-            message = f"Dear {self.membership_id.name} Please note that your File No. {self.name} has been created, Category: {self.unit_category_type_id.name} {self.category_id.name} \nThank You For " \
-                      f"Your Trust.\nBest Regards,\nNew City Paradise"
-            number = self.membership_id.mobile
-            #self.env['tools.mixin'].sudo().simple_send(message, number)
         existing_record = self.env['print.queue'].search([
             ('document_type', '=', 'file'),
             ('allotment', '=', 'new'),

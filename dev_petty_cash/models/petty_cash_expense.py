@@ -12,19 +12,18 @@ from odoo import models, fields, api, _
 from odoo.exceptions import AccessError, ValidationError, UserError
 from datetime import date
 
+
 class petty_cash_expense(models.Model):
     _name = 'petty.cash.expense'
     _description = 'Petty Cash expense'
     _inherit = ['mail.thread', 'mail.activity.mixin']
     _order = 'name desc'
     
-    @api.model
-    def _get_request_by(self):
-        employee_id =self.env['hr.employee'].search([('user_id','=',self.env.user.id)])
-        return employee_id.id or False
-    
     name = fields.Char('Name', default='/', tracking=1)
-    employee_id = fields.Many2one('hr.employee', string='Employee', default=_get_request_by, tracking=2)
+    # like Request By on requests: the balance is the cash released to this employee
+    employee_id = fields.Many2one('hr.employee', string='Employee', default=lambda self: self.env.user.employee_id,
+                                  domain="['|', ('company_id', '=', False), ('company_id', '=', company_id)]",
+                                  tracking=2)
     petty_journal_id = fields.Many2one(
         'account.journal', string='From (Petty Cash Journal)', tracking=2,
         domain="[('is_petty_cash', '=', True), ('type', 'in', ['bank', 'cash']), ('company_id', '=', company_id)]")
@@ -147,20 +146,18 @@ class petty_cash_expense(models.Model):
     def _get_balance(self):
         for expense in self:
             # Calculate total approved funds (all users' documents: the balance belongs to the employee)
-            request_ids = self.env['petty.cash.request'].sudo().search([
+            # funds = every payment released to this employee in this fund (requests can be paid in parts)
+            releases = self.env['petty.cash.release'].sudo().search([
                 ('request_by', '=', expense.employee_id.id),
                 ('petty_journal_id', '=', expense.petty_journal_id.id),
-                ('state', '=', 'approve')
             ])
             total_funds = 0.0
-            for req in request_ids:
-                if req.currency_id == expense.currency_id:
-                    total_funds += req.request_amount
+            for rel in releases:
+                if rel.currency_id == expense.currency_id:
+                    total_funds += rel.amount
                 else:
-                    total_funds += req.currency_id._convert(
-                        req.request_amount, expense.currency_id, 
-                        expense.company_id, req.date
-                    )
+                    total_funds += rel.currency_id._convert(
+                        rel.amount, expense.currency_id, expense.company_id, rel.date)
             
             # Calculate total spent (confirmed, legacy "payment" or done)
             # Exclude current record if it's already in those states to avoid double counting
@@ -243,6 +240,9 @@ class petty_cash_expense(models.Model):
                                         balance=expense.currency_id.format(expense.balance),
                                         journal=expense.petty_journal_id.name))
             expense.state = 'confirm'
+            expense.message_subscribe(partner_ids=expense.employee_id.user_id.partner_id.ids)
+            expense._notify(_('Confirmed %(amount)s, waiting to be posted.',
+                              amount=expense.currency_id.format(expense.expense_amount)), expense.employee_id)
 
     def action_post_expense(self):
         """Book the expense: posts the journal entry and closes the expense."""
@@ -254,6 +254,8 @@ class petty_cash_expense(models.Model):
             move = self.env['account.move'].sudo().create(expense._prepare_move_vals())
             move.action_post()
             expense.write({'move_id': move.id, 'state': 'done'})
+            expense._notify(_('Posted by %(user)s (journal entry %(move)s).', user=self.env.user.name,
+                              move=move.name), expense.employee_id)
 
     def action_view_move(self):
         self.ensure_one()
@@ -271,9 +273,18 @@ class petty_cash_expense(models.Model):
             if expense.move_id and expense.move_id.state == 'draft':
                 expense.move_id.sudo().button_cancel()
             expense.state = 'cancel'
+            expense._notify(_('Cancelled by %s.', self.env.user.name), expense.employee_id)
 
     def action_draft(self):
         self.write({'state': 'draft', 'move_id': False})
+        self._notify(_('Reset to draft by %s.', self.env.user.name))
+
+    def _notify(self, body, employees=None):
+        """Log `body` in the chatter; the users of `employees` (except the one acting) also get it in their inbox."""
+        for expense in self:
+            partners = (employees or self.env['hr.employee']).user_id.partner_id - self.env.user.partner_id
+            expense.message_post(body=body, partner_ids=partners.ids,
+                                 subtype_xmlid='mail.mt_comment' if partners else 'mail.mt_note')
 
     def unlink(self):
         for request in self:

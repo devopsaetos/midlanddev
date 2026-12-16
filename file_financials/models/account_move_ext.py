@@ -27,7 +27,7 @@ class AccountMoveExtension(models.Model):
         account_sql = "SELECT COALESCE(SUM(line.debit - line.credit),0) AS balance FROM account_move_line line INNER JOIN account_move move ON (line.move_id=move.id) WHERE move.state = 'posted' " \
                       "AND line.account_id = " + str(account_id) + " AND move.date = '" + today_date + "' "
         self.env.cr.execute(account_sql)
-        account_balance = self._cr.fetchall()[0]
+        account_balance = self.env.cr.fetchall()[0]
         if account_balance:
             balance = account_balance
         return int(balance[0])

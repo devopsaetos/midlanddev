@@ -6,7 +6,7 @@
             <field name="model">plot.inventory</field>
             <field name="inherit_id" ref="real_estate.plot_inventory_form"/>
             <field name="arch" type="xml">
-                <xpath expr="//field[@name='unit_class_id']" position="after">
+                <xpath expr="//group[@name='investor_details']" position="inside">
                     <field name="investor_file_id" force_save="1" options="{'no_create': True,'no_edit': True,'no_create_edit': True, 'no_open': True}"/>
                     <field name="file_id" force_save="1" options="{'no_create': True,'no_edit': True,'no_create_edit': True, 'no_open': True}"/>
                 </xpath>

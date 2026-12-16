@@ -21,7 +21,7 @@ class RequisitionOrder(models.Model):
     def default_get(self, fields):
         ctx = dict(self.env.context)
         res = super(RequisitionOrder, self.with_context(ctx)).default_get(fields)
-        selected_products = self._context.get('request_line_ids')
+        selected_products = self.env.context.get('request_line_ids')
         if selected_products:
             selected_line_ids = self.env['requisition.line'].browse(selected_products)
             values = []

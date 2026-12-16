@@ -1,124 +1,137 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-Copyright (C) 2018 DevIntelle Consulting Service Pvt.Ltd (<http://www.devintellecs.com>).
-
-For Module Support : devintelle@gmail.com  or Skype : devintelle
- -->
 <odoo>
+    <!-- Petty Cash Request in the company document style (same letterhead, colours,
+         signature block and footer as the Vendor Bill / Inspection reports). -->
     <template id="main_pettycash_template">
-         <t t-call="web.external_layout">
-            <div class="page" style="font-size: 12px;">
-                <!-- <span style="font-size: 18px;font-weight: bold;">
-                    <center> <span t-field="o.name"/></center>
-                </span>-->
-                <span style="font-size: 18px;font-weight: bold;">
-                    <center>Petty Cash Request</center>
-                </span>
-                <table width="100%" style="font-size: 14px;margin-top: 20px;">
-                    <td>
-                        <b>Number</b>&#160;:&#160;
-                        <span t-field="o.name"/>
-                    </td>
-                    <td style="text-align:right;">
-                        <b>Status</b>&#160;:&#160;
-                        <span t-field="o.state"/>
-                    </td>
-                </table>
-                  <table width="100%" style="font-size: 14px;margin-top: 25px;">
-                  <tr style="line-height: 20px;">
-                        <td width="12%">
-                            <b>Request To</b>
-                        </td>
-                        <td width="5%">:</td>
-                        <td width="33%">
-                            <span t-field="o.request_to"/>
-                        </td>
-                        <td width="12%">
-                            <b>Date</b>
-                        </td>
-                        <td width="5%">:</td>
-                        <td width="33%">
-                            <span t-field="o.date" t-options='{"format": "dd/MM/yyyy"}'/>
-                        </td>
-                    </tr>
-                   
-                  
-                    <tr style="line-height: 22px;">
-                        <td width="20%">
-                            <b>Request By</b>
-                        </td>
-                        <td width="5%">:</td>
-                        <td width="30%">
-                            <span t-field="o.request_by"/>
-                        </td>
-                        <td width="15%">
-                            <b>Request Amount</b>
-                        </td>
-                        <td width="5%">:</td>
-                        <td width="30%">
-                            <span t-field="o.request_amount"/>
-                        </td>
-                    </tr>
-                     <tr style="line-height: 22px;">
-                        <td width="20%">
-                            <b>From(Payment Journal)</b>
-                        </td>
-                        <td width="5%">:</td>
-                        <td width="35%">
-                            <span t-field="o.payment_journal_id"/>
-                        </td>
-                        <td width="15%"></td>
-                        <td width="5%"></td>
-                        <td width="30%"></td>
-                    </tr>
-                    <tr style="line-height: 22x;">
-                        <td width="20%">
-                            <b>To (Petty Cash Journal)</b>
-                        </td>
-                        <td width="5%">:</td>
-                        <td width="30%">
-                            <span t-field="o.petty_journal_id"/>
-                        </td>
-                         <td width="15%"></td>
-                        <td width="5%"></td>
-                        <td width="30%"></td>
-                    </tr>
-                    
-                    </table>
-                    <t t-if="o.note != '&lt;p&gt;&lt;br&gt;&lt;/p&gt;'">
-                    <p style="font-weight: bold;font-size: 14px;margin-bottom: 5px;margin-top: 25px;">
-                        Description
-                    </p>
-                    <p>
-                        <span t-raw="o.note"/>
-                    </p>
+        <t t-call="web.basic_layout">
+            <t t-set="dfmt" t-value="lambda d: d.strftime('%d-%b-%Y') if d else ''"/>
+            <t t-set="dtfmt" t-value="lambda d: context_timestamp(d).strftime('%d-%b-%Y %I:%M %p') if d else ''"/>
+            <t t-set="amt" t-value="lambda v: '{:,.2f}'.format(v or 0.0)"/>
+            <t t-set="cur" t-value="o.currency_id.name or ''"/>
+            <t t-set="state_label" t-value="dict(o._fields['state']._description_selection(o.env)).get(o.state, '')"/>
+            <div class="page">
+                <style type="text/css">
+                    .page { position: relative; font-family: Arial, 'Liberation Sans', Helvetica, sans-serif; font-size: 10pt; color: #000; line-height: 1.2; }
+                    .doc-title { text-align: center; font-weight: 700; font-size: 15.8pt; letter-spacing: 4.2px; padding-left: 4.2px; color: #0C3A3C; line-height: 22px; margin: 0; }
+                    .doc-sub { text-align: center; font-size: 10.5pt; color: #5a4a4d; border-bottom: 1px solid #b7c9c9; padding: 5px 0 12px 0; margin: 0 0 17px 0; }
+                    .box-wrap { display: table; width: 100%; table-layout: fixed; margin-bottom: 17px; }
+                    .box-cell { display: table-cell; width: 48.5%; vertical-align: top; border: 1px solid #b7c9c9; border-radius: 5px; overflow: hidden; }
+                    .box-gap { display: table-cell; width: 3%; }
+                    .box-head { background-color: #0C3A3C; color: #fff; font-weight: 700; font-size: 10.5pt; letter-spacing: 0.6px; padding: 0 14.8px; margin: -1px -1px 0 -1px; height: 30px; line-height: 30px; }
+                    .box-body { padding: 6px 14.8px; }
+                    .box-row { display: table; width: 100%; padding: 2.6px 0; line-height: 17px; font-size: 10pt; }
+                    .box-row.strong { font-weight: 700; }
+                    .box-lbl { display: table-cell; vertical-align: top; white-space: nowrap; width: 128px; }
+                    .box-val { display: table-cell; vertical-align: top; word-wrap: break-word; }
+                    .result-bar { display: table; width: 100%; table-layout: fixed; border: 1px solid #b7c9c9; border-radius: 5px; margin-bottom: 17px; }
+                    .result-bar .rb-cell { display: table-cell; text-align: center; padding: 8px 6px; border-right: 1px solid #d5e0e0; vertical-align: middle; }
+                    .result-bar .rb-cell:last-child { border-right: 0; }
+                    .rb-lbl { display: block; font-size: 8.5pt; color: #5a4a4d; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 3px; }
+                    .rb-val { display: block; font-size: 11pt; font-weight: 700; color: #0C3A3C; }
+                    .sec-title { color: #0C3A3C; font-weight: 700; font-size: 11pt; letter-spacing: 0.6px; text-transform: uppercase; border-bottom: 1.4px solid #0C3A3C; padding-bottom: 4px; margin: 4px 0 8px 0; page-break-after: avoid; }
+                    .page table.line-tbl, .page table.line-tbl tr, .page table.line-tbl td, .page table.line-tbl th { border-left: 0 none transparent !important; border-right: 0 none transparent !important; border-top: 0 none transparent !important; }
+                    .line-tbl { width: 100%; border-collapse: collapse; margin-bottom: 17px; }
+                    .line-tbl th { white-space: nowrap; vertical-align: middle; background-color: #0C3A3C; color: #fff; font-size: 9.5pt; font-weight: 700; height: 30px; padding: 0 8px; border: 0 !important; text-align: left; }
+                    .line-tbl td { vertical-align: middle; padding: 7px 8px; font-size: 9.5pt; color: #000; border: 0 !important; border-bottom: 1px solid #d5e0e0 !important; line-height: 15px; }
+                    .line-tbl tr { page-break-inside: avoid; }
+                    .line-tbl .tr { text-align: right; white-space: nowrap; }
+                    .line-tbl tr.tot td { font-weight: 700; font-size: 10.5pt; background-color: #0C3A3C; color: #fff; border-bottom: 0 !important; }
+                    .note-box { border: 1px solid #b7c9c9; border-left: 4px solid #0C3A3C; padding: 8px 12px; margin-bottom: 17px; white-space: pre-wrap; line-height: 16px; page-break-inside: avoid; }
+                    .sign-wrap { display: table; width: 100%; table-layout: fixed; margin-top: 70px; page-break-inside: avoid; }
+                    .sign-cell { display: table-cell; width: 29.57%; text-align: center; border-top: 1.4px solid #0C3A3C; padding-top: 8.8px; font-weight: 700; font-size: 10pt; line-height: 18.5px; }
+                    .sign-cell span { display: block; font-weight: 400; font-size: 10pt; }
+                    .sign-cell span.sd { font-size: 9pt; color: #5a4a4d; }
+                    .sign-gap { display: table-cell; width: 5.6%; }
+                </style>
+
+                <t t-call="dev_petty_cash.petty_cash_doc_header">
+                    <t t-set="company" t-value="o.company_id"/>
                 </t>
-                    <table width="100%" style="font-size: 14px;margin-top: 30%;">
-                    <td style="margin-top: 1%;">
-                        <b>Request By 
-                         <br/>
-                         <br/>
-                         <br/>
-                          <br/>
-                         <br/>
-                         <br/>
-                         <br/> ( <span t-field="o.request_by" /> )
-                            <br/>____________________________</b><br/>
-                    </td>
-                    <td style="text-align:right;">
-                        <b>Approved By 
-                        <br/>
-                         <br/>
-                         <br/>
-                         <br/>
-                          <br/>
-                         <br/>
-                         <br/> ( <span t-field="o.request_to"  /> )
-                          <br/>____________________________</b><br/>
-                    </td>
-                </table>
+                <div class="doc-title">PETTY CASH REQUEST</div>
+                <div class="doc-sub"><t t-esc="o.name"/></div>
+
+                <div class="result-bar">
+                    <div class="rb-cell"><span class="rb-lbl">Request No</span><span class="rb-val"><t t-esc="o.name"/></span></div>
+                    <div class="rb-cell"><span class="rb-lbl">Date</span><span class="rb-val"><t t-esc="dfmt(o.date) or '-'"/></span></div>
+                    <div class="rb-cell"><span class="rb-lbl">Request Amount (<t t-esc="cur"/>)</span><span class="rb-val"><t t-esc="amt(o.request_amount)"/></span></div>
+                    <div class="rb-cell"><span class="rb-lbl">Status</span><span class="rb-val"><t t-esc="state_label"/></span></div>
                 </div>
+
+                <div class="box-wrap">
+                    <div class="box-cell">
+                        <div class="box-head">Request Details</div>
+                        <div class="box-body">
+                            <div class="box-row strong"><span class="box-lbl">Request By</span><span class="box-val"><t t-esc="o.request_by.name or ''"/></span></div>
+                            <div class="box-row"><span class="box-lbl">Request To</span><span class="box-val"><t t-esc="o.request_to.name or ''"/></span></div>
+                            <div class="box-row" t-if="o.approved_by_id"><span class="box-lbl">Approved By</span><span class="box-val"><t t-esc="o.approved_by_id.name"/></span></div>
+                            <div class="box-row" t-if="o.approved_date"><span class="box-lbl">Approved On</span><span class="box-val"><t t-esc="dtfmt(o.approved_date)"/></span></div>
+                            <div class="box-row"><span class="box-lbl">Company</span><span class="box-val"><t t-esc="o.company_id.name"/></span></div>
+                        </div>
+                    </div>
+                    <div class="box-gap"></div>
+                    <div class="box-cell">
+                        <div class="box-head">Fund Details</div>
+                        <div class="box-body">
+                            <div class="box-row strong"><span class="box-lbl">Petty Cash Journal</span><span class="box-val"><t t-esc="o.petty_journal_id.name or ''"/></span></div>
+                            <div class="box-row" t-if="o.payment_journal_id"><span class="box-lbl">Payment Journal</span><span class="box-val"><t t-esc="o.payment_journal_id.name"/></span></div>
+                            <div class="box-row"><span class="box-lbl">Request Amount</span><span class="box-val"><t t-esc="cur"/> <t t-esc="amt(o.request_amount)"/></span></div>
+                            <div class="box-row"><span class="box-lbl">Paid Amount</span><span class="box-val"><t t-esc="cur"/> <t t-esc="amt(o.paid_amount)"/></span></div>
+                            <div class="box-row strong"><span class="box-lbl">Remaining</span><span class="box-val"><t t-esc="cur"/> <t t-esc="amt(o.remaining_amount)"/></span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <t t-if="o.release_ids">
+                    <div class="sec-title">Payments</div>
+                    <table class="line-tbl">
+                        <thead>
+                            <tr>
+                                <th style="width:5%;">#</th>
+                                <th style="width:15%;">Date</th>
+                                <th>Payment</th>
+                                <th style="width:22%;">Payment Journal</th>
+                                <th style="width:18%;">Paid By</th>
+                                <th style="width:16%; text-align:right;">Amount (<t t-esc="cur"/>)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr t-foreach="o.release_ids" t-as="rel">
+                                <td><t t-esc="rel_index + 1"/></td>
+                                <td><t t-esc="dfmt(rel.date)"/></td>
+                                <td style="font-weight:700;"><t t-esc="rel.payment_id.name or ''"/></td>
+                                <td><t t-esc="rel.payment_journal_id.name or ''"/></td>
+                                <td><t t-esc="rel.paid_by_id.name or ''"/></td>
+                                <td class="tr"><t t-esc="amt(rel.amount)"/></td>
+                            </tr>
+                            <tr class="tot">
+                                <td colspan="5" class="tr">Total Paid</td>
+                                <td class="tr"><t t-esc="amt(o.paid_amount)"/></td>
+                            </tr>
+                        </tbody>
+                    </table>
                 </t>
+
+                <t t-if="o.note and o.note.strip()">
+                    <div class="sec-title">Description</div>
+                    <div class="note-box"><t t-esc="o.note.strip()"/></div>
+                </t>
+
+                <div class="sign-wrap">
+                    <div class="sign-cell">Requested By<span><t t-esc="o.request_by.name or ''"/></span><span class="sd">Date: ____________</span></div>
+                    <div class="sign-gap"></div>
+                    <div class="sign-cell">Approved By<span><t t-esc="(o.approved_by_id or o.request_to).name or ''"/></span><span class="sd">Date: ____________</span></div>
+                    <div class="sign-gap"></div>
+                    <div class="sign-cell">Received By<span>Accounts</span><span class="sd">Date: ____________</span></div>
+                </div>
+            </div>
+
+            <div class="footer">
+                <div style="width:100%; border-top:1px solid #d5e0e0; padding-top:6px; font-size:8pt; color:#000; font-family:Arial, 'Liberation Sans', Helvetica, sans-serif; display:table;">
+                    <div style="display:table-cell; width:70%;">This is a system-generated document.</div>
+                    <div style="display:table-cell; width:30%; text-align:right;">Page <span class="page"/> of <span class="topage"/></div>
+                </div>
+            </div>
+        </t>
     </template>
 
     <template id="petty_cash_template">

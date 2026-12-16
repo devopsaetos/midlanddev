@@ -1285,7 +1285,7 @@ class Investment(models.Model):
             rec.no_of_issued_files = len(self.env['file'].search([('investment_id', '=', rec.id)]))
 
     def issued_files(self):
-        obj = self._context.get('current_view')
+        obj = self.env.context.get('current_view')
         if obj == 'building' or self.project_type == 'skyscraper':
             tree_view = (self.env.ref('land_development.file_tree').id, 'list')
             form_view = (self.env.ref('land_development.file_form').id, 'form')

@@ -65,7 +65,7 @@ class ProjectTask(models.Model):
             'view_mode': 'list,form',
             'res_model': 'issue.requistion',
             'domain': [('task_id', '=', self.id)],
-            'context': dict(self._context),
+            'context': dict(self.env.context),
         }
 
     def button_view_stock_transactions(self):
@@ -76,5 +76,5 @@ class ProjectTask(models.Model):
             'view_mode': 'list,form',
             'res_model': 'stock.transaction',
             'domain': [('task_id', '=', self.id)],
-            'context': dict(self._context),
+            'context': dict(self.env.context),
         }

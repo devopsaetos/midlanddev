@@ -38,7 +38,7 @@ class ProductTemplate(models.Model):
         return self.env['account.account'].browse(account.id)
 
     def action_create_new_request(self):
-        ctx = self._context.copy()
+        ctx = self.env.context.copy()
         ctx.update({'default_petty_journal_id': self.id })
         view_id = self.env.ref("dev_petty_cash.view_petty_cash_request_form").id
         return {
@@ -52,7 +52,7 @@ class ProductTemplate(models.Model):
 	    }
 
     def action_create_new_expense(self):
-        ctx = self._context.copy()
+        ctx = self.env.context.copy()
         ctx.update({'default_petty_journal_id': self.id })
         view_id = self.env.ref("dev_petty_cash.view_petty_cash_expense_form").id
         return {
@@ -137,8 +137,7 @@ class ProductTemplate(models.Model):
 
     def compute_total_request_amount(self):
         for data in self:
-            request_amount_ids = self.env['petty.cash.request'].search([('petty_journal_id', '=', data.id), ('state', '=', 'approve')])
-            amount = sum(line.request_amount for line in request_amount_ids)
+            amount = sum(self.env['petty.cash.release'].search([('petty_journal_id', '=', data.id)]).mapped('amount'))
             data.total_request_amount = amount
            
 
@@ -146,7 +145,7 @@ class ProductTemplate(models.Model):
         list_id = self.env.ref('dev_petty_cash.view_petty_cash_request_list').id
         form_id = self.env.ref('dev_petty_cash.view_petty_cash_request_form').id
         for data in self:
-            total_approve_amount_ids = self.env['petty.cash.request'].search([('petty_journal_id', '=', data.id), ('state', '=', 'approve')])
+            total_approve_amount_ids = self.env['petty.cash.request'].search([('petty_journal_id', '=', data.id), ('state', 'in', ('partial', 'paid'))])
             return {
                 'name': 'Approve Amount',
                 'type': 'ir.actions.act_window',

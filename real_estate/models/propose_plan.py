@@ -408,7 +408,7 @@ class ProposePlan(models.Model):
     def fields_view_get(self, view_id=None, view_type=False, context=None, toolbar=False, submenu=False):
         res = super(ProposePlan, self).fields_view_get(view_id=view_id, view_type=view_type, toolbar=toolbar, submenu=submenu)
 
-        id = self._context.get('active_id')
+        id = self.env.context.get('active_id')
         crm_id = self.env['crm.lead'].browse(id)
         token_id = self.env['token.money'].browse(id)
         if crm_id or token_id:

@@ -39,7 +39,7 @@ class MembersCheck(models.TransientModel):
             }
 
     def new_record(self):
-        obj = self._context.get('current_view')
+        obj = self.env.context.get('current_view')
         search = []
         partner = self.env['res.member']
         if self.cnic:

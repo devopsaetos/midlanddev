@@ -94,7 +94,7 @@ class ApplyAdvancePayments(models.TransientModel):
     @api.model
     def default_get(self, fields):
         rec = super(ApplyAdvancePayments, self).default_get(fields)
-        context = dict(self._context or {})
+        context = dict(self.env.context or {})
         active_model = context.get('active_model')
         active_ids = context.get('active_ids')
 
@@ -151,7 +151,7 @@ class ApplyAdvancePayments(models.TransientModel):
                 raise ValidationError(_('You cannot adjust more than invoice remaining amount %s.' %(record.invoice_residual)))
 
             partner_id = self.env['res.partner']._find_accounting_partner(record.partner_id).id
-            invoices = self.env['account.move'].browse(self._context.get('active_ids'))
+            invoices = self.env['account.move'].browse(self.env.context.get('active_ids'))
             invoice_move_lines = invoices.mapped('line_ids')
             invoice_move_lines = invoice_move_lines.filtered(
                 lambda r: not r.reconciled and r.account_id.account_type in ('asset_receivable', 'liability_payable'))
@@ -305,8 +305,8 @@ class ApplyAdvancePayments(models.TransientModel):
                 return {
                     'type': "ir.actions.act_window",
                     'res_model': 'account.move',
-                    'res_id': self._context.get('active_id'),
-                    'context': self._context,
+                    'res_id': self.env.context.get('active_id'),
+                    'context': self.env.context,
                     'view_mode': 'form',
                     'target': "target",
                 }

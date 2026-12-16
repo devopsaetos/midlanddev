@@ -4,7 +4,7 @@
         <field name="name">view.petty.cash.request.list</field>
         <field name="model">petty.cash.request</field>
         <field name="arch" type="xml">
-            <list string="Petty Cash" decoration-muted="state in ('cancel', 'reject')" decoration-info="state == 'request'">
+            <list string="Petty Cash" decoration-muted="state in ('cancel', 'reject')" decoration-info="state == 'request'" decoration-warning="state in ('approve', 'partial')">
                 <field name="name"/>
                 <field name="request_to" optional="show"/>
                 <field name="request_by" optional="show"/>
@@ -12,10 +12,12 @@
                 <field name="payment_journal_id" optional="hide"/>
                 <field name="petty_journal_id" optional="show"/>
                 <field name="request_amount" sum="Total"/>
+                <field name="paid_amount" sum="Total" optional="show"/>
+                <field name="remaining_amount" sum="Total" optional="show"/>
                 <field name="currency_id" column_invisible="1"/>
                 <field name="company_id" optional="hide"/>
                 <field name="user_id" optional="hide"/>
-                <field name="state" widget="badge" decoration-success="state == 'approve'" decoration-info="state == 'request'" decoration-danger="state in ('cancel', 'reject')"/>
+                <field name="state" widget="badge" decoration-success="state == 'paid'" decoration-warning="state in ('approve', 'partial')" decoration-info="state == 'request'" decoration-danger="state in ('cancel', 'reject')"/>
             </list>
         </field>
     </record>
@@ -29,24 +31,33 @@
                     <button name="action_request" string='Request Cash'
                             type='object' class="oe_highlight"
                             invisible="state != 'draft'"/>
-                    <button name="action_approve" string='Approve Request'
+                    <button name="action_approve" string='Approve'
                             type='object' class="oe_highlight" invisible="state != 'request'"
                             groups="dev_petty_cash.group_petty_manager"
-                            help="Pays the amount from the payment journal into the petty cash journal (Dr Petty Cash / Cr Bank)."/>
+                            help="Approves the request. No money moves yet: the funds are released with Pay."/>
+                    <button name="action_pay" string='Pay'
+                            type='object' class="oe_highlight" invisible="state not in ('approve', 'partial') or not can_pay"
+                            help="Pays the Amount to Pay from the payment journal into the petty cash journal (Dr Petty Cash / Cr Bank). Paying less than what is remaining leaves the request Partially Paid."/>
 
                     <button name="action_draft" string='Set To Draft'
                             type='object' invisible="state not in ('cancel', 'reject')"/>
 
                     <button name="action_reject" string='Reject'
-                            type='object' invisible="state != 'request'" groups="dev_petty_cash.group_petty_manager"/>
+                            type='object' invisible="state not in ('request', 'approve')" groups="dev_petty_cash.group_petty_manager"/>
 
                     <button name="action_cancel" string='Cancel'
-                            type='object' invisible="state != 'request'"/>
+                            type='object' invisible="state not in ('request', 'approve')"/>
 
 
-                    <field name="state" widget="statusbar" statusbar_visible="draft,request,approve"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,request,approve,paid"/>
                 </header>
                 <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_payments" type="object" class="oe_stat_button" icon="fa-money"
+                                invisible="not release_count">
+                            <field name="release_count" widget="statinfo" string="Payments"/>
+                        </button>
+                    </div>
                     <h3>
                         <field name="name" readonly="1"/>
                     </h3>
@@ -54,7 +65,6 @@
                         <group>
                             <field name="request_to" required='1' readonly="state!='draft'"/>
                             <field name="request_by" required='1' readonly="state!='draft'"/>
-                            <field name="payment_journal_id" required='1' readonly="state!='draft'"/>
                             <field name="petty_journal_id" required='1' readonly="state!='draft'"/>
                         </group>
                         <group>
@@ -62,12 +72,47 @@
                             <field name="request_amount" required='1' widget="monetary" readonly="state!='draft'"/>
                             <field name="user_id" required='1' readonly="1"/>
                             <field name="company_id" required='1' readonly="state!='draft'"/>
-                            <field name="payment_id" readonly="1" invisible="not payment_id"/>
+                            <field name="can_pay" invisible="1"/>
                             <field name="balance" invisible="1" widget="monetary"/>
                             <field name="currency_id" invisible="1"/>
                         </group>
                     </group>
+                    <group string="Release of Funds" invisible="state not in ('approve', 'partial', 'paid')">
+                        <group>
+                            <field name="paid_amount" widget="monetary"/>
+                            <field name="remaining_amount" widget="monetary"
+                                   decoration-warning="remaining_amount > 0" decoration-bf="remaining_amount > 0"/>
+                            <field name="payment_journal_id" options="{'no_create': True}"
+                                   invisible="state == 'paid'"
+                                   readonly="state not in ('approve', 'partial') or not can_pay"
+                                   required="state in ('approve', 'partial') and can_pay"
+                                   placeholder="Selected by whoever pays"/>
+                            <field name="payment_amount" widget="monetary" invisible="state == 'paid'"
+                                   readonly="state not in ('approve', 'partial') or not can_pay"
+                                   required="state in ('approve', 'partial') and can_pay"/>
+                            <field name="payment_date" invisible="state == 'paid'"
+                                   readonly="state not in ('approve', 'partial') or not can_pay"
+                                   placeholder="Today, when Pay is clicked"/>
+                        </group>
+                        <group>
+                            <field name="approved_by_id" invisible="not approved_by_id"/>
+                            <field name="approved_date" invisible="not approved_date"/>
+                            <field name="paid_by_id" invisible="not paid_by_id"/>
+                        </group>
+                    </group>
                     <notebook>
+                        <page string="Payments" name="payments" invisible="not release_ids">
+                            <field name="release_ids" readonly="1">
+                                <list>
+                                    <field name="date"/>
+                                    <field name="payment_journal_id"/>
+                                    <field name="payment_id"/>
+                                    <field name="paid_by_id"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                    <field name="amount" sum="Total Paid"/>
+                                </list>
+                            </field>
+                        </page>
                         <page string="Description">
                             <field name="note" placeholder="Description......" readonly="state not in ['draft']"/>
                         </page>
@@ -90,7 +135,9 @@
                 <field name="petty_journal_id"/>
                 <filter string="Draft" name="draft" domain="[('state', '=', 'draft')]"/>
                 <filter string="Requested" name="request" domain="[('state', '=', 'request')]"/>
-                <filter string="Approved" name="approve" domain="[('state', '=', 'approve')]"/>
+                <filter string="Approved (To Pay)" name="approve" domain="[('state', '=', 'approve')]"/>
+                <filter string="Partially Paid" name="partial" domain="[('state', '=', 'partial')]"/>
+                <filter string="Paid" name="paid" domain="[('state', '=', 'paid')]"/>
                 <filter string="Rejected / Cancelled" name="cancel" domain="[('state', 'in', ('cancel', 'reject'))]"/>
                 <separator/>
                 <filter string="Date" name="filter_date" date="date"/>
@@ -115,6 +162,8 @@
                 <field name="request_by" type="row"/>
                 <field name="state" type="col"/>
                 <field name="request_amount" type="measure"/>
+                <field name="paid_amount" type="measure"/>
+                <field name="remaining_amount" type="measure"/>
             </pivot>
         </field>
     </record>
@@ -146,7 +195,7 @@
     <!--Menus-->
 
     <menuitem name="Petty Cash" id="dev_petty_cash_menu"
-              sequence="5" groups="dev_petty_cash.group_petty_user" web_icon="dev_petty_cash,static/description/icon.png"/>
+              sequence="5" groups="dev_petty_cash.group_petty_user" web_icon="dev_petty_cash,static/description/petty_cash_icon_text.png"/>
 
     <menuitem name="Petty Cash Request" id="dev_petty_cash_request_menu"
               parent='dev_petty_cash_menu'

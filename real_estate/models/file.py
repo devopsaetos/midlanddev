@@ -71,6 +71,8 @@ class File(models.Model):
     sector_id = fields.Many2one('sector', readonly=False, tracking=True)
     street_id = fields.Many2one('street', readonly=False, tracking=True)
     bucket_id = fields.Many2one('unit.bucket', string='Bucket', readonly=False, tracking=True)
+    # Only some societies group their plots in buckets; the form hides Bucket for the others.
+    show_bucket = fields.Boolean(compute='_compute_show_bucket')
     inventory_id = fields.Many2one('plot.inventory', 'Plot No', domain=lambda self: self._check_inventory_id(),
                                    tracking=True)
     unit_number = fields.Char(related='inventory_id.name', store=True, readonly=False, tracking=True)
@@ -114,6 +116,10 @@ class File(models.Model):
     ], default='custom')
     predefine_plan_id = fields.Many2one('predefine.plan')
     installment_created = fields.Boolean(default=False)
+    # "Invoice Created" ticked by hand on a plan line = already invoiced outside this
+    # system: no invoice is generated for it and the file can be approved without one.
+    has_invoiced_line = fields.Boolean(compute='_compute_invoiced_lines')
+    all_lines_invoiced = fields.Boolean(compute='_compute_invoiced_lines')
     plan_description = fields.Char('Plan Description', store=True, readonly=False)
     interval_id = fields.Many2one(
         'payment.interval',
@@ -557,6 +563,17 @@ class File(models.Model):
 
     @api.onchange('society_id', 'phase_id', 'bucket_id', 'category_id', 'unit_category_type_id', 'sector_id')
     def _phase_domain(self):
+        # Society > Phase > Sector > Plot: drop whatever no longer belongs to its parent.
+        if self.phase_id and self.phase_id.society_id != self.society_id:
+            self.phase_id = False
+        if self.sector_id and self.sector_id.phase_id != self.phase_id:
+            self.sector_id = False
+        plot = self.inventory_id
+        if plot and (plot.society_id != self.society_id or plot.phase_id != self.phase_id
+                     or (self.sector_id and plot.sector_id != self.sector_id)):
+            self.inventory_id = False
+            self._price_list()
+            self._sale_amount()
         # Clear a stale Unit only if it no longer belongs to the newly
         # picked Bucket — guarded (not unconditional) because this onchange
         # also re-fires when _onchange_inventory sets self.bucket_id to
@@ -599,15 +616,17 @@ class File(models.Model):
             raise ValidationError("Please create installment plan first.")
 
     def approve(self):
-        if self.no_of_invoices < 1 and self.type == 'normal':
+        if self.no_of_invoices < 1 and self.type == 'normal' and not self.has_invoiced_line:
             raise ValidationError("Please generate initial invoice first.")
+        if self.payment_states == 'draft' and self.has_invoiced_line:
+            self.payment_states = 'open'
         if self.payment_states == 'draft':
             raise ValidationError("Please pay the down payment invoice.")
         self.file_status = 'approve'
 
 
     def bulk_file_approve(self):
-        active_ids = self._context.get('active_ids')
+        active_ids = self.env.context.get('active_ids')
         files = self.env['file'].browse(active_ids)
         for file in files:
             if not file.no_of_invoices < 1 and not file.type == 'normal' and not file.payment_states == 'draft':
@@ -1350,6 +1369,21 @@ class File(models.Model):
             else:
                 print("NOT UPDATING ANY STATUS OF FILE %s" % (rec))
 
+    @api.depends('installment_plan_ids.invoice_created')
+    def _compute_invoiced_lines(self):
+        for rec in self:
+            flags = rec.installment_plan_ids.mapped('invoice_created')
+            rec.has_invoiced_line = any(flags)
+            rec.all_lines_invoiced = bool(flags) and all(flags)
+
+    @api.depends('society_id', 'bucket_id')
+    def _compute_show_bucket(self):
+        groups = self.env['plot.inventory'].sudo()._read_group(
+            [('society_id', 'in', self.society_id.ids), ('bucket_id', '!=', False)], ['society_id'])
+        bucket_society_ids = {society.id for society, in groups}
+        for rec in self:
+            rec.show_bucket = bool(rec.bucket_id) or rec.society_id.id in bucket_society_ids
+
     @api.depends('society_id', 'phase_id', 'category_id', 'unit_category_type_id', 'sector_id')
     def _property_info_criteria(self):
         if all([self.society_id, self.phase_id, self.category_id, self.unit_category_type_id, self.sector_id]):
@@ -1678,7 +1712,7 @@ class File(models.Model):
         date = self.env.ref('real_estate.ir_cron_check_challenge').till_date or fields.Date.today()
 
         company_id = self.env.company.id
-        cr = self._cr
+        cr = self.env.cr
         cr.execute(f"""
                     SELECT 
                         ip.id AS installment_id, 
@@ -2290,7 +2324,7 @@ class File(models.Model):
         is_user = self.env.user.has_group('real_estate.group_can_create_edit_delete_record')
         is_user2 = self.env.user.has_group('real_estate.group_can_create_record')
         try:
-            from_member = self._context['from_member']
+            from_member = self.env.context['from_member']
         except:
             from_member = False
 
@@ -2340,14 +2374,14 @@ class File(models.Model):
             if 'token_generated' in val:
                 val['token_generated'] = True
             if val.get('name', _('New')) == _('New'):
-                if val.get('project_type') == 'skyscraper' or self._context.get('current_view') == 'buildings':
+                if val.get('project_type') == 'skyscraper' or self.env.context.get('current_view') == 'buildings':
                     val['name'] = self.env['ir.sequence'].next_by_code("file.skyscraper") or _('New')
                 else:
                     val['name'] = self.env['ir.sequence'].next_by_code("file") or _('New')
             if val.get('tracking_id', _('*')) == _('*') and val.get('type') != 'investor':
-                if val.get('project_type') == 'skyscraper' or self._context.get('current_view') == 'buildings':
+                if val.get('project_type') == 'skyscraper' or self.env.context.get('current_view') == 'buildings':
                     val['tracking_id'] = self.env['ir.sequence'].next_by_code("file.tracking.building") or _('*')
-                elif val.get('project_type') == 'housing_society' or self._context.get('current_view') == 'realestate':
+                elif val.get('project_type') == 'housing_society' or self.env.context.get('current_view') == 'realestate':
                     val['tracking_id'] = self.env['ir.sequence'].next_by_code("file.tracking") or _('*')
             if val.get('secret_token', _('New')) == _('New'):
                 val['secret_token'] = secrets.token_hex(10)
@@ -2494,6 +2528,8 @@ class InstallmentPlan(models.Model):
     # payment_created_date = fields.Date('Payment Create Date', store=True, related='invoice_id.payment_id.create_date', readonly=False)
     # payment_created_by = fields.Char('Payment Created By', store=True, related='invoice_id.payment_id.create_uid.name', readonly=False)
     property_invoice_type = fields.Selection(related='invoice_id.property_invoice_type', readonly=False, string='Invoice Type')
+    has_invoice = fields.Boolean(compute='_compute_has_invoice',
+                                 help="A real invoice exists, not only the Invoice Created tick.")
     amount_paid = fields.Float('Amount Paid', store=True, compute='_invoice_id_data', readonly=False)
     residual = fields.Float('Amount Due', store=True, compute='_invoice_id_data', readonly=False)
     payment_status = fields.Selection(string='Payment', store=True, readonly=False, copy=False,
@@ -2598,13 +2634,30 @@ class InstallmentPlan(models.Model):
             if rec.file_id.create_manually == True:
                 rec.amount_manual = round(rec.file_id.net_sale_amount * (rec.percentage / 100))
                 rec.tax_amount = round(rec.amount_manual * (tax_id[0].amount / 100), 2) if tax_id else 0
-                rec.residual = rec.amount_manual + round(rec.amount_manual * (tax_id[0].amount / 100),
-                                                         2) if tax_id else rec.amount_manual
+                rec.residual = rec.amount_manual + rec.tax_amount - rec.amount_paid
+
+    @api.depends('invoice_id')
+    def _compute_has_invoice(self):
+        for rec in self:
+            rec.has_invoice = bool(rec.invoice_id)
+
+    @api.onchange('amount_paid', 'amount_manual')
+    def _onchange_manual_amount_paid(self):
+        """Manual plan: Amount Due and Status follow the Amount Paid typed on the line."""
+        for rec in self:
+            if not rec.file_id.create_manually or rec.has_invoice:
+                continue
+            total = rec.amount_manual + rec.tax_amount
+            if rec.amount_paid < 0 or rec.amount_paid > total:
+                raise UserError(_('Amount Paid must be between 0 and the line amount (%s).', '{:,.2f}'.format(total)))
+            rec.residual = total - rec.amount_paid
+            rec.payment_status = 'not_paid' if not rec.amount_paid else 'partial' if rec.residual else 'paid'
 
     def unlink(self):
         for rec in self:
-            if rec.invoice_created:
-                raise UserError(_('You cannot delete record when invoice is created!'))
+            # the tick alone (no real invoice, nothing paid) does not block
+            if rec.invoice_created and (rec.has_invoice or rec.amount_paid):
+                raise UserError(_('You cannot delete a line that has an invoice or a paid amount!'))
 
         return super(InstallmentPlan, self).unlink()
 
@@ -2950,7 +3003,7 @@ class InvoicePopupLine(models.TransientModel):
     def _compute_total_value(self):
         for rec in self:
             rec.total = rec.value if rec.payment_type == 'fix' else \
-                [self.env['file'].browse(self._context['active_id']).sale_amount * rec.value / 100][0]
+                [self.env['file'].browse(self.env.context['active_id']).sale_amount * rec.value / 100][0]
 
     @api.depends('total', 'initial_payment')
     def _compute_remaining_value(self):

@@ -1,200 +1,134 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-Copyright (C) 2018 DevIntelle Consulting Service Pvt.Ltd (<http://www.devintellecs.com>).
-
-For Module Support : devintelle@gmail.com  or Skype : devintelle
- -->
 <odoo>
+    <!-- Petty Cash Expense in the company document style (same letterhead, colours,
+         signature block and footer as the Vendor Bill / Inspection reports). -->
     <template id="main_pettycash_exp_template">
-         <t t-call="web.external_layout">
-            <div class="page" style="font-size: 12px;">
-                <!-- <span style="font-size: 18px;font-weight: bold;">
-                    <center> <span t-field="o.name"/></center>
-                </span>-->
-                <span style="font-size: 18px;font-weight: bold;">
-                    <center>Petty Cash Expense</center>
-                </span>
-                  <!--<table width="100%" style="font-size: 14px;margin-top: 20px;">
-                  <td>
-                        <b>Number</b>&#160;:&#160;
-                        <span t-field="o.name"/>
-                    </td>
-                    <td style="text-align:center;margin-right: 20px;">
-                        <b>Status</b>&#160;:&#160;
-                        <span t-field="o.state"/>
-                    </td>
-                </table>-->
-                  <table width="100%" style="font-size: 14px;margin-top: 25px;">
-                  <!--<tr style="line-height: 20px;">
-                        <td width="12%">
-                            <b>Employee</b>
-                        </td>
-                        <td width="5%">:</td>
-                        <td width="33%">
-                            <span t-field="o.employee_id.name"/>
-                        </td>
-                        <td width="12%">
-                            <b>Date</b>
-                        </td>
-                        <td width="5%">:</td>
-                        <td width="33%">
-                            <span t-field="o.date" t-options='{"format": "dd/MM/yyyy"}'/>
-                        </td>
-                    </tr>-->
-                   
-                    <tr style="line-height: 22x;">
-                        <td width="8%"> </td>
-                        <td width="5%"></td>
-                        <td width="33%"> </td>
-                        <td >
-                        <b>Status</b>&#160;:&#160;
-                        <span t-field="o.state"/>
-                        </td>
-                        
-                    </tr>
-                     <tr style="line-height: 22px;">
-                     <td width="12%">
-                            <b>Employee</b>
-                        </td>
-                        <td width="5%">:</td>
-                        <td width="25%">
-                            <span t-field="o.employee_id.name"/>
-                        </td>
-                        
-                        <td width="20%">
-                            <b>From (Petty Cash Journal)</b>
-                        </td>
-                        <td width="5%">:</td>
-                        <td width="40%">
-                            <span t-field="o.petty_journal_id"/>
-                        </td>
-                        
-                    </tr>
-                    <tr style="line-height: 22x;">
-                        <td width="12%">
-                            <b>Date</b>
-                        </td>
-                        <td width="5%">:</td>
-                        <td width="25%">
-                            <span t-field="o.date" t-options='{"format": "dd/MM/yyyy"}'/>
-                        </td>
-                        <td width="20%">
-                            <b>Journal Entry</b>
-                        </td>
-                        <td width="5%">:</td>
-                        <td width="40%">
-                            <span t-field="o.move_id"/>
-                        </td>
-                        
-                    </tr>
-                    
-                    </table>
-                 <h2 style="text-align:left;margin-top: 20px;">
-                    <span >Expense # </span>
-                    <span t-field="o.name"></span>
-                </h2>
-                 <t t-if="o.expense_lines">
-                    <p style="font-weight: bold;font-size: 14px;margin-bottom: 5px;margin-top: 20px;">
-                        Expense
-                    </p>
-                    <table width="100%" style="table-layout: fixed;" class="table table-condensed">
-                        <tr style="word-wrap: break-word;line-height: 12px;">
-                            <td width="25%" style="border-bottom: 2px solid black;border-top: 1px solid white;">
-                                <b>Particulars</b>
-                            </td>
-                            <td width="25%" style="border-bottom: 2px solid black;border-top: 1px solid white;">
-                                <b>Account</b>
-                            </td>
-                            <td width="25%"
-                                style="border-bottom: 2px solid black;border-top: 1px solid white;">
-                                <b>Analytic Account</b>
-                            </td>
-                            <td width="20%"
-                                style="text-align: right;border-bottom: 2px solid black;border-top: 1px solid white;">
-                                <b>Amount</b>
-                            </td>
-                        </tr>
-                        <tr t-foreach="o.expense_lines" t-as="line"
-                            style="word-wrap: break-word;line-height: 12px;">
-                            <td>
-                                <span t-field="line.product_id"/>
-                            </td>
-                            <td>
-                                <span t-field="line.account_id"/>
-                            </td>
-                            <td >
-                                <span t-field="line.analytic_account_id"/>
-                            </td>
-                            <td style="text-align: right;">
-                                <span t-field="line.amount"/>
-                            </td>
-                        </tr>
-                    </table>
+        <t t-call="web.basic_layout">
+            <t t-set="dfmt" t-value="lambda d: d.strftime('%d-%b-%Y') if d else ''"/>
+            <t t-set="amt" t-value="lambda v: '{:,.2f}'.format(v or 0.0)"/>
+            <t t-set="cur" t-value="o.currency_id.name or ''"/>
+            <t t-set="state_label" t-value="dict(o._fields['state']._description_selection(o.env)).get(o.state, '')"/>
+            <div class="page">
+                <style type="text/css">
+                    .page { position: relative; font-family: Arial, 'Liberation Sans', Helvetica, sans-serif; font-size: 10pt; color: #000; line-height: 1.2; }
+                    .doc-title { text-align: center; font-weight: 700; font-size: 15.8pt; letter-spacing: 4.2px; padding-left: 4.2px; color: #0C3A3C; line-height: 22px; margin: 0; }
+                    .doc-sub { text-align: center; font-size: 10.5pt; color: #5a4a4d; border-bottom: 1px solid #b7c9c9; padding: 5px 0 12px 0; margin: 0 0 17px 0; }
+                    .box-wrap { display: table; width: 100%; table-layout: fixed; margin-bottom: 17px; }
+                    .box-cell { display: table-cell; width: 48.5%; vertical-align: top; border: 1px solid #b7c9c9; border-radius: 5px; overflow: hidden; }
+                    .box-gap { display: table-cell; width: 3%; }
+                    .box-head { background-color: #0C3A3C; color: #fff; font-weight: 700; font-size: 10.5pt; letter-spacing: 0.6px; padding: 0 14.8px; margin: -1px -1px 0 -1px; height: 30px; line-height: 30px; }
+                    .box-body { padding: 6px 14.8px; }
+                    .box-row { display: table; width: 100%; padding: 2.6px 0; line-height: 17px; font-size: 10pt; }
+                    .box-row.strong { font-weight: 700; }
+                    .box-lbl { display: table-cell; vertical-align: top; white-space: nowrap; width: 128px; }
+                    .box-val { display: table-cell; vertical-align: top; word-wrap: break-word; }
+                    .result-bar { display: table; width: 100%; table-layout: fixed; border: 1px solid #b7c9c9; border-radius: 5px; margin-bottom: 17px; }
+                    .result-bar .rb-cell { display: table-cell; text-align: center; padding: 8px 6px; border-right: 1px solid #d5e0e0; vertical-align: middle; }
+                    .result-bar .rb-cell:last-child { border-right: 0; }
+                    .rb-lbl { display: block; font-size: 8.5pt; color: #5a4a4d; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 3px; }
+                    .rb-val { display: block; font-size: 11pt; font-weight: 700; color: #0C3A3C; }
+                    .sec-title { color: #0C3A3C; font-weight: 700; font-size: 11pt; letter-spacing: 0.6px; text-transform: uppercase; border-bottom: 1.4px solid #0C3A3C; padding-bottom: 4px; margin: 4px 0 8px 0; page-break-after: avoid; }
+                    .page table.line-tbl, .page table.line-tbl tr, .page table.line-tbl td, .page table.line-tbl th { border-left: 0 none transparent !important; border-right: 0 none transparent !important; border-top: 0 none transparent !important; }
+                    .line-tbl { width: 100%; border-collapse: collapse; margin-bottom: 17px; }
+                    .line-tbl th { white-space: nowrap; vertical-align: middle; background-color: #0C3A3C; color: #fff; font-size: 9.5pt; font-weight: 700; height: 30px; padding: 0 8px; border: 0 !important; text-align: left; }
+                    .line-tbl td { vertical-align: middle; padding: 7px 8px; font-size: 9.5pt; color: #000; border: 0 !important; border-bottom: 1px solid #d5e0e0 !important; line-height: 15px; }
+                    .line-tbl tr { page-break-inside: avoid; }
+                    .line-tbl .tr { text-align: right; white-space: nowrap; }
+                    .line-tbl tr.tot td { font-weight: 700; font-size: 10.5pt; background-color: #0C3A3C; color: #fff; border-bottom: 0 !important; }
+                    .note-box { border: 1px solid #b7c9c9; border-left: 4px solid #0C3A3C; padding: 8px 12px; margin-bottom: 17px; white-space: pre-wrap; line-height: 16px; page-break-inside: avoid; }
+                    .sign-wrap { display: table; width: 100%; table-layout: fixed; margin-top: 70px; page-break-inside: avoid; }
+                    .sign-cell { display: table-cell; width: 29.57%; text-align: center; border-top: 1.4px solid #0C3A3C; padding-top: 8.8px; font-weight: 700; font-size: 10pt; line-height: 18.5px; }
+                    .sign-cell span { display: block; font-weight: 400; font-size: 10pt; }
+                    .sign-cell span.sd { font-size: 9pt; color: #5a4a4d; }
+                    .sign-gap { display: table-cell; width: 5.6%; }
+                </style>
+
+                <t t-call="dev_petty_cash.petty_cash_doc_header">
+                    <t t-set="company" t-value="o.company_id"/>
                 </t>
-                 <table width="100%" style="table-layout: fixed;margin-top: 20px;">
-                    <!--<tr style="word-wrap: break-word;line-height: 24px;">
-                        <td width="80%" style="text-align: right;">
-                            Balance :
-                        </td>
-                        <td width="20%" style="text-align: right;">
-                            <span t-field="o.balance"/>
-                        </td>
-                    </tr>-->
-                    <tr style="word-wrap: break-word;line-height: 24px;">
-                        <td width="100%" style="text-align: right;font-weight: bold;">
-                            Expense Amount :
-                        </td>
-                        <td width="15%" style="text-align: right;font-weight: bold;">
-                            <span t-field="o.expense_amount"/>
-                        </td>
-                    </tr>
-                   
-                    <!--<tr style="word-wrap: break-word;line-height: 24px;">
-                        <td width="80%" style="text-align: right;font-weight: bold;">
-                            Reaming Amount :
-                        </td>
-                        <td width="20%" style="text-align: right;font-weight: bold;">
-                            <span t-field="o.remaining_balance"/>
-                        </td>
-                    </tr>-->
+                <div class="doc-title">PETTY CASH EXPENSE</div>
+                <div class="doc-sub"><t t-esc="o.name"/></div>
+
+                <div class="result-bar">
+                    <div class="rb-cell"><span class="rb-lbl">Expense No</span><span class="rb-val"><t t-esc="o.name"/></span></div>
+                    <div class="rb-cell"><span class="rb-lbl">Date</span><span class="rb-val"><t t-esc="dfmt(o.date) or '-'"/></span></div>
+                    <div class="rb-cell"><span class="rb-lbl">Expense Amount (<t t-esc="cur"/>)</span><span class="rb-val"><t t-esc="amt(o.expense_amount)"/></span></div>
+                    <div class="rb-cell"><span class="rb-lbl">Status</span><span class="rb-val"><t t-esc="state_label"/></span></div>
+                </div>
+
+                <div class="box-wrap">
+                    <div class="box-cell">
+                        <div class="box-head">Expense Details</div>
+                        <div class="box-body">
+                            <div class="box-row strong"><span class="box-lbl">Employee</span><span class="box-val"><t t-esc="o.employee_id.name or ''"/></span></div>
+                            <div class="box-row" t-if="o.partner_id"><span class="box-lbl">Vendor</span><span class="box-val"><t t-esc="o.partner_id.name"/></span></div>
+                            <div class="box-row" t-if="o.request_ids"><span class="box-lbl">Against Request</span><span class="box-val"><t t-esc="', '.join(o.request_ids.mapped('name'))"/></span></div>
+                            <div class="box-row"><span class="box-lbl">Company</span><span class="box-val"><t t-esc="o.company_id.name"/></span></div>
+                        </div>
+                    </div>
+                    <div class="box-gap"></div>
+                    <div class="box-cell">
+                        <div class="box-head">Accounting</div>
+                        <div class="box-body">
+                            <div class="box-row strong"><span class="box-lbl">Petty Cash Journal</span><span class="box-val"><t t-esc="o.petty_journal_id.name or ''"/></span></div>
+                            <div class="box-row" t-if="o.move_id"><span class="box-lbl">Journal Entry</span><span class="box-val"><t t-esc="o.move_id.name"/></span></div>
+                            <div class="box-row" t-if="o.invoice_ids"><span class="box-lbl">Vendor Bills</span><span class="box-val"><t t-esc="', '.join(o.invoice_ids.mapped('name'))"/></span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="sec-title">Expense Lines</div>
+                <table class="line-tbl">
+                    <thead>
+                        <tr>
+                            <th style="width:5%;">#</th>
+                            <th style="width:20%;">Particulars</th>
+                            <th>Description</th>
+                            <th style="width:22%;">Account</th>
+                            <th style="width:17%;">Analytic Account</th>
+                            <th style="width:15%; text-align:right;">Amount (<t t-esc="cur"/>)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr t-foreach="o.expense_lines" t-as="line">
+                            <td><t t-esc="line_index + 1"/></td>
+                            <td style="font-weight:700;"><t t-esc="line.product_id.name or ''"/></td>
+                            <td><t t-esc="line.name or ''"/></td>
+                            <td><t t-esc="line.account_id.display_name or ''"/></td>
+                            <td><t t-esc="line.analytic_account_id.name or ''"/></td>
+                            <td class="tr"><t t-esc="amt(line.amount)"/></td>
+                        </tr>
+                        <tr t-if="not o.expense_lines">
+                            <td colspan="6" style="text-align:center; color:#5a4a4d;">No expense lines.</td>
+                        </tr>
+                        <tr class="tot">
+                            <td colspan="5" class="tr">Total Expense</td>
+                            <td class="tr"><t t-esc="amt(o.expense_amount)"/></td>
+                        </tr>
+                    </tbody>
                 </table>
-                <t t-if="o.note != '&lt;p&gt;&lt;br&gt;&lt;/p&gt;'">
-                    <p style="font-weight: bold;font-size: 14px;margin-bottom: 5px;margin-top: 20px;">
-                        Description
-                    </p>
-                    <p>
-                        <span t-field="o.note"/>
-                    </p>
+
+                <t t-if="o.note and o.note.strip()">
+                    <div class="sec-title">Description</div>
+                    <div class="note-box"><t t-esc="o.note.strip()"/></div>
                 </t>
-                <table width="100%" style="font-size: 14px;margin-top: 20%;">
-                    <td style="margin-top: 1%;">
-                        <b>Employee Sign
-                         <br/>
-                         <br/>
-                         <br/>
-                          <br/>
-                         <br/>
-                         <br/>
-                          <br/>
-                         <br/> ( <span t-field="o.employee_id.name" /> )
-                            <br/>____________________________</b><br/>
-                    </td>
-                    <td style="text-align:right;">
-                        <b>Approved By
-                        <br/>
-                         <br/>
-                         <br/>
-                         <br/>
-                          <br/>
-                         <br/>
-                         <br/>
-                          <br/>
-                        <!-- <br/> ( <span t-field="o.request_to"  /> )-->
-                          <br/>____________________________</b><br/>
-                    </td>
-                </table>
-             </div>
-           </t>
+
+                <div class="sign-wrap">
+                    <div class="sign-cell">Employee<span><t t-esc="o.employee_id.name or ''"/></span><span class="sd">Date: ____________</span></div>
+                    <div class="sign-gap"></div>
+                    <div class="sign-cell">Checked By<span>Accounts Manager</span><span class="sd">Date: ____________</span></div>
+                    <div class="sign-gap"></div>
+                    <div class="sign-cell">Approved By<span>COO</span><span class="sd">Date: ____________</span></div>
+                </div>
+            </div>
+
+            <div class="footer">
+                <div style="width:100%; border-top:1px solid #d5e0e0; padding-top:6px; font-size:8pt; color:#000; font-family:Arial, 'Liberation Sans', Helvetica, sans-serif; display:table;">
+                    <div style="display:table-cell; width:70%;">This is a system-generated document.</div>
+                    <div style="display:table-cell; width:30%; text-align:right;">Page <span class="page"/> of <span class="topage"/></div>
+                </div>
+            </div>
+        </t>
     </template>
 
     <template id="petty_cash_exp_template">

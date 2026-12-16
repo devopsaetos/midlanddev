@@ -11,6 +11,15 @@ class InstallmentPlanExt(models.Model):
              "for lines invoiced through midland_invoicing (which leave "
              "invoice_id/invoice empty).")
 
+    def _compute_has_invoice(self):
+        super()._compute_has_invoice()
+        invoiced = self.env['midland.invoice'].sudo().search([
+            ('installment_id', 'in', self._origin.ids),
+            ('state', '!=', 'cancelled'),
+        ]).installment_id
+        for rec in self:
+            rec.has_invoice = rec.has_invoice or rec._origin in invoiced
+
     @api.depends('invoice', 'invoice_id')
     def _compute_midland_document_no(self):
         invoices = self.env['midland.invoice'].sudo().search([

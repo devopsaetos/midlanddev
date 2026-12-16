@@ -32,8 +32,8 @@ class PurchaseOrderExt(models.Model):
     @api.model
     def default_get(self, fields_list):
         res = super(PurchaseOrderExt, self).default_get(fields_list)
-        selected_products = self._context.get('request_line_ids')
-        requisition_id = self._context.get('requisition_po_id')
+        selected_products = self.env.context.get('request_line_ids')
+        requisition_id = self.env.context.get('requisition_po_id')
         if selected_products:
             selected_line_ids = self.env['requisition.line'].browse(selected_products)
             values = []

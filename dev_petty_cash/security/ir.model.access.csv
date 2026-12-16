@@ -7,3 +7,5 @@ access_petty_expense_lines_user,petty.expense.lines.user,model_petty_expense_lin
 access_petty_expense_lines_manager,petty.expense.lines.manager,model_petty_expense_lines,dev_petty_cash.group_petty_manager,1,1,1,1
 access_account_journal_petty_user,account.journal.petty.user,account.model_account_journal,dev_petty_cash.group_petty_user,1,0,0,0
 access_petty_cash_report_user,petty.cash.report.user,model_petty_cash_report,dev_petty_cash.group_petty_user,1,1,1,1
+access_petty_cash_release_user,petty.cash.release.user,model_petty_cash_release,dev_petty_cash.group_petty_user,1,0,0,0
+access_petty_cash_release_manager,petty.cash.release.manager,model_petty_cash_release,dev_petty_cash.group_petty_manager,1,1,1,0

@@ -72,11 +72,6 @@
                                 <field name="actual_area"/>
 <!--                                <field name="street"/>-->
                                 <field name="possession_status"/>
-                                <field name="investment_id" string="Deal No." invisible="0"/>
-                                <field name="partner_id" string="Investor" invisible="0"/>
-                                <field name="deal_price" invisible="0"/>
-                                <field name="investor_unit_price" invisible="0"/>
-                                <field name="list_price" force_save="1" invisible="0"/>
                             </group>
                         </group>
                         <notebook colspan="4">
@@ -115,6 +110,13 @@
                                     <group string="Ex Owner Details">
                                         <field name="ex_owner" />
                                         <field name="cnic" />
+                                    </group>
+                                    <group string="Investor Details" name="investor_details">
+                                        <field name="investment_id" string="Deal No." invisible="0"/>
+                                        <field name="partner_id" string="Investor" invisible="0"/>
+                                        <field name="deal_price" invisible="0"/>
+                                        <field name="investor_unit_price" invisible="0"/>
+                                        <field name="list_price" force_save="1" invisible="0"/>
                                     </group>
                                 </group>
                             </page>
@@ -175,6 +177,11 @@
                     <field name="bucket_id"/>
                     <field name="category_id"/>
                     <field name="possession_status"/>
+                    <!-- default filter of the Real Estate / Building unit menus (search_default_*) -->
+                    <filter name="filter_society" string="Society" domain="[('project_type', '=', 'housing_society')]"
+                            invisible="context.get('current_view') == 'building'"/>
+                    <filter name="filter_building" string="Building" domain="[('project_type', 'in', ['skyscraper', False])]"
+                            invisible="context.get('current_view') == 'realestate'"/>
                     <group name="group_by">
                         <filter name="group_by_bucket" string="Bucket" context="{'group_by': 'bucket_id'}"/>
                         <filter name="group_by_street" string="Street" context="{'group_by': 'street_id'}"/>
@@ -205,7 +212,7 @@
                 {
                     'current_view': 'realestate',
                     'default_project_type':'housing_society',
-                    'search_default_group_by_bucket': 1
+                    'search_default_filter_society': 1
                 }
             </field>
         </record>

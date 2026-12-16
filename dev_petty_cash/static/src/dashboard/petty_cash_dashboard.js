@@ -19,7 +19,9 @@ const STATE_BADGE = {
     request: "text-bg-info",
     confirm: "text-bg-info",
     payment: "text-bg-warning",
-    approve: "text-bg-success",
+    approve: "text-bg-warning",
+    partial: "text-bg-warning",
+    paid: "text-bg-success",
     done: "text-bg-success",
     reject: "text-bg-danger",
     cancel: "text-bg-danger",
@@ -158,7 +160,7 @@ export class PettyCashDashboard extends Component {
 
     async approve(request) {
         await this.orm.call("petty.cash.request", "action_approve", [[request.id]]);
-        this.notification.add(_t("%s approved and paid into petty cash.", request.name), { type: "success" });
+        this.notification.add(_t("%s approved. It is now waiting for payment.", request.name), { type: "success" });
         await this.load();
     }
 }

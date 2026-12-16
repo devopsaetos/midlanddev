@@ -6,6 +6,19 @@
 <!--        <field name="model">file</field>-->
 <!--        <field name="inherit_id" ref="allotment.file_correspandence_history"/>-->
 <!--        <field name="arch" type="xml">-->
+        <record model="ir.ui.view" id="land_development_file_form_view_totals">
+            <field name="name">land_development_file_form_view_totals</field>
+            <field name="model">file</field>
+            <field name="inherit_id" ref="land_development.file_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='balance_amount']" position="after">
+                    <!-- totals of the plan lines; without a plan they would read 0 remaining -->
+                    <field name="total_paid_amount" string="Paid Amount" readonly="1" invisible="not installment_plan_ids"/>
+                    <field name="remaining_payment" string="Remaining Amount" readonly="1" invisible="not installment_plan_ids"/>
+                </xpath>
+            </field>
+        </record>
+
         <record model="ir.ui.view" id="real_estate_file_form_view_ext">
             <field name="name">real_estate_file_form_view_ext</field>
             <field name="model">file</field>
@@ -44,6 +57,9 @@
                     <attribute name="invisible">1</attribute>
                 </xpath>
                 <xpath expr="//field[@name='balance_amount']" position="after">
+                    <!-- totals of the plan lines; without a plan they would read 0 remaining -->
+                    <field name="total_paid_amount" string="Paid Amount" readonly="1" invisible="not installment_plan_ids"/>
+                    <field name="remaining_payment" string="Remaining Amount" readonly="1" invisible="not installment_plan_ids"/>
                     <field name="currency_id" options="{'no_create': True, 'no_open': True}"/>
                     <field name="foreign_currency" readonly="1" force_save="1" invisible="1"/>
                     <field name="rate_type" required="foreign_currency"/>

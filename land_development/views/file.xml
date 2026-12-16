@@ -15,6 +15,25 @@
                         <button name="approve" type="object" string="Approve" class="oe_highlight"
                                 confirm="You will not be able to edit fields. Are you sure to want to approve the file?"
                                 invisible="file_status != 'lock'" groups="real_estate.group_file_approve"/>
+                        <field name="installment_created" invisible='1'/>
+                        <button
+                                name="create_installment_plan"
+                                groups="real_estate.group_rsms_manager"
+                                type="object"
+                                string="Create Installment Plan"
+                                class="oe_highlight"
+                                invisible="payment_type == 'lump_sum' or create_manually == True or installment_created == True or file_status in ('lock','approve')"
+                        />
+                        <button
+                                name="reset_installment_plan"
+                                groups="real_estate.group_rsms_manager"
+                                type="object"
+                                string="Reset Installment Plan"
+                                class="oe_highlight"
+                                invisible="installment_created != True or file_status in ('lock','approve')"
+                        />
+                        <field name="has_invoiced_line" invisible="1"/>
+                        <field name="all_lines_invoiced" invisible="1"/>
                         <field name="file_status" widget="statusbar"/>
                     </header>
 
@@ -45,7 +64,7 @@
                                     class="oe_stat_button"
                                     string="Generate Invoice"
                                     icon="fa-list"
-                                    invisible="file_status != 'lock' or no_of_invoices > 0 or invoice_payment_type == 'osp' or type == 'investor'">
+                                    invisible="file_status != 'lock' or no_of_invoices > 0 or has_invoiced_line or invoice_payment_type == 'osp' or type == 'investor'">
                             </button>
                             <button
                                     name="generate_invoice"
@@ -53,7 +72,7 @@
                                     class="oe_stat_button"
                                     string="Generate Payment"
                                     icon="fa-pencil-square-o"
-                                    invisible="file_status != 'lock' or no_of_invoices > 0 or invoice_payment_type == 'tsp' or type == 'investor'">
+                                    invisible="file_status != 'lock' or no_of_invoices > 0 or has_invoiced_line or invoice_payment_type == 'tsp' or type == 'investor'">
                             </button>
 
                             <!--                            <button name="toggle_active" type="object" groups="base.group_user" class="oe_stat_button"-->
@@ -212,30 +231,6 @@
                         </group>
                         <notebook colspan="4">
                             <page name="file" string="File" autofocus="autofocus">
-                                <form>
-                                    <header>
-
-                                        <field name="installment_created" invisible='1'/>
-                                        <button
-                                                name="create_installment_plan"
-                                                groups="real_estate.group_rsms_manager"
-                                                type="object"
-                                                string="Create Installment Plan"
-                                                class="oe_highlight"
-                                                invisible="payment_type == 'lump_sum' or create_manually == True or installment_created == True or file_status in ('lock','approve')"
-                                        />
-                                        <button
-                                                name="reset_installment_plan"
-                                                groups="real_estate.group_rsms_manager"
-                                                type="object"
-
-                                                string="Reset Installment Plan"
-                                                class="oe_highlight"
-                                                invisible="installment_created != True or file_status in ('lock','approve')"
-                                        />
-
-                                    </header>
-                                    <sheet>
 
                                         <group>
 
@@ -258,7 +253,7 @@
 
                                                 <label for="grace_period"/>
                                                 <div class="o_row">
-                                                    <field name="grace_period"
+                                                    <field name="grace_period" class="oe_inline"
                                                            readonly="file_status != 'draft'"/>
                                                     <span>Days</span>
                                                 </div>
@@ -410,7 +405,7 @@
 
                                                 <field name="primary_amount" force_save="1" invisible="1"
                                                        readonly="file_status != 'draft'"/>
-                                                <field name="balance_amount" force_save="1"/>
+                                                <field name="balance_amount" string="Installment Balance" force_save="1"/>
                                             </group>
                                         </group>
                                         <notebook colspan="4">
@@ -428,7 +423,7 @@
                                                         <field name="date"/>
                                                         <field name="payment_date" string="Payment date" readonly="0" optional="hide"/>
                                                         <field name="amount" sum="Total"/>
-                                                        <field name="invoice_created" invisible="1"/>
+                                                        <field name="invoice_created" string="Invoice Created" readonly="invoice_id" optional="show"/>
                                                         <field name="invoice" optional="hide"/>
                                                         <field name="invoice_id" invisible="1"/>
                                                         <field name="tax_amount" optional="hide"/>
@@ -481,7 +476,7 @@
                                                         type="object"
                                                         string="Create Invoice"
                                                         class="oe_highlight"
-                                                        invisible="payment_states != 'draft' or file_status != 'lock'"
+                                                        invisible="payment_states != 'draft' or file_status != 'lock' or has_invoiced_line"
                                                 />
 
                                                 <field name="manual_installment_plan_ids"
@@ -495,15 +490,16 @@
                                                         <field name="percentage" sum="Total"/>
                                                         <field name="amount" invisible="1"/>
                                                         <field name="amount_manual" sum="Amount"/>
-                                                        <field name="invoice_created" invisible="1"/>
+                                                        <field name="invoice_created" string="Invoice Created" readonly="invoice_id" optional="show"/>
                                                         <field name="invoice"/>
                                                         <field name="invoice_id" invisible="1"/>
                                                         <field name="state" string="Invoice Status" invisible="1"/>
                                                         <field name="tax_amount" readonly="1" force_save="1"/>
-                                                        <field name="amount_paid" sum="Amount Paid" readonly="1"/>
+                                                        <field name="has_invoice" column_invisible="1"/>
+                                                        <field name="amount_paid" sum="Amount Paid" readonly="has_invoice"/>
                                                         <field name="residual" sum="Remaining Amount" readonly="1"
                                                                force_save="1"/>
-                                                        <field name="payment_status" string="Status" readonly="1"/>
+                                                        <field name="payment_status" string="Status" readonly="1" force_save="1"/>
                                                     </list>
                                                 </field>
                                             </page>
@@ -524,8 +520,6 @@
                                                 </field>
                                             </page>
                                         </notebook>
-                                    </sheet>
-                                </form>
                             </page>
                             <page string="Payments">
                                 <group string="Payments">
@@ -544,7 +538,6 @@
                             </page>
 
                             <page string="File History">
-                                <form>
                                     <group string="File Info">
                                         <group>
                                             <field name="plot_state" readonly="file_status != 'draft'"/>
@@ -573,7 +566,6 @@
                                             <field name="payment_states" readonly="1" string="Installment Status"/>
                                         </group>
                                     </group>
-                                </form>
                                 <group string="File History">
                                     <field name="history_ids" nolabel="1" readonly="file_status != 'draft'">
                                         <list editable="bottom">
@@ -692,7 +684,7 @@
                     <field name="booking_date"/>
                     <field name="phase_id" string="Building"/>
                     <field name="sector_id" string="Floor"/>
-                    <field name="inventory_id" invisible="1"/>
+                    <field name="inventory_id" column_invisible="1"/>
                     <field name="unit_number" string="Unit No."/>
                     <field name="starting_date" invisible="1"/>
                     <field name="payment_type"/>

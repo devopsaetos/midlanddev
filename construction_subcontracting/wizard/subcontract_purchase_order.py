@@ -15,8 +15,8 @@ class SubcontractPOWizard(models.TransientModel):
 
     @api.model
     def _default_lines(self):
-        active_id = self._context.get('active_id')
-        active_model = self._context.get('active_model')
+        active_id = self.env.context.get('active_id')
+        active_model = self.env.context.get('active_model')
         if active_model != 'task.subcontract' or not active_id:
             return []
         plan_lines = self.env['subtract.plan.products'].search([
@@ -35,7 +35,7 @@ class SubcontractPOWizard(models.TransientModel):
 
     def create_purchase_order(self):
         self.ensure_one()
-        active_id = self._context.get('active_id')
+        active_id = self.env.context.get('active_id')
         subcontract = self.env['task.subcontract'].browse(active_id)
 
         lines_to_order = self.line_ids.filtered('check')

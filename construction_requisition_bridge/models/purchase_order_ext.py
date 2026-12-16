@@ -7,7 +7,7 @@ class PurchaseOrderExt(models.Model):
     @api.model
     def default_get(self, fields_list):
         res = super().default_get(fields_list)
-        selected_products = self._context.get('request_line_ids')
+        selected_products = self.env.context.get('request_line_ids')
         if not selected_products:
             return res
         selected_line_ids = self.env['requisition.line'].browse(selected_products)
