@@ -120,9 +120,9 @@ class AccountAccount(models.Model):
 
 	account_type = fields.Selection(selection_add=[('view', 'View')], ondelete={'view': 'cascade'}, default='view')
 	move_line_ids = fields.One2many('account.move.line', 'account_id', 'Journal Entry Lines')
-	balance = fields.Float(compute="compute_values", digits=(16, 4), string='Balance')
-	credit = fields.Float(compute="compute_values", digits=(16, 4), string='Credit')
-	debit = fields.Float(compute="compute_values", digits=(16, 4), string='Debit')
+	balance = fields.Float(compute="compute_values", digits=(16, 4), string='Total Balance')
+	credit = fields.Float(compute="compute_values", digits=(16, 4), string='Total Credit')
+	debit = fields.Float(compute="compute_values", digits=(16, 4), string='Total Debit')
 	parent_id = fields.Many2one('account.account', 'Parent Account', ondelete="set null")
 	child_ids = fields.One2many('account.account', 'parent_id', 'Child Accounts')
 	parent_path = fields.Char(index=True)

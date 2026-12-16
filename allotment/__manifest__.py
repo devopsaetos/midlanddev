@@ -14,7 +14,7 @@
     'website': "https://www.aetostechnology.com",
 
     'category': 'real_estate',
-    'version': '19.0.1.0.1',
+    'version': '19.0.1.0.2',
     'depends': ['real_estate'],
 
     'data': [

@@ -559,8 +559,7 @@
                                                    readonly="file_status != 'draft'"/>
                                             <field name="last_payment_date"
                                                    readonly="file_status != 'draft'"/>
-                                            <field name="remaining_payment" string="File Remaining Payment" readonly="1"
-                                                   force_save="1" invisible="0"/>
+                                            <field name="remaining_payment" string="File Remaining Payment" readonly="1"/>
                                             <!--                                            <field name="notes"/>-->
                                             <field name="investor_id" readonly="1"/>
                                             <field name="payment_states" readonly="1" string="Installment Status"/>

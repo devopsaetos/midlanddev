@@ -7,4 +7,5 @@ access_document_issuance,document.issuance,model_document_issuance,,1,1,1,1
 access_printing_history,printing.history,model_printing_history,,1,1,1,1
 access_allotment_details,allotment.details,model_allotment_details,,1,1,1,1
 access_file_allotment_application,file.allotment.application,model_file_allotment_application,,1,1,1,1
-
+access_allotment,allotment,model_allotment,real_estate.group_rsms_user,1,1,1,1
+access_allotment_line,allotment.line,model_allotment_line,real_estate.group_rsms_user,1,1,1,1

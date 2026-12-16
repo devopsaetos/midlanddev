@@ -85,9 +85,10 @@ class FileExt(models.Model):
         if not token_fees:
             return
         new_paid = (plan.amount_paid or 0.0) + token_fees
-        remaining = (plan.amount or 0.0) - new_paid
+        plan_amount = plan._get_line_amount()
+        remaining = plan_amount - new_paid
         plan.write({
-            'amount_paid': min(new_paid, plan.amount or 0.0),
+            'amount_paid': min(new_paid, plan_amount),
             'residual': max(remaining, 0.0),
             'payment_status': 'paid' if remaining <= 0 else 'in_payment',
         })
@@ -151,7 +152,7 @@ class FileExt(models.Model):
                 # amount_manual (installment.plan._compute_amount) - the
                 # plain `amount` field is only populated for predefine-plan
                 # lines, so it's 0 here and would silently invoice at 0.00.
-                'price_unit': plan.amount or plan.amount_manual,
+                'price_unit': plan._get_line_amount(),
                 'rebate_amount': plan.dealer_share or 0.0,
             })]
             token_fees, token_line = rec._token_adjustment_invoice_line(plan)
@@ -228,7 +229,7 @@ class FileExt(models.Model):
                     'name': pp.name if pp else (plan.installment_name or plan.installment_type or 'Installment'),
                     'account_id': file_rec._resolve_income_account(pp).id,
                     'quantity': 1.0,
-                    'price_unit': plan.amount,
+                    'price_unit': plan._get_line_amount(),
                     'rebate_amount': plan.dealer_share or 0.0,
                 })]
                 token_fees, token_line = file_rec._token_adjustment_invoice_line(plan)

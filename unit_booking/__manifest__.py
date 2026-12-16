@@ -9,15 +9,15 @@
     'author': "Hassan Raza, Mubeen Amanat, Ateeb Shahid Baig",
     'website': "https://www.aetostechnology.com",
     'category': 'Real Estate',
-    'version': '19.0.1.0.3',
+    'version': '19.0.1.0.4',
 
     # any module necessary for this one to work correctly
     'depends': ['real_estate', 'account_asset'],
 
     # always loaded
     'data': [
-        'security/ir.model.access.csv',
         'security/groups.xml',
+        'security/ir.model.access.csv',
         'security/multi_company_rules.xml',
         'data/ir_sequence_data.xml',
         'data/product_data.xml',

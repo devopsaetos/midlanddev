@@ -26,7 +26,7 @@ This module
     'license': 'OPL-1',
     'website': "https://www.aetostechnology.com",
     'category': 'Accounting',
-    'version': '19.0.1.1.2',
+    'version': '19.0.1.1.3',
     'depends': ['account'],
     'data': [
         'security/account_parent_security.xml',

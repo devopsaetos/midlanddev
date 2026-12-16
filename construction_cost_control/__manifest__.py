@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'Construction Cost Control',
-    'version': '19.0.1.4.6',
+    'version': '19.0.1.4.7',
     'category': 'Construction',
     'summary': 'Budget vs actual per Project / Task / category: labour & overhead from vendor bills, '
                'material from site consumption',

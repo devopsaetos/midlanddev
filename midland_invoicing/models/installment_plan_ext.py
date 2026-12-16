@@ -11,6 +11,12 @@ class InstallmentPlanExt(models.Model):
              "for lines invoiced through midland_invoicing (which leave "
              "invoice_id/invoice empty).")
 
+    def _get_line_amount(self):
+        """Amount of the plan line: "Create Manually" lines keep it in
+        amount_manual (from the Percentage) and leave `amount` at 0."""
+        self.ensure_one()
+        return self.amount or self.amount_manual or 0.0
+
     def _compute_has_invoice(self):
         super()._compute_has_invoice()
         invoiced = self.env['midland.invoice'].sudo().search([

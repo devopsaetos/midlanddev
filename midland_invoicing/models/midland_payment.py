@@ -768,7 +768,7 @@ class MidlandPayment(models.Model):
                                                     invoice=inv)
 
     def _update_installment(self, install, payment_amount, journal_id=None, payment_date=None):
-        plan_total = (install.amount or 0.0) + (install.tax_amount or 0.0)
+        plan_total = install._get_line_amount() + (install.tax_amount or 0.0)
         new_plan_paid = (install.amount_paid or 0.0) + payment_amount
         remaining = plan_total - new_plan_paid
         if remaining <= 0:
@@ -832,7 +832,7 @@ class MidlandPayment(models.Model):
                 # residual; only the ones _update_*installment wrote need undoing
                 install = inv.installment_id
                 if install and not install.invoice_id:
-                    plan_total = (install.amount or 0.0) + (install.tax_amount or 0.0)
+                    plan_total = install._get_line_amount() + (install.tax_amount or 0.0)
                     install.write(self._reverted_plan_vals(install, plan_total, line.payment_amount_paid))
                 install = inv.investment_installment_id
                 if install and not install.invoice_id:
