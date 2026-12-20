@@ -1,6 +1,10 @@
 # -*- coding: utf-8 -*-
+import logging
+
 from odoo import models, fields, api, _
 from odoo.exceptions import ValidationError
+
+_logger = logging.getLogger(__name__)
 
 
 # Maps installment_type → product.realestate XML ref
@@ -198,63 +202,92 @@ class FileExt(models.Model):
         }
 
     # ── Scheduled Action: auto-generate invoices for due installments ─────────
+    def _cron_skip_plan_reason(self, plan, invoiced_ids):
+        """Why the cron must not invoice this plan line yet (False = invoice it).
+
+        Rules: the file is Approved, the line is due (date <= today, checked in
+        the search), it has no live (non-cancelled) invoice, it is not paid,
+        and - for the Booking line - the member's token is not left unpaid."""
+        self.ensure_one()
+        if self.file_status != 'approve':
+            return 'file not approved'
+        if plan.invoice_created or plan.id in invoiced_ids:
+            return 'already invoiced'
+        line_amount = plan._get_line_amount()
+        if plan.payment_status == 'paid' or (line_amount and (plan.amount_paid or 0.0) >= line_amount):
+            return 'already paid'
+        if plan.installment_type == 'down' and self.token_id and self.token_id.state == 'open':
+            return 'token unpaid'
+        return False
+
     @api.model
     def _cron_generate_due_installment_invoices(self):
+        """Hourly: draft one invoice per due installment of every Approved file.
+
+        A line is invoiced the first run on/after its date; if the job was off
+        for a while every line that fell due meanwhile is invoiced in one run.
+        Each line is done in its own savepoint, so one bad file (e.g. a product
+        without a Revenue Account) is logged and skipped, not the whole run."""
         today = fields.Date.today()
         due_plans = self.env['installment.plan'].search([
             ('date', '<=', today),
             ('invoice_created', '=', False),
             ('file_id', '!=', False),
-        ])
+            ('file_id.file_status', '=', 'approve'),
+        ], order='file_id, date, id')
 
-        # Group by file_id
-        from collections import defaultdict
-        plans_by_file = defaultdict(list)
-        for plan in due_plans:
-            plans_by_file[plan.file_id.id].append(plan)
-
-        for file_id, plans in plans_by_file.items():
-            file_rec = self.browse(file_id)
-            already_invoiced = file_rec.midland_invoice_ids.mapped('installment_id').ids
-
-            for plan in plans:
-                if plan.id in already_invoiced:
+        for file_rec in due_plans.file_id:
+            invoiced_ids = set(file_rec.midland_invoice_ids.filtered(
+                lambda i: i.state != 'cancelled').mapped('installment_id').ids)
+            for plan in due_plans.filtered(lambda l: l.file_id == file_rec):
+                reason = file_rec._cron_skip_plan_reason(plan, invoiced_ids)
+                if reason:
+                    _logger.debug('File %s, line %s: no invoice (%s)', file_rec.name, plan.id, reason)
                     continue
+                try:
+                    with self.env.cr.savepoint():
+                        file_rec._create_draft_installment_invoice(plan)
+                        invoiced_ids.add(plan.id)
+                except Exception as e:
+                    _logger.warning('File %s, installment %s: invoice not created: %s',
+                                    file_rec.name, plan.installment_name, e)
 
-                xml_ref = _INSTALLMENT_PRODUCT.get(plan.installment_type, 'real_estate.installment_product')
-                pp = file_rec._resolve_product(xml_ref)
+    def _create_draft_installment_invoice(self, plan):
+        """Draft midland invoice for one plan line, dated on the line's date."""
+        self.ensure_one()
+        xml_ref = _INSTALLMENT_PRODUCT.get(plan.installment_type, 'real_estate.installment_product')
+        pp = self._resolve_product(xml_ref)
 
-                invoice_lines = [(0, 0, {
-                    'product_id': pp.id if pp else False,
-                    'name': pp.name if pp else (plan.installment_name or plan.installment_type or 'Installment'),
-                    'account_id': file_rec._resolve_income_account(pp).id,
-                    'quantity': 1.0,
-                    'price_unit': plan._get_line_amount(),
-                    'rebate_amount': plan.dealer_share or 0.0,
-                })]
-                token_fees, token_line = file_rec._token_adjustment_invoice_line(plan)
-                if token_line:
-                    invoice_lines.append(token_line)
+        invoice_lines = [(0, 0, {
+            'product_id': pp.id if pp else False,
+            'name': pp.name if pp else (plan.installment_name or plan.installment_type or 'Installment'),
+            'account_id': self._resolve_income_account(pp).id,
+            'quantity': 1.0,
+            'price_unit': plan._get_line_amount(),
+            'rebate_amount': plan.dealer_share or 0.0,
+        })]
+        token_fees, token_line = self._token_adjustment_invoice_line(plan)
+        if token_line:
+            invoice_lines.append(token_line)
 
-                inv = self.env['midland.invoice'].create({
-                    'member_id': file_rec.membership_id.id,
-                    'partner_id': file_rec.membership_id.partner_id.id if file_rec.membership_id.partner_id else False,
-                    'invoice_date': plan.date,
-                    'property_invoice_type': plan.installment_type or 'installment',
-                    'installment_id': plan.id,
-                    'file_ids': file_rec.id,
-                    'currency_id': file_rec.currency_id.id,
-                    'company_id': (file_rec.society_id.company_id or self.env.company).id,
-                    'invoice_line_ids': invoice_lines,
-                })
-                # Don't write invoice_id here - see comment above in
-                # action_generate_installment_invoices.
-                plan.write({
-                    'invoice_created': True,
-                })
-                file_rec._settle_token_on_plan(plan, token_fees)
-                if file_rec.payment_states == 'draft':
-                    file_rec.payment_states = 'open'
+        inv = self.env['midland.invoice'].create({
+            'member_id': self.membership_id.id,
+            'partner_id': self.membership_id.partner_id.id if self.membership_id.partner_id else False,
+            'invoice_date': plan.date,
+            'property_invoice_type': plan.installment_type or 'installment',
+            'installment_id': plan.id,
+            'file_ids': self.id,
+            'currency_id': self.currency_id.id,
+            'company_id': (self.society_id.company_id or self.env.company).id,
+            'invoice_line_ids': invoice_lines,
+        })
+        # Left in draft. Don't write invoice_id here - see comment in
+        # action_generate_installment_invoices.
+        plan.write({'invoice_created': True})
+        self._settle_token_on_plan(plan, token_fees)
+        if self.payment_states == 'draft':
+            self.payment_states = 'open'
+        return inv
 
     # ── Smart button action ────────────────────────────────────────────────────
     def action_view_midland_invoices(self):

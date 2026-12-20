@@ -207,7 +207,7 @@
                        invisible="parent.plan_type != 'predefine'"
                        domain="[('unit_category_type_id','=',unit_category_type_id),('project_type','=',parent.project_type)]"
                        options="{'no_create': True, 'no_open': True}"/>
-                <field name="own_plan" invisible="1" force_save="1"/>
+                <field name="own_plan" column_invisible="1" force_save="1"/>
             </xpath>
             <xpath expr="//field[@name='inventory_ids']/list/field[@name='size_id']" position="attributes">
                 <attribute name="domain">[('project_type','=',parent.project_type)]</attribute>

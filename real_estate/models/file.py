@@ -120,6 +120,10 @@ class File(models.Model):
     # system: no invoice is generated for it and the file can be approved without one.
     has_invoiced_line = fields.Boolean(compute='_compute_invoiced_lines')
     all_lines_invoiced = fields.Boolean(compute='_compute_invoiced_lines')
+    # a plan line that is neither invoiced nor paid - drives the Create /
+    # Reset Installment Plan buttons, so a plan that reached the file without
+    # installment_created (e.g. from an Investor File) still shows Reset
+    has_open_plan_line = fields.Boolean(compute='_compute_invoiced_lines')
     plan_description = fields.Char('Plan Description', store=True, readonly=False)
     interval_id = fields.Many2one(
         'payment.interval',
@@ -1375,6 +1379,8 @@ class File(models.Model):
             flags = rec.installment_plan_ids.mapped('invoice_created')
             rec.has_invoiced_line = any(flags)
             rec.all_lines_invoiced = bool(flags) and all(flags)
+            rec.has_open_plan_line = any(
+                not line._is_settled_plan_line() for line in rec.installment_plan_ids)
 
     @api.depends('society_id', 'bucket_id')
     def _compute_show_bucket(self):
@@ -2652,6 +2658,12 @@ class InstallmentPlan(models.Model):
                 raise UserError(_('Amount Paid must be between 0 and the line amount (%s).', '{:,.2f}'.format(total)))
             rec.residual = total - rec.amount_paid
             rec.payment_status = 'not_paid' if not rec.amount_paid else 'partial' if rec.residual else 'paid'
+
+    def _is_settled_plan_line(self):
+        """Invoiced or (partly) paid: a plan reset/regeneration keeps it."""
+        self.ensure_one()
+        return bool(self.invoice_created or self.has_invoice or self.amount_paid
+                    or self.payment_status in ('paid', 'in_payment', 'partial'))
 
     def unlink(self):
         for rec in self:

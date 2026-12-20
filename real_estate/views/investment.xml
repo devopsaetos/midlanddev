@@ -208,12 +208,12 @@
                                            options="{'no_create': True, 'no_open': True}"/>
                                     <field name="size_id" readonly="1" domain="[('project_type','=','housing_society')]"
                                            options="{'no_create': True, 'no_open': True}"/>
-                                    <field name="id" string="Inventory" invisible="1"/>
+                                    <field name="id" string="Inventory" column_invisible="1"/>
                                     <field name="name" string="Plot No." readonly="1"/>
                                     <field name="list_price"/>
                                     <field name="investor_unit_price" force_save="1"/>
                                     <field name="deal_price" readonly="0"/>
-                                    <field name="token_id" string="Token" readonly="1"/>
+                                    <field name="token_id" string="Token" readonly="1" column_invisible="1"/>
                                     <field name="state" string="File Status" readonly="1"/>
                                 </list>
                             </field>

@@ -1332,6 +1332,10 @@ class InvestorFileExt(models.Model):
             confirmation_date = self.file_id.booking_date + relativedelta(days=+45)
             confirmation_line.date = confirmation_date
         current_date = self.starting_date + relativedelta(months=-1)
+        # the plan comes over ready-made: mark it created so the file form
+        # offers Reset Installment Plan rather than Create
+        if self.installment_plan_ids:
+            file.installment_created = True
         for ins in self.installment_plan_ids:
             ins.file_id = file.id
             # Change Installment Dates according to Installment Starting Date

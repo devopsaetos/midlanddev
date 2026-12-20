@@ -19,6 +19,15 @@
                 </button>
             </div>
 
+            <!-- Plan lines: every payment's number and date, not only the last date -->
+            <xpath expr="//field[@name='installment_plan_ids']/list/field[@name='payment_date']" position="attributes">
+                <attribute name="column_invisible">1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='installment_plan_ids']/list/field[@name='payment_date']" position="after">
+                <field name="payment_refs" optional="show"/>
+                <field name="payment_dates" string="Payment Date" optional="show"/>
+            </xpath>
+
             <!-- Generate Invoices button in header (before file_status statusbar) -->
             <field name="file_status" position="before">
                 <button name="action_generate_installment_invoices"
@@ -108,6 +117,15 @@
                     <field name="midland_invoice_count" widget="statinfo" string="Invoices"/>
                 </button>
             </div>
+
+            <!-- Plan lines: every payment's number and date, not only the last date -->
+            <xpath expr="//field[@name='installment_plan_ids']/list/field[@name='payment_date']" position="attributes">
+                <attribute name="column_invisible">1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='installment_plan_ids']/list/field[@name='payment_date']" position="after">
+                <field name="payment_refs" optional="show"/>
+                <field name="payment_dates" string="Payment Date" optional="show"/>
+            </xpath>
 
             <!-- Generate Invoices button before file_status statusbar -->
             <field name="file_status" position="before">

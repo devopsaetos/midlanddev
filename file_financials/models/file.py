@@ -368,8 +368,10 @@ class FileExtension(models.Model):
         if self.balance_amount == 0 and self.balloting_amount == 0:
             raise ValidationError('You cannot create plan with zero "Balance Amount".')
 
-        # Clear existing non-invoiced installment lines before regenerating
-        existing = self.installment_plan_ids.filtered(lambda l: not l.invoice_created)
+        # Clear existing open (not invoiced, not paid) lines before
+        # regenerating; invoiced/paid lines stay and are not generated again
+        settled = self.installment_plan_ids.filtered(lambda l: l._is_settled_plan_line())
+        existing = self.installment_plan_ids - settled
         if existing:
             existing.unlink()
         self.installment_created = False
@@ -864,6 +866,15 @@ class FileExtension(models.Model):
                     'file_id': self.id
                 })
 
+            # the generator always builds the whole schedule; drop the new
+            # lines that duplicate an installment already invoiced/paid
+            # (same name), so a reset + re-create does not double them
+            settled_names = set(settled.mapped('installment_name'))
+            duplicates = (self.installment_plan_ids - settled).filtered(
+                lambda l: l.installment_name in settled_names)
+            if duplicates:
+                duplicates.unlink()
+
             total = sum(self.installment_plan_ids.mapped('amount'))
             if not self.type == 'investor':
                 last_line = self.installment_plan_ids[-1]
@@ -886,21 +897,16 @@ class FileExtension(models.Model):
                 _("Installment Starting Date,Interval and total installments sould be there for active files"))
 
     def reset_installment_plan(self):
-        if len(self.installment_plan_ids.filtered(
-                lambda l: l.installment_name not in ['Booking', 'Booking Payment', 'Down Payment']).mapped('invoice_id.id')) > 1:
-            raise ValidationError(_('You can not reset plan.Once, invoice created!'))
-        else:
-            for lines in self.installment_plan_ids:
-                if lines.installment_name in ('Booking', 'Booking Payment', 'Down Payment'):
-                    if lines.payment_status in ('not_paid', 'cancel'):
-                        self.installment_plan_ids.unlink()
-                        break
-                if lines.installment_name not in ('Booking', 'Booking Payment', 'Down Payment'):
-                    lines.unlink()
-        # self.installment_plan_ids.unlink()
-        self.installment_created = False
-        # if len(self.installment_plan_ids.mapped('invoice_id').ids) > 1:
-        #     raise ValidationError(_('You can not reset plan.Once, invoice created!'))
+        """Remove the plan lines that are neither invoiced nor paid, so the
+        plan can be created again; invoiced/paid lines stay on the file."""
+        for rec in self:
+            if rec.file_status in ('lock', 'approve'):
+                raise ValidationError(_('You can not reset the plan of a locked or approved file.'))
+            open_lines = rec.installment_plan_ids.filtered(lambda l: not l._is_settled_plan_line())
+            if not open_lines and rec.installment_plan_ids:
+                raise ValidationError(_('Every installment line is already invoiced or paid; nothing to reset.'))
+            open_lines.unlink()
+            rec.installment_created = False
 
     def recompute_lps_for_current_file(self):
         # LPS recompute is not implemented in this branch (midland_invoicing

@@ -11,6 +11,53 @@ class InstallmentPlanExt(models.Model):
              "for lines invoiced through midland_invoicing (which leave "
              "invoice_id/invoice empty).")
 
+    payment_refs = fields.Char(
+        string='Payment Ref', compute='_compute_payment_refs',
+        help="Every confirmed payment received against this line, oldest first.")
+    payment_dates = fields.Char(
+        string='Payment Dates', compute='_compute_payment_refs',
+        help="Dates of the payments in Payment Ref, in the same order.")
+
+    def _compute_payment_refs(self):
+        """One entry per payment: midland payments (through the line's
+        midland invoice) and, for lines with an old account.move invoice,
+        the account payments recorded against it."""
+        lines = self.filtered('id')
+        found = {}  # plan line id -> [(date, ref)]
+        if lines:
+            pay_lines = self.env['midland.payment.line'].sudo().search([
+                ('invoice_id.installment_id', 'in', lines.ids),
+                ('payment_id.state', '=', 'confirmed'),
+            ], order='payment_date, id')
+            for pl in pay_lines:
+                if not (pl.payment_amount_paid or pl.payment_amount):
+                    continue
+                key = pl.invoice_id.installment_id.id
+                entry = (pl.payment_id.date, pl.payment_id.name)
+                if entry not in found.setdefault(key, []):
+                    found[key].append(entry)
+            moves = lines.mapped('invoice_id')
+            if moves:
+                multi = self.env['multi.invoice.payment'].sudo().search([
+                    ('invoice_id', 'in', moves.ids),
+                    ('payment_id', '!=', False),
+                ], order='payment_date, id')
+                by_move = {}
+                for m in multi:
+                    if m.payment_id.state in ('draft', 'canceled', 'rejected'):
+                        continue
+                    by_move.setdefault(m.invoice_id.id, []).append(
+                        (m.payment_id.date, m.payment_id.name))
+                for line in lines.filtered('invoice_id'):
+                    for entry in by_move.get(line.invoice_id.id, []):
+                        if entry not in found.setdefault(line.id, []):
+                            found[line.id].append(entry)
+        for rec in self:
+            entries = sorted(found.get(rec.id, []), key=lambda e: (e[0] or fields.Date.today(), e[1] or ''))
+            rec.payment_refs = ', '.join(ref or '' for _date, ref in entries)
+            rec.payment_dates = ', '.join(
+                fields.Date.to_date(d).strftime('%d/%m/%Y') if d else '' for d, _ref in entries)
+
     def _get_line_amount(self):
         """Amount of the plan line: "Create Manually" lines keep it in
         amount_manual (from the Percentage) and leave `amount` at 0."""

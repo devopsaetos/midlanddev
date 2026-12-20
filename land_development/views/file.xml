@@ -22,7 +22,7 @@
                                 type="object"
                                 string="Create Installment Plan"
                                 class="oe_highlight"
-                                invisible="payment_type == 'lump_sum' or create_manually == True or installment_created == True or file_status in ('lock','approve')"
+                                invisible="payment_type == 'lump_sum' or create_manually == True or installment_created == True or has_open_plan_line or file_status in ('lock','approve')"
                         />
                         <button
                                 name="reset_installment_plan"
@@ -30,10 +30,12 @@
                                 type="object"
                                 string="Reset Installment Plan"
                                 class="oe_highlight"
-                                invisible="installment_created != True or file_status in ('lock','approve')"
+                                invisible="create_manually == True or (installment_created != True and not has_open_plan_line) or file_status in ('lock','approve')"
+                                confirm="Installment lines that are not invoiced or paid will be deleted. Continue?"
                         />
                         <field name="has_invoiced_line" invisible="1"/>
                         <field name="all_lines_invoiced" invisible="1"/>
+                        <field name="has_open_plan_line" invisible="1"/>
                         <field name="file_status" widget="statusbar"/>
                     </header>
 
