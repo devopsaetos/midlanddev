@@ -17,6 +17,7 @@
         'views/account_move.xml',
         'views/project_task.xml',
         'views/costing_management.xml',
+
     ],
     'installable': True,
     'application': False,
