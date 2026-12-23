@@ -164,7 +164,8 @@ class ChangeUnitType(models.Model):
                 if rec.area_marla != val:
                     rec.area_marla = val
             else:
-                UCT.create({'name': label, 'area_marla': val, 'project_type': 'housing_society'})
+                # code is required on unit.category.type; same pattern as existing records (5M, 3.5M)
+                UCT.create({'name': label, 'code': f'{key}M', 'area_marla': val, 'project_type': 'housing_society'})
         for line in self.env['change.unit.type.lines'].sudo().search([('inventory_id', '!=', False)]):
             vals = {}
             if not line.file_id:

@@ -12,7 +12,7 @@
     'version': '19.0.1.0.4',
 
     # any module necessary for this one to work correctly
-    'depends': ['real_estate', 'account_asset'],
+    'depends': ['real_estate', 'account_asset', 'base_address_extended'],
 
     # always loaded
     'data': [

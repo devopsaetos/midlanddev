@@ -63,6 +63,7 @@ Replaces 12 legacy maintenance_* modules with one clean, easy-to-use Odoo 19 mod
         'views/utility_bill_batch.xml',
         'views/electricity_bill_batch.xml',
         'wizard/generate_bills.xml',  # must load before maintenance_bill.xml (button refs its action)
+        'wizard/maintenance_excel_import.xml',  # must load before maintenance_bill.xml (button refs its action)
         'views/maintenance_bill.xml',
         'views/maintenance_charges_payment.xml',
         'views/daily_maintenance_batch.xml',
@@ -80,7 +81,6 @@ Replaces 12 legacy maintenance_* modules with one clean, easy-to-use Odoo 19 mod
         'views/product_template_ext.xml',
         'views/res_config_settings.xml',
         # Wizards
-        'wizard/maintenance_excel_import.xml',
         'wizard/assign_agent.xml',
         'wizard/select_daily_batch_invoices.xml',
         'wizard/search_record.xml',
