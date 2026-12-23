@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- Form View (Inherited) -->
+        <record id="view_users_maintenance_form" model="ir.ui.view">
+            <field name="name">society_maintenance.res.users.form</field>
+            <field name="model">res.users</field>
+            <field name="inherit_id" ref="base.view_users_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//group/field[@name='partner_id']" position="after">
+                    <field name="maintenance_recovery_agent"/>
+                </xpath>
+            </field>
+        </record>
+    </data>
+</odoo>

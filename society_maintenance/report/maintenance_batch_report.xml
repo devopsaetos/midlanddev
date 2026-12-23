@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_maintenance_batch_report" model="ir.actions.report">
+        <field name="name">Maintenance Batch Report</field>
+        <field name="model">daily.maintenance.batch</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">society_maintenance.report_maintenance_batch</field>
+        <field name="report_file">society_maintenance.report_maintenance_batch</field>
+        <field name="paperformat_id" ref="paperformat_maintenance_batch"/>
+    </record>
+
+    <template id="maintenance_batch_header">
+        <div class="header">
+            <div class="o_clean_header">
+                <div class="row text-dark" style="font-family:'Roboto',sans-serif;">
+                    <div class="col-3">
+                        <img t-if="o.company_id.logo" t-att-src="image_data_uri(o.company_id.logo)" alt="Logo"
+                             class="center" style="max-height: 70px;"/>
+                    </div>
+                    <div class="col-6 text-center" style="margin-top:20px;font-size:26px;color:#191970;">
+                        <strong>Maintenance Daily Batch Report</strong>
+                    </div>
+                    <div class="col-3" style="text-align:right;font-size:11px;margin-top:15px;">
+                        <t t-if="o.company_id">
+                            <t t-out="o.company_id.street"/><br/>
+                            <t t-out="o.company_id.street2"/><br/>
+                            <t t-out="o.company_id.city"/>
+                        </t>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <template id="maintenance_batch_footer">
+        <div class="footer" style="font-size:11px;font-family:'Roboto',sans-serif;">
+            <div class="row" style="color:#191970;margin-top:20px;">
+                <div class="col-6">Printed By: <u t-out="user.name"/></div>
+                <div class="col-6 text-end">Print Date: <u t-out="context_timestamp(datetime.datetime.now()).strftime('%d-%m-%Y')"/></div>
+            </div>
+        </div>
+    </template>
+
+    <template id="report_maintenance_batch">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="society_maintenance.maintenance_batch_header"/>
+                <t t-call="society_maintenance.maintenance_batch_footer"/>
+                <t t-call="web.external_layout">
+                    <style>
+                        .page { padding-top: 25px !important; }
+                        .table th, .table td { padding: 0.35rem !important; }
+                        thead { display: table-header-group; }
+                        tr { page-break-inside: avoid; }
+                    </style>
+                    <hr/>
+                    <div class="page text-dark" style="font-family:'Roboto',sans-serif; font-size:14px;">
+                        <div class="row" style="margin-top:20px;">
+                            <div class="col-6">
+                                <div><strong>Collector:</strong> <t t-out="o.user_id.name"/></div>
+                                <div><strong>Batch No:</strong> <t t-out="o.name"/></div>
+                            </div>
+                            <div class="col-6 text-end">
+                                <div><strong>Date:</strong> <t t-if="o.date" t-out="o.date.strftime('%d-%m-%Y')"/></div>
+                                <div><strong>Status:</strong> <t t-out="dict(o._fields['state'].selection).get(o.state)"/></div>
+                            </div>
+                        </div>
+                        <hr/>
+                        <table class="table table-sm table-bordered table-striped mt-3">
+                            <thead style="background-color:#191970;color:#fff;font-size:13px;">
+                                <tr>
+                                    <th class="text-center text-white">Sr No.</th>
+                                    <th class="text-center text-white">Sector</th>
+                                    <th class="text-center text-white">Street</th>
+                                    <th class="text-center text-white">House</th>
+                                    <th class="text-center text-white">Category</th>
+                                    <th class="text-end text-white">Amount Due</th>
+                                    <th class="text-end text-white">Amount Paid</th>
+                                    <th class="text-end text-white">Balance</th>
+                                </tr>
+                            </thead>
+                            <tbody style="font-size:13px;">
+                                <t t-foreach="o.maintenance_line_ids" t-as="line">
+                                    <tr>
+                                        <td class="text-center"><t t-out="line_index + 1"/>.</td>
+                                        <td class="text-center"><t t-out="line.sector_id.name"/></td>
+                                        <td class="text-center"><t t-out="line.street_id.name"/></td>
+                                        <td class="text-center"><t t-out="line.house_id.name"/></td>
+                                        <td class="text-center"><t t-out="line.category_id.name"/></td>
+                                        <td class="text-end"><span t-esc="line.due_amount" t-options='{"widget": "float", "precision": 2}'/></td>
+                                        <td class="text-end"><span t-esc="line.paid_amount" t-options='{"widget": "float", "precision": 2}'/></td>
+                                        <td class="text-end"><span t-esc="line.balance" t-options='{"widget": "float", "precision": 2}'/></td>
+                                    </tr>
+                                </t>
+                                <tr style="background-color:#191970;color:#fff;font-weight:bold;">
+                                    <td colspan="5">Total</td>
+                                    <td class="text-end"><span t-esc="sum(o.maintenance_line_ids.mapped('due_amount'))" t-options='{"widget": "float", "precision": 2}'/></td>
+                                    <td class="text-end"><span t-esc="sum(o.maintenance_line_ids.mapped('paid_amount'))" t-options='{"widget": "float", "precision": 2}'/></td>
+                                    <td class="text-end"><span t-esc="sum(o.maintenance_line_ids.mapped('balance'))" t-options='{"widget": "float", "precision": 2}'/></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <div class="row" style="margin-top:90px;color:#191970;">
+                            <div class="col-4"><span style="border-top:1px solid #191970;padding-top:3px;">Prepared By (<t t-out="o.create_uid.name"/>)</span></div>
+                            <div class="col-4 text-center"><span style="border-top:1px solid #191970;padding-top:3px;">Approved By</span></div>
+                            <div class="col-4 text-end"><span style="border-top:1px solid #191970;padding-top:3px;">Received By</span></div>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

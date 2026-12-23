@@ -1,0 +1,100 @@
+from collections import defaultdict
+from datetime import timedelta
+from odoo import models, api
+
+KIND_KEYS = {'utility': 'maintenance_charges', 'electricity': 'electricity', 'service': 'society_charges'}
+KINDS = {
+    'maintenance_charges': 'Utility / Maintenance',
+    'electricity': 'Electricity',
+    'society_charges': 'Society / Service Charges',
+}
+
+
+class MaintenanceCollectionReport(models.AbstractModel):
+    _name = 'report.society_maintenance.maintenance_report_custom'
+    _description = 'Maintenance Collection Report'
+
+    @api.model
+    def _get_report_values(self, docids, data=None):
+        docs = self.env['maintenance.collection.report'].browse(docids or self.env.context.get('active_id'))
+        Payment = self.env['account.payment'].with_context(allowed_company_ids=self.env.user.company_ids.ids)
+        domain = [('state', 'in', ('in_process', 'paid')), ('file_id', '!=', False)]
+        if docs.society_ids:
+            domain += ['|', ('file_id.society_id', 'in', docs.society_ids.ids), ('file_id.inventory_id.sector_id.society_id', 'in', docs.society_ids.ids)]
+        if docs.sector_id:
+            domain += ['|', ('file_id.sector_id', 'in', docs.sector_id.ids), ('file_id.inventory_id.sector_id', 'in', docs.sector_id.ids)]
+        if docs.category_ids:
+            domain.append(('file_id.category_id', 'in', docs.category_ids.ids))
+        if docs.unit_category_type_ids:
+            domain.append(('file_id.unit_category_type_id', 'in', docs.unit_category_type_ids.ids))
+        if docs.date_from:
+            domain.append(('date', '>=', docs.date_from))
+        if docs.date_to:
+            domain.append(('date', '<=', docs.date_to))
+        payments = Payment.search(domain, order='date, id')
+
+        rows = []
+        for payment in payments:
+            for kind, amount in self._payment_allocations(payment).items():
+                if docs.invoice_type and kind != docs.invoice_type:
+                    continue
+                rows.append({'payment': payment, 'file': payment.file_id, 'kind': KINDS[kind], 'amount': amount})
+
+        months_list = []
+        current_date = docs.date_from
+        while current_date and docs.date_to and current_date <= docs.date_to:
+            months_list.append(current_date.strftime('%b %Y'))
+            current_date = (current_date.replace(day=1) + timedelta(days=32)).replace(day=1)
+        month_totals = defaultdict(float)
+        for row in rows:
+            month_totals[row['payment'].date.strftime('%b %Y')] += row['amount']
+
+        def axis(selected, records):
+            if selected:
+                return [(r.id, r.name) for r in selected.sorted('name')]
+            keys = {(r.id, r.name) for r in records}
+            return sorted(keys, key=lambda k: (not k[0], k[1] or ''))
+
+        sectors = [(k, n or 'No Sector') for k, n in axis(docs.sector_id, [r['file'].sector_id for r in rows])]
+        products = [(k, n or 'No Product') for k, n in axis(docs.unit_category_type_ids, [r['file'].unit_category_type_id for r in rows])]
+        sector_product = defaultdict(float)
+        for row in rows:
+            sector_product[(row['file'].sector_id.id, row['file'].unit_category_type_id.id)] += row['amount']
+
+        return {
+            'docs': docs,
+            'company': payments.company_id[:1] if len(payments.company_id) == 1 else docs.company_id or self.env.company,
+            'rows': rows,
+            'total': sum(r['amount'] for r in rows),
+            'show_street': any(r['file'].street_id for r in rows),
+            'invoice_type_label': KINDS.get(docs.invoice_type),
+            'category_ids': docs.category_ids,
+            'unit_category_type_ids': docs.unit_category_type_ids,
+            'sector_id': docs.sector_id,
+            'date_from': docs.date_from,
+            'date_to': docs.date_to,
+            'months_list': months_list,
+            'month_totals': month_totals,
+            'sectors': sectors,
+            'products': products,
+            'sector_product': sector_product,
+        }
+
+    @api.model
+    def _payment_allocations(self, payment):
+        result = defaultdict(float)
+        receivable = payment.move_id.line_ids.filtered(lambda l: l.account_id.account_type == 'asset_receivable')
+        invoices = receivable.matched_debit_ids.debit_move_id.move_id
+        for _invoice, paid_by, _date, kind, amount in invoices._maintenance_paid_parts():
+            if paid_by == payment:
+                result[KIND_KEYS[kind]] += amount
+        if not invoices:
+            lines = payment.multi_invoice_ids.filtered('invoice_id')
+            parts_map = lines.invoice_id._maintenance_parts_map()
+            for line in lines:
+                amount = line.payment_amount or (payment.amount if len(lines) == 1 else 0.0)
+                for kind, value in self.env['account.move']._maintenance_split(
+                    parts_map[line.invoice_id.id], 0.0, amount
+                ).items():
+                    result[KIND_KEYS[kind]] += value
+        return {kind: amount for kind, amount in result.items() if amount}

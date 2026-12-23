@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- Form View (Inherited) -->
+        <record id="view_file_maintenance_form" model="ir.ui.view">
+            <field name="name">society_maintenance.file.form</field>
+            <field name="model">file</field>
+            <field name="inherit_id" ref="real_estate.file_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//div[@name='button_box']" position="inside">
+                    <button name="action_view_maintenance_bills" type="object"
+                            class="oe_stat_button" icon="fa-file-text-o">
+                        <field name="maintenance_bill_count" string="Monthly Bills" widget="statinfo"/>
+                    </button>
+                </xpath>
+                <xpath expr="//field[@name='merger_ref']" position="after">
+                    <field name="service_charge" force_save="1"/>
+                    <field name="assumption" force_save="1" invisible="1"/>
+                    <field name="exemption" force_save="1" invisible="1"/>
+                </xpath>
+                <xpath expr="/form/sheet/notebook/page[2]" position="after">
+                    <page name="maintenance_utilities" string="Maintenance &amp; Utilities">
+                        <group>
+                            <group string="Billing &amp; Recovery">
+                                <field name="maintenance_recovery_agent_id" readonly="file_status == 'approve'"/>
+                                <field name="previous_unit_class_id" string="Previous Unit Type" readonly="1" invisible="not previous_unit_class_id"/>
+                            </group>
+                            <group string="Electricity Meter">
+                                <field name="meter_no"/>
+                                <field name="meter_phase"/>
+                                <field name="opening_meter_reading"/>
+                            </group>
+                        </group>
+                        <group string="Maintenance Ledger History">
+                            <field name="maintenance_history_ids" nolabel="1" readonly="file_status == 'approve'">
+                                <list decoration-info="invoice_created == True">
+                                    <field name="installment_number" string="Sr. No"/>
+                                    <field name="date"/>
+                                    <field name="charge_type"/>
+                                    <field name="payment_date" readonly="1"/>
+                                    <field name="amount" sum="Total"/>
+                                    <field name="invoice_created" invisible="1"/>
+                                    <field name="invoice_id" string="Invoice"/>
+                                    <field name="state" invisible="1"/>
+                                    <field name="amount_paid" sum="Amount Paid" readonly="1"/>
+                                    <field name="residual" sum="Remaining" readonly="1"/>
+                                    <field name="payment_status" string="Status"/>
+                                </list>
+                            </field>
+                        </group>
+                        <group string="Exemption History">
+                            <field name="maintenance_exemption_history_ids" nolabel="1" readonly="1">
+                                <list create="false" delete="false" edit="false">
+                                    <field name="maintenance_exemption_id" string="Exemption No."/>
+                                    <field name="maintenance_exemption_batch_id" column_invisible="1"/>
+                                    <field name="product_id"/>
+                                    <field name="exemption_type"/>
+                                    <field name="exemption_nature"/>
+                                    <field name="exemption_percent"/>
+                                    <field name="exemption_amount"/>
+                                    <field name="from_date"/>
+                                    <field name="to_date"/>
+                                    <field name="exemption_state" widget="badge"/>
+                                </list>
+                            </field>
+                        </group>
+                        <group string="Exemption Withdrawal History">
+                            <field name="exemption_withdrawal_history_ids" nolabel="1" readonly="1">
+                                <list create="false" delete="false" edit="false">
+                                    <field name="maintenance_exemption_withdrawal_id" string="Withdrawal No."/>
+                                    <field name="withdrawal_batch_id" column_invisible="1"/>
+                                    <field name="product_id"/>
+                                    <field name="from_date"/>
+                                    <field name="to_date"/>
+                                </list>
+                            </field>
+                        </group>
+                    </page>
+                </xpath>
+            </field>
+        </record>
+    </data>
+</odoo>

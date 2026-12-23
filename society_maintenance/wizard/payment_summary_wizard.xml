@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="view_payment_summary_wizard_form" model="ir.ui.view">
+            <field name="name">society_maintenance.payment.summary.wizard.form</field>
+            <field name="model">maintenance.payment.summary.wizard</field>
+            <field name="arch" type="xml">
+                <form string="Payment Summary Report (Excel)">
+                    <sheet>
+                        <group>
+                            <group>
+                                <field name="society_id" options="{'no_create': True}"/>
+                                <field name="phase_id" options="{'no_create': True}"/>
+                                <field name="sector_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                                <field name="street_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                                <field name="inventory_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                            </group>
+                            <group>
+                                <field name="from_date"/>
+                                <field name="to_date"/>
+                                <field name="charge_type"/>
+                                <field name="unit_class_id" options="{'no_create': True}"/>
+                                <field name="category_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                                <field name="unit_category_type_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                                <field name="created_by" options="{'no_create': True}"/>
+                            </group>
+                        </group>
+                    </sheet>
+                    <footer>
+                        <button name="generate_xlsx_report" type="object" string="Download Payment Summary Excel" class="btn-primary"/>
+                        <button string="Cancel" class="btn-secondary" special="cancel"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+
+        <record id="action_payment_summary_wizard" model="ir.actions.act_window">
+            <field name="name">Payment Summary Report (Excel)</field>
+            <field name="res_model">maintenance.payment.summary.wizard</field>
+            <field name="view_mode">form</field>
+            <field name="target">new</field>
+        </record>
+
+        <menuitem id="menu_payment_summary_report"
+                  name="Payment Summary (Excel)"
+                  parent="society_maintenance.menu_reports_root"
+                  action="action_payment_summary_wizard"
+                  sequence="60"/>
+    </data>
+</odoo>

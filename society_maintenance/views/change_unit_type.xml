@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- List View -->
+        <record id="change_unit_type_list_view" model="ir.ui.view">
+            <field name="name">change.unit.type.list</field>
+            <field name="model">change.unit.type</field>
+            <field name="arch" type="xml">
+                <list string="Unit Type Changes"
+                      decoration-info="state == 'draft'"
+                      decoration-warning="state == 'submit'"
+                      decoration-success="state == 'approve'">
+                    <field name="name"/>
+                    <field name="date"/>
+                    <field name="unit_numbers"/>
+                    <field name="file_numbers"/>
+                    <field name="member_names"/>
+                    <field name="product_names" string="Size (Marla)" optional="show"/>
+                    <field name="type_names" string="Previous Type"/>
+                    <field name="new_type_names" string="New Type"/>
+                    <field name="state" widget="badge" decoration-info="state == 'draft'" decoration-warning="state == 'submit'" decoration-success="state == 'approve'"/>
+                </list>
+            </field>
+        </record>
+
+        <!-- Form View -->
+        <record id="change_unit_type_form_view" model="ir.ui.view">
+            <field name="name">change.unit.type.form</field>
+            <field name="model">change.unit.type</field>
+            <field name="arch" type="xml">
+                <form string="Change Unit Type">
+                    <header>
+                        <button name="button_submit" type="object" string="Submit"
+                                class="oe_highlight" invisible="state != 'draft'"/>
+                        <button name="button_approve" type="object" string="Approve"
+                                class="oe_highlight" invisible="state != 'submit'"
+                                groups="society_maintenance.group_maintenance_manager"/>
+                        <button name="button_cancel" type="object" string="Cancel"
+                                invisible="state not in ('draft', 'submit')"/>
+                        <field name="state" widget="statusbar" statusbar_visible="draft,submit,approve"/>
+                    </header>
+                    <sheet>
+                        <div class="oe_title">
+                            <h1><field name="name"/></h1>
+                        </div>
+                        <group>
+                            <group string="Filter by Location">
+                                <field name="date" readonly="state != 'draft'"/>
+                                <field name="society_id" readonly="state != 'draft'"
+                                       domain="[('is_society', '=', True)]"
+                                       options="{'no_create': True}"/>
+                                <field name="phase_id" readonly="state != 'draft'"
+                                       domain="[('is_society', '!=', True), ('society_id', '=', society_id)]"
+                                       options="{'no_create': True}"/>
+                                <field name="sector_id" readonly="state != 'draft'"
+                                       domain="[('society_id', '=', society_id), ('phase_id', '=', phase_id)]"
+                                       options="{'no_create': True}"/>
+                                <field name="street_id" readonly="state != 'draft'"
+                                       domain="[('sector_id', '=', sector_id)]"
+                                       options="{'no_create': True}"/>
+                            </group>
+                            <group string="Single Plot (App / Quick)" invisible="not from_app and not inventory_id">
+                                <field name="inventory_id" readonly="state != 'draft'"
+                                       domain="[('has_approved_file', '=', True)]"
+                                       options="{'no_create': True}"/>
+                                <field name="file_id" readonly="1" force_save="1"/>
+                                <field name="membership_id" readonly="1" force_save="1"/>
+                                <field name="previous_unit_class_id" string="Previous Type" readonly="1" force_save="1"/>
+                                <field name="unit_class_id" string="Current Type" readonly="1"/>
+                                <field name="new_unit_class_id" readonly="state != 'draft'" options="{'no_create': True}"/>
+                                <field name="from_app" invisible="1"/>
+                            </group>
+                        </group>
+                        <notebook>
+                            <page string="File Details">
+                                <field name="unit_change_typy_line_ids" readonly="state != 'draft'">
+                                    <list editable="bottom">
+                                        <field name="inventory_id" required="1"
+                                               domain="[('society_id', '=?', parent.society_id), ('phase_id', '=?', parent.phase_id), ('sector_id', '=?', parent.sector_id), ('street_id', '=?', parent.street_id), ('has_approved_file', '=', True)]"
+                                               options="{'no_create': True}"/>
+                                        <field name="file_id" readonly="1" force_save="1"/>
+                                        <field name="membership_id" readonly="1" force_save="1"/>
+                                        <field name="category_id" optional="show"/>
+                                        <field name="marla_size" string="Size (Marla)" optional="show"/>
+                                        <field name="size_id" string="Dimensions" optional="hide"/>
+                                        <field name="previous_unit_class_id" string="Previous Type" readonly="1" force_save="1"/>
+                                        <field name="unit_class_id" string="Current Type" readonly="1" optional="hide"/>
+                                        <field name="new_unit_class_id" string="New Type" required="1" options="{'no_create': True}"/>
+                                    </list>
+                                </field>
+                            </page>
+                        </notebook>
+                    </sheet>
+                    <chatter/>
+                </form>
+            </field>
+        </record>
+
+        <!-- Action -->
+        <record id="action_change_unit_type" model="ir.actions.act_window">
+            <field name="name">Unit Type Conversions (Plot → House)</field>
+            <field name="res_model">change.unit.type</field>
+            <field name="view_mode">list,form</field>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">Convert Plot to House / change unit type</p>
+                <p>Select plots in File Details, choose the new unit type, submit, and approve.</p>
+            </field>
+        </record>
+
+        <!-- Menu -->
+        <menuitem id="menu_change_unit_type"
+                  name="Unit Type Conversions"
+                  parent="society_maintenance.menu_operations_root"
+                  action="action_change_unit_type"
+                  sequence="30"/>
+    </data>
+</odoo>

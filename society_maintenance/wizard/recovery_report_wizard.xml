@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="view_recovery_report_wizard_form" model="ir.ui.view">
+            <field name="name">society_maintenance.recovery.report.wizard.form</field>
+            <field name="model">maintenance.recovery.wizard</field>
+            <field name="arch" type="xml">
+                <form string="Recovery Report">
+                    <sheet>
+                        <group>
+                            <group>
+                                <field name="society_id" options="{'no_create': True}"/>
+                                <field name="phase_id" options="{'no_create': True}"/>
+                                <field name="sector_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                                <field name="agent_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                            </group>
+                            <group>
+                                <field name="date_from"/>
+                                <field name="date_to"/>
+                                <field name="category_id" options="{'no_create': True}"/>
+                                <field name="product_id" options="{'no_create': True}"/>
+                            </group>
+                        </group>
+                    </sheet>
+                    <footer>
+                        <button name="process_report" type="object" string="Print Recovery PDF" class="btn-primary"/>
+                        <button string="Cancel" class="btn-secondary" special="cancel"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+
+        <record id="action_recovery_report_wizard" model="ir.actions.act_window">
+            <field name="name">Recovery Report (PDF)</field>
+            <field name="res_model">maintenance.recovery.wizard</field>
+            <field name="view_mode">form</field>
+            <field name="target">new</field>
+        </record>
+
+        <menuitem id="menu_recovery_report"
+                  name="Recovery Report (PDF)"
+                  parent="society_maintenance.menu_reports_root"
+                  action="action_recovery_report_wizard"
+                  sequence="20"/>
+    </data>
+</odoo>

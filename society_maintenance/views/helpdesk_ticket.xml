@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- Form View (Inherited) -->
+        <record id="helpdesk_ticket_form_maintenance_inherit" model="ir.ui.view">
+            <field name="name">society_maintenance.helpdesk.ticket.form.inherit</field>
+            <field name="model">helpdesk.ticket</field>
+            <field name="inherit_id" ref="helpdesk.helpdesk_ticket_view_form"/>
+            <field name="priority" eval="20"/>
+            <field name="arch" type="xml">
+                <xpath expr="//header" position="inside">
+                    <button name="search_contact_number"
+                            type="object"
+                            class="oe_highlight"
+                            string="Search Plot / House"
+                            icon="fa-search"
+                            invisible="not project_type or helpdesk_ticket_count &gt; 0"/>
+                </xpath>
+                <xpath expr="//div[@name='button_box']" position="inside">
+                    <button name="send_to_maintenance"
+                            type="object"
+                            class="oe_stat_button"
+                            string="Assign Maintenance"
+                            icon="fa-wrench">
+                        <field name="helpdesk_ticket_count"/>
+                    </button>
+                </xpath>
+                <xpath expr="//notebook" position="inside">
+                    <page name="property_maintenance" string="Property &amp; Location">
+                        <group>
+                            <group string="Source &amp; Team">
+                                <field name="project_type" invisible="1"/>
+                                <field name="source_type" string="Raised By" readonly="helpdesk_ticket_count &gt; 0"/>
+                                <field name="maintenance_team_id" options="{'no_create': True, 'no_open': True}"/>
+                                <field name="employee_id" invisible="source_type == 'customer'"
+                                       readonly="helpdesk_ticket_count &gt; 0" options="{'no_create': True}"/>
+                                <field name="department_id" invisible="source_type == 'customer'"
+                                       readonly="helpdesk_ticket_count &gt; 0" options="{'no_create': True}"/>
+                                <field name="employee_contact" invisible="source_type == 'customer'"/>
+                            </group>
+                            <group string="Society &amp; Plot Details">
+                                <field name="society_id" readonly="helpdesk_ticket_count &gt; 0" options="{'no_create': True}"/>
+                                <field name="phase_id" readonly="helpdesk_ticket_count &gt; 0"
+                                       domain="[('society_id', '=', society_id), ('is_society', '=', False)]"
+                                       options="{'no_create': True}"/>
+                                <field name="sector_id" readonly="helpdesk_ticket_count &gt; 0"
+                                       domain="[('society_id', '=', society_id), ('phase_id', '=', phase_id)]"
+                                       options="{'no_create': True}"/>
+                                <field name="street_id" readonly="helpdesk_ticket_count &gt; 0"
+                                       invisible="project_type != 'housing_society'"
+                                       domain="[('sector_id', '=', sector_id)]"
+                                       options="{'no_create': True}"/>
+                                <field name="inventory_id" readonly="helpdesk_ticket_count &gt; 0"
+                                       domain="[('society_id', '=', society_id), ('phase_id', '=', phase_id), ('sector_id', '=', sector_id)]"
+                                       options="{'no_create': True}"/>
+                                <field name="file_id" readonly="1" context="{'show_unit_number': True}"/>
+                                <field name="contact_number" invisible="source_type == 'internal'"/>
+                            </group>
+                        </group>
+                    </page>
+                </xpath>
+            </field>
+        </record>
+    </data>
+</odoo>

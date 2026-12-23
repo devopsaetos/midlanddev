@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="search_record_form_housing_society" model="ir.ui.view">
+            <field name="name">society_maintenance.search.record.housing.society</field>
+            <field name="model">search.record</field>
+            <field name="arch" type="xml">
+                <form string="Search Plot / House">
+                    <sheet>
+                        <group>
+                            <field name="project_type" invisible="1"/>
+                            <field name="contact_number" placeholder="e.g. 0300-1234567"/>
+                            <field name="partner_id" options="{'no_create': True}"/>
+                        </group>
+                        <div class="mb8">
+                            <button name="search_record" type="object" string="Find Houses" class="btn-primary" icon="fa-search"/>
+                        </div>
+                        <field name="search_record_line_ids">
+                            <list editable="bottom" create="false" delete="false">
+                                <field name="is_selected" widget="boolean_toggle"/>
+                                <field name="file_id"/>
+                                <field name="society_id"/>
+                                <field name="phase_id"/>
+                                <field name="sector_id"/>
+                                <field name="inventory_id" string="Plot / House"/>
+                            </list>
+                        </field>
+                    </sheet>
+                    <footer>
+                        <button name="assign_record" type="object" string="Use Selected House" class="btn-primary"/>
+                        <button string="Cancel" class="btn-secondary" special="cancel"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+
+        <record id="search_record_form_skyscraper" model="ir.ui.view">
+            <field name="name">society_maintenance.search.record.skyscraper</field>
+            <field name="model">search.record</field>
+            <field name="arch" type="xml">
+                <form string="Search Apartment / Office">
+                    <sheet>
+                        <group>
+                            <field name="project_type" invisible="1"/>
+                            <field name="contact_number" placeholder="e.g. 0300-1234567"/>
+                            <field name="partner_id" options="{'no_create': True}"/>
+                        </group>
+                        <div class="mb8">
+                            <button name="search_record" type="object" string="Find Units" class="btn-primary" icon="fa-search"/>
+                        </div>
+                        <field name="search_record_line_ids">
+                            <list editable="bottom" create="false" delete="false">
+                                <field name="is_selected" widget="boolean_toggle"/>
+                                <field name="file_id"/>
+                                <field name="society_id" string="Project"/>
+                                <field name="phase_id" string="Building"/>
+                                <field name="sector_id" string="Floor"/>
+                                <field name="inventory_id" string="Unit No"/>
+                            </list>
+                        </field>
+                    </sheet>
+                    <footer>
+                        <button name="assign_record" type="object" string="Use Selected Unit" class="btn-primary"/>
+                        <button string="Cancel" class="btn-secondary" special="cancel"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+    </data>
+</odoo>

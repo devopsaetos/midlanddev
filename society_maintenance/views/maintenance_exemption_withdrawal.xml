@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- List View -->
+        <record id="maintenance_exemption_withdrawal_list_view" model="ir.ui.view">
+            <field name="name">maintenance.exemption.withdrawal.list</field>
+            <field name="model">maintenance.exemption.withdrawal</field>
+            <field name="arch" type="xml">
+                <list string="Exemption Withdrawals"
+                      decoration-info="state == 'draft'"
+                      decoration-warning="state == 'submit_approve'"
+                      decoration-success="state == 'approved'">
+                    <field name="withdrawal_batch_no"/>
+                    <field name="product_id"/>
+                    <field name="state" widget="badge" decoration-info="state == 'draft'" decoration-warning="state == 'submit_approve'" decoration-success="state == 'approved'"/>
+                </list>
+            </field>
+        </record>
+
+        <!-- Form View -->
+        <record id="maintenance_exemption_withdrawal_form_view" model="ir.ui.view">
+            <field name="name">maintenance.exemption.withdrawal.form</field>
+            <field name="model">maintenance.exemption.withdrawal</field>
+            <field name="arch" type="xml">
+                <form string="Exemption Withdrawal">
+                    <header>
+                        <button name="button_submit" type="object" string="Submit for Approval"
+                                class="oe_highlight" invisible="state != 'draft'"/>
+                        <button name="button_approve" type="object" string="Approve"
+                                class="oe_highlight" invisible="state != 'submit_approve'"
+                                groups="society_maintenance.group_maintenance_manager"/>
+                        <button name="button_cancel" type="object" string="Cancel"
+                                invisible="state not in ('draft', 'submit_approve')"/>
+                        <field name="state" widget="statusbar" statusbar_visible="draft,submit_approve,approved"/>
+                    </header>
+                    <sheet>
+                        <div class="oe_title">
+                            <h1><field name="withdrawal_batch_no"/></h1>
+                        </div>
+                        <group>
+                            <field name="product_id" readonly="state != 'draft'" options="{'no_create': True}"/>
+                        </group>
+                        <notebook>
+                            <page string="Exemptions to Withdraw">
+                                <field name="withdrawal_line_ids" readonly="state != 'draft'">
+                                    <list editable="bottom">
+                                        <field name="exemption_withdrawal_no" optional="hide"/>
+                                        <field name="inventory_id" required="1" options="{'no_create': True}"/>
+                                        <field name="file_id" readonly="1" force_save="1"/>
+                                        <field name="maintenance_exemption_id" required="1" options="{'no_create': True}"/>
+                                        <field name="from_date" readonly="1"/>
+                                        <field name="to_date" readonly="1"/>
+                                    </list>
+                                </field>
+                            </page>
+                        </notebook>
+                    </sheet>
+                    <chatter/>
+                </form>
+            </field>
+        </record>
+
+        <!-- Action -->
+        <record id="action_maintenance_exemption_withdrawal" model="ir.actions.act_window">
+            <field name="name">Exemption Withdrawals</field>
+            <field name="res_model">maintenance.exemption.withdrawal</field>
+            <field name="view_mode">list,form</field>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">Withdraw an active exemption</p>
+                <p>Select the house and its active exemption line, submit, and approve to deactivate it.</p>
+            </field>
+        </record>
+
+        <!-- Menu -->
+        <menuitem id="menu_maintenance_exemption_withdrawal"
+                  name="Exemption Withdrawals"
+                  parent="society_maintenance.menu_operations_root"
+                  action="action_maintenance_exemption_withdrawal"
+                  sequence="20"/>
+    </data>
+</odoo>

@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- Search View -->
+        <record id="daily_maintenance_batch_search" model="ir.ui.view">
+            <field name="name">daily.maintenance.batch.search</field>
+            <field name="model">daily.maintenance.batch</field>
+            <field name="arch" type="xml">
+                <search string="Daily Recovery Batches">
+                    <field name="name"/>
+                    <field name="user_id"/>
+                    <field name="journal_id"/>
+                    <filter name="draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+                    <filter name="submitted" string="Submitted" domain="[('state', '=', 'submit')]"/>
+                    <filter name="approved" string="Approved" domain="[('state', '=', 'approved')]"/>
+                    <group>
+                        <filter name="group_date" string="Date" context="{'group_by': 'date'}"/>
+                        <filter name="group_collector" string="Collector" context="{'group_by': 'user_id'}"/>
+                        <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                    </group>
+                </search>
+            </field>
+        </record>
+
+        <!-- List View -->
+        <record id="daily_maintenance_batch_list" model="ir.ui.view">
+            <field name="name">daily.maintenance.batch.list</field>
+            <field name="model">daily.maintenance.batch</field>
+            <field name="arch" type="xml">
+                <list string="Daily Recovery Batches"
+                      decoration-info="state == 'draft'"
+                      decoration-warning="state == 'submit'"
+                      decoration-success="state == 'approved'">
+                    <field name="name"/>
+                    <field name="date"/>
+                    <field name="user_id"/>
+                    <field name="journal_id"/>
+                    <field name="total_records"/>
+                    <field name="total_collected" sum="Total Collected"/>
+                    <field name="state" widget="badge" decoration-info="state == 'draft'" decoration-warning="state == 'submit'" decoration-success="state == 'approved'"/>
+                    <field name="currency_id" column_invisible="1"/>
+                </list>
+            </field>
+        </record>
+
+        <!-- Form View -->
+        <record id="daily_maintenance_batch_form" model="ir.ui.view">
+            <field name="name">daily.maintenance.batch.form</field>
+            <field name="model">daily.maintenance.batch</field>
+            <field name="arch" type="xml">
+                <form string="Daily Recovery Batch">
+                    <header>
+                        <button name="action_open_select_invoices" type="object"
+                                string="Select Unpaid Invoices"
+                                class="btn-secondary" icon="fa-list-check"
+                                invisible="state != 'draft'"/>
+                        <button name="submit_to_manager" type="object"
+                                string="Submit to Manager"
+                                class="oe_highlight"
+                                invisible="state != 'draft'"/>
+                        <button name="approved" type="object"
+                                string="Approve &amp; Post Payments"
+                                class="oe_highlight"
+                                invisible="state != 'submit'"
+                                groups="society_maintenance.group_maintenance_manager"/>
+                        <button name="set_to_draft" type="object"
+                                string="Reset to Draft"
+                                invisible="state != 'submit'"
+                                groups="society_maintenance.group_maintenance_manager"/>
+                        <button name="%(society_maintenance.action_maintenance_batch_report)d" type="action"
+                                string="Print Batch Sheet"
+                                icon="fa-print"/>
+                        <field name="state" widget="statusbar" statusbar_visible="draft,submit,approved"/>
+                    </header>
+                    <sheet>
+                        <div class="oe_button_box" name="button_box">
+                            <button name="account_payment_created" type="object" class="oe_stat_button"
+                                    icon="fa-money" invisible="not account_payment_id">
+                                <field name="total_records" string="Lines" widget="statinfo"/>
+                            </button>
+                        </div>
+                        <widget name="web_ribbon" title="Approved" bg_color="text-bg-success" invisible="state != 'approved'"/>
+                        <div class="oe_title">
+                            <h1><field name="name"/></h1>
+                        </div>
+                        <group>
+                            <group>
+                                <field name="user_id" readonly="state != 'draft'" options="{'no_create': True}"/>
+                                <field name="date" readonly="state != 'draft'"/>
+                                <field name="journal_id" readonly="state != 'draft'" options="{'no_create': True}"/>
+                            </group>
+                            <group>
+                                <field name="total_records"/>
+                                <field name="total_collected" class="fw-bold"/>
+                                <field name="company_id" groups="base.group_multi_company" readonly="1"/>
+                                <field name="currency_id" invisible="1"/>
+                                <field name="payment_submit" invisible="1"/>
+                                <field name="payment_approved" invisible="1"/>
+                                <field name="payment_created" invisible="1"/>
+                            </group>
+                        </group>
+                        <notebook>
+                            <page string="Recovery Lines">
+                                <field name="maintenance_line_ids" readonly="state != 'draft'">
+                                    <list editable="bottom">
+                                        <field name="sequence" widget="handle"/>
+                                        <field name="unit_class_id" optional="hide" options="{'no_create': True}"/>
+                                        <field name="house_id" options="{'no_create': True}"/>
+                                        <field name="sector_id" optional="show"/>
+                                        <field name="partner_id"/>
+                                        <field name="product_id" optional="show" options="{'no_create': True}"/>
+                                        <field name="invoice_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                                        <field name="payment_date"/>
+                                        <field name="due_amount" sum="Total Due"/>
+                                        <field name="paid_amount" sum="Total Paid"/>
+                                        <field name="balance" sum="Remaining Balance"/>
+                                        <field name="payment_id" optional="hide" readonly="1"/>
+                                        <button name="print_receipt" type="object" string="Receipt"
+                                                icon="fa-print" invisible="not payment_id"/>
+                                    </list>
+                                </field>
+                            </page>
+                        </notebook>
+                    </sheet>
+                    <chatter/>
+                </form>
+            </field>
+        </record>
+
+        <!-- Action -->
+        <record id="action_daily_maintenance_batch" model="ir.actions.act_window">
+            <field name="name">Daily Recovery Batches</field>
+            <field name="res_model">daily.maintenance.batch</field>
+            <field name="view_mode">list,form</field>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">Create a daily recovery batch</p>
+                <p>Use Select Unpaid Invoices to add multiple houses at once, enter Paid Amounts, submit, and approve.</p>
+            </field>
+        </record>
+
+        <!-- Menu -->
+        <menuitem id="menu_daily_maintenance_batch"
+                  name="Daily Recovery Batches"
+                  parent="society_maintenance.menu_payments_root"
+                  action="action_daily_maintenance_batch"
+                  sequence="20"/>
+    </data>
+</odoo>

@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- Form View (Inherited) -->
+        <record id="maintenance_request_form_midland_inherit" model="ir.ui.view">
+            <field name="name">society_maintenance.maintenance.request.form.inherit</field>
+            <field name="model">maintenance.request</field>
+            <field name="inherit_id" ref="maintenance.hr_equipment_request_view_form"/>
+            <field name="priority" eval="20"/>
+            <field name="arch" type="xml">
+                <xpath expr="//sheet//div[hasclass('oe_title')]" position="before">
+                    <div name="maintenance_button_box" class="oe_button_box">
+                        <button class="oe_stat_button" name="on_tool_allocation" type="object" icon="fa-wrench">
+                            <field name="tools_allocation" string="Tool Request" widget="statinfo"/>
+                        </button>
+                        <button class="oe_stat_button" name="on_purchase_requisition" type="object" icon="fa-shopping-cart">
+                            <field name="purchase_requisition" string="Purchase Requisition" widget="statinfo"/>
+                        </button>
+                    </div>
+                </xpath>
+                <xpath expr="//field[@name='maintenance_type']" position="after">
+                    <field name="source_type"/>
+                    <field name="department_id" invisible="source_type == 'customer'" options="{'no_create': True}"/>
+                    <field name="project_type" invisible="1"/>
+                </xpath>
+                <xpath expr="//notebook" position="inside">
+                    <page name="property_details" string="Property &amp; Contact">
+                        <group>
+                            <group string="Contact Info">
+                                <field name="helpdesk_ticket_id" readonly="1"/>
+                                <field name="partner_id" invisible="source_type == 'internal'"
+                                       readonly="helpdesk_ticket_id != False" options="{'no_create': True}"/>
+                                <field name="contact_number" invisible="source_type == 'internal'"/>
+                                <field name="employee_id" invisible="source_type == 'customer'" options="{'no_create': True}"/>
+                                <field name="employee_contact" invisible="source_type == 'customer'"/>
+                                <field name="file_id" invisible="1"/>
+                            </group>
+                            <group string="Location">
+                                <field name="society_id" readonly="helpdesk_ticket_id != False" options="{'no_create': True}"/>
+                                <field name="phase_id" readonly="helpdesk_ticket_id != False"
+                                       domain="[('society_id', '=', society_id), ('is_society', '=', False)]"
+                                       options="{'no_create': True}"/>
+                                <field name="sector_id" readonly="helpdesk_ticket_id != False"
+                                       domain="[('society_id', '=', society_id), ('phase_id', '=', phase_id)]"
+                                       options="{'no_create': True}"/>
+                                <field name="street_id" readonly="helpdesk_ticket_id != False"
+                                       invisible="project_type != 'housing_society'"
+                                       options="{'no_create': True}"/>
+                                <field name="inventory_id" readonly="helpdesk_ticket_id != False"
+                                       domain="[('society_id', '=', society_id), ('phase_id', '=', phase_id), ('sector_id', '=', sector_id)]"
+                                       options="{'no_create': True}"/>
+                                <field name="plot_id" invisible="1"/>
+                            </group>
+                        </group>
+                    </page>
+                </xpath>
+            </field>
+        </record>
+    </data>
+</odoo>

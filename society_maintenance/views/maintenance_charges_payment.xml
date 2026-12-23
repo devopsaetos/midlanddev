@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- Search View -->
+        <record id="maintenance_charges_payment_search" model="ir.ui.view">
+            <field name="name">maintenance.charges.payment.search</field>
+            <field name="model">maintenance.charges.payment</field>
+            <field name="arch" type="xml">
+                <search string="Counter Payments">
+                    <field name="name"/>
+                    <field name="inventory_id"/>
+                    <field name="file_id"/>
+                    <field name="membership_id"/>
+                    <field name="payment_ref"/>
+                    <field name="maintenance_recovery_agent_id"/>
+                    <filter name="draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+                    <filter name="paid" string="Paid" domain="[('state', '=', 'paid')]"/>
+                    <filter name="advance" string="Advance Payments" domain="[('is_advance_payment', '=', True)]"/>
+                    <filter name="from_app" string="Mobile App" domain="[('from_app', '=', True)]"/>
+                    <group>
+                        <filter name="group_date" string="Date" context="{'group_by': 'date'}"/>
+                        <filter name="group_journal" string="Journal" context="{'group_by': 'journal_id'}"/>
+                        <filter name="group_agent" string="Collector" context="{'group_by': 'maintenance_recovery_agent_id'}"/>
+                    </group>
+                </search>
+            </field>
+        </record>
+
+        <!-- List View -->
+        <record id="maintenance_charges_payment_list" model="ir.ui.view">
+            <field name="name">maintenance.charges.payment.list</field>
+            <field name="model">maintenance.charges.payment</field>
+            <field name="arch" type="xml">
+                <list string="Counter Payments" decoration-info="state == 'draft'" decoration-success="state == 'paid'">
+                    <field name="name"/>
+                    <field name="date"/>
+                    <field name="inventory_id"/>
+                    <field name="file_id"/>
+                    <field name="membership_id"/>
+                    <field name="journal_id"/>
+                    <field name="mode_of_payments"/>
+                    <field name="payment_ref"/>
+                    <field name="maintenance_recovery_agent_id" optional="show"/>
+                    <field name="from_app" optional="hide"/>
+                    <field name="state" widget="badge" decoration-info="state == 'draft'" decoration-warning="state == 'in_payment'" decoration-success="state == 'paid'"/>
+                </list>
+            </field>
+        </record>
+
+        <!-- Form View -->
+        <record id="maintenance_charges_payment_form" model="ir.ui.view">
+            <field name="name">maintenance.charges.payment.form</field>
+            <field name="model">maintenance.charges.payment</field>
+            <field name="arch" type="xml">
+                <form string="Counter Payment">
+                    <header>
+                        <button name="receive_payment" type="object" string="Receive Payment"
+                                class="oe_highlight" invisible="state != 'draft'"/>
+                        <button name="print_receipt" type="object" string="Print Receipt"
+                                class="btn-secondary" invisible="not payment_id"/>
+                        <field name="state" widget="statusbar" statusbar_visible="draft,in_payment,paid"/>
+                    </header>
+                    <sheet>
+                        <div class="oe_button_box" name="button_box">
+                            <button name="payment_receipt" type="object" class="oe_stat_button"
+                                    icon="fa-money" string="Accounting Payment"
+                                    invisible="not payment_id"/>
+                        </div>
+                        <widget name="web_ribbon" title="Paid" bg_color="text-bg-success" invisible="state != 'paid'"/>
+                        <div class="oe_title">
+                            <h1><field name="name"/></h1>
+                        </div>
+                        <group>
+                            <group string="House &amp; Member">
+                                <field name="unit_class_id" readonly="state != 'draft'" options="{'no_create': True}"/>
+                                <field name="inventory_id" readonly="state != 'draft'" options="{'no_create': True}" required="1"/>
+                                <field name="file_id" readonly="1" context="{'show_unit_number': True}"/>
+                                <field name="membership_id"/>
+                                <field name="sector_id"/>
+                                <field name="size_id"/>
+                            </group>
+                            <group string="Payment Details">
+                                <field name="date" readonly="state != 'draft'"/>
+                                <field name="journal_id" readonly="state != 'draft'" options="{'no_create': True}" required="1"/>
+                                <field name="mode_of_payments" readonly="state != 'draft'"/>
+                                <field name="maintenance_recovery_agent_id" readonly="state != 'draft'" options="{'no_create': True}"/>
+                                <field name="is_advance_payment" widget="boolean_toggle" readonly="state != 'draft'"/>
+                                <field name="product_id" readonly="state != 'draft'"
+                                       required="is_advance_payment"
+                                       options="{'no_create': True}"/>
+                                <field name="remarks" readonly="state != 'draft'"/>
+                                <field name="payment_ref" invisible="not payment_ref"/>
+                                <field name="payment_id" invisible="1"/>
+                            </group>
+                        </group>
+                        <notebook>
+                            <page string="Unpaid Invoices" invisible="is_advance_payment">
+                                <field name="invoice_ids" readonly="state != 'draft'">
+                                    <list>
+                                        <field name="name"/>
+                                        <field name="invoice_date"/>
+                                        <field name="property_invoice_type"/>
+                                        <field name="amount_total" sum="Total"/>
+                                        <field name="amount_residual" sum="Remaining Due"/>
+                                        <field name="payment_state" widget="badge"/>
+                                        <field name="currency_id" column_invisible="1"/>
+                                    </list>
+                                </field>
+                            </page>
+                            <page string="Advance Payment Periods" invisible="not is_advance_payment">
+                                <field name="maintenance_advance_payment_ids" readonly="state != 'draft'">
+                                    <list editable="bottom">
+                                        <field name="from_date" required="1"/>
+                                        <field name="to_date" required="1"/>
+                                        <field name="amount" sum="Total Gross"/>
+                                        <field name="discount_type"/>
+                                        <field name="discount_amount"/>
+                                        <field name="net_amount" sum="Total Net"/>
+                                    </list>
+                                </field>
+                            </page>
+                        </notebook>
+                    </sheet>
+                    <chatter/>
+                </form>
+            </field>
+        </record>
+
+        <!-- Action -->
+        <record id="action_maintenance_charges_payment" model="ir.actions.act_window">
+            <field name="name">Counter Payments</field>
+            <field name="res_model">maintenance.charges.payment</field>
+            <field name="view_mode">list,form</field>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">Record a maintenance counter payment</p>
+                <p>Select a house, pick unpaid invoices (or enable Advance Multi-Month Payment), and click Receive Payment.</p>
+            </field>
+        </record>
+
+        <!-- Menu -->
+        <menuitem id="menu_maintenance_charges_payment"
+                  name="Counter Payments"
+                  parent="society_maintenance.menu_payments_root"
+                  action="action_maintenance_charges_payment"
+                  sequence="10"/>
+    </data>
+</odoo>

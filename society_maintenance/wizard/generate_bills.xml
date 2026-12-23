@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="view_generate_bills_form" model="ir.ui.view">
+            <field name="name">society_maintenance.bill.generate.form</field>
+            <field name="model">maintenance.bill.generate</field>
+            <field name="arch" type="xml">
+                <form string="Generate Monthly Bills">
+                    <sheet>
+                        <group>
+                            <group string="Bill Scope &amp; Period">
+                                <field name="bill_type" invisible="1"/>
+                                <field name="society_id" options="{'no_create': True}"/>
+                                <field name="phase_id" options="{'no_create': True}"/>
+                                <field name="bill_month"/>
+                                <field name="due_date"/>
+                                <field name="journal_id" options="{'no_create': True}"/>
+                            </group>
+                            <group string="Rates &amp; Rules">
+                                <field name="utility_product_id" invisible="bill_type != 'utility'" options="{'no_create': True}"/>
+                                <field name="default_utility_amount" invisible="bill_type != 'utility'"/>
+                                <field name="electricity_product_id" invisible="bill_type != 'electricity'" options="{'no_create': True}"/>
+                                <field name="unit_rate_single" invisible="bill_type != 'electricity'"/>
+                                <field name="unit_rate_double" invisible="bill_type != 'electricity'"/>
+                                <field name="unit_rate" invisible="1"/>
+                                <field name="surcharge_percent"/>
+                            </group>
+                        </group>
+                        <group string="Filter Houses (Leave Empty = All Active Houses)">
+                            <field name="unit_numbers" placeholder="e.g. CV2-R-42, CV2-R-43"/>
+                            <field name="file_ids" widget="many2many_tags" context="{'show_unit_number': True}" options="{'no_create': True}"/>
+                        </group>
+                        <group string="Utility Tariff Preview" invisible="bill_type != 'utility'">
+                            <field name="rule_preview" nolabel="1"/>
+                        </group>
+                        <group string="Import Meter Readings from Excel" invisible="bill_type != 'electricity'">
+                            <group>
+                                <button name="action_download_template" type="object"
+                                        string="1. Download Excel Template" icon="fa-download"
+                                        class="btn-secondary"/>
+                            </group>
+                            <group>
+                                <field name="import_file" filename="import_filename"/>
+                                <field name="import_filename" invisible="1"/>
+                            </group>
+                        </group>
+                        <group string="Bank &amp; Print Notes">
+                            <field name="bank_note"/>
+                            <field name="payment_note"/>
+                        </group>
+                    </sheet>
+                    <footer>
+                        <button name="action_generate" type="object"
+                                string="Generate Draft Bills" class="btn-primary"/>
+                        <button name="action_import_readings" type="object"
+                                string="2. Import Readings &amp; Generate"
+                                class="btn-primary"
+                                invisible="bill_type != 'electricity' or not import_file"/>
+                        <button string="Cancel" class="btn-secondary" special="cancel"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+
+        <record id="action_generate_utility_bills" model="ir.actions.act_window">
+            <field name="name">Generate Utility Bills</field>
+            <field name="res_model">maintenance.bill.generate</field>
+            <field name="view_mode">form</field>
+            <field name="target">new</field>
+            <field name="context">{'default_bill_type': 'utility'}</field>
+        </record>
+
+        <record id="action_generate_electricity_bills" model="ir.actions.act_window">
+            <field name="name">Import Readings / Generate Electricity Bills</field>
+            <field name="res_model">maintenance.bill.generate</field>
+            <field name="view_mode">form</field>
+            <field name="target">new</field>
+            <field name="context">{'default_bill_type': 'electricity'}</field>
+        </record>
+    </data>
+</odoo>

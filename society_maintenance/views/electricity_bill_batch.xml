@@ -1,0 +1,204 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- Search View -->
+        <record id="electricity_bill_batch_search" model="ir.ui.view">
+            <field name="name">electricity.bill.batch.search</field>
+            <field name="model">electricity.bill.batch</field>
+            <field name="arch" type="xml">
+                <search string="Phase Electricity Batches">
+                    <field name="name"/>
+                    <field name="society_id"/>
+                    <field name="phase_id"/>
+                    <field name="sector_id"/>
+                    <filter name="draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+                    <filter name="generated" string="Bills Generated" domain="[('state', '=', 'generated')]"/>
+                    <filter name="posted" string="Posted" domain="[('state', '=', 'posted')]"/>
+                    <separator/>
+                    <filter name="bill_month" string="Bill Month" date="bill_month"/>
+                    <group>
+                        <filter name="group_society" string="Society" context="{'group_by': 'society_id'}"/>
+                        <filter name="group_phase" string="Phase" context="{'group_by': 'phase_id'}"/>
+                        <filter name="group_month" string="Month" context="{'group_by': 'bill_month'}"/>
+                        <filter name="group_state" string="State" context="{'group_by': 'state'}"/>
+                    </group>
+                </search>
+            </field>
+        </record>
+
+        <!-- List View -->
+        <record id="electricity_bill_batch_list" model="ir.ui.view">
+            <field name="name">electricity.bill.batch.list</field>
+            <field name="model">electricity.bill.batch</field>
+            <field name="arch" type="xml">
+                <list string="Phase Electricity Batches"
+                      decoration-info="state == 'draft'"
+                      decoration-warning="state == 'generated'"
+                      decoration-success="state == 'posted'">
+                    <field name="name"/>
+                    <field name="bill_month" widget="date"/>
+                    <field name="society_id"/>
+                    <field name="phase_id"/>
+                    <field name="sector_id" optional="show"/>
+                    <field name="total_houses"/>
+                    <field name="bill_count" string="Bills"/>
+                    <field name="total_units" sum="Total Units"/>
+                    <field name="total_electricity" sum="Total Electricity"/>
+                    <field name="total_due" sum="Total Due"/>
+                    <field name="state" widget="badge"
+                           decoration-info="state == 'draft'"
+                           decoration-warning="state == 'generated'"
+                           decoration-success="state == 'posted'"/>
+                    <field name="currency_id" column_invisible="1"/>
+                </list>
+            </field>
+        </record>
+
+        <!-- Form View -->
+        <record id="electricity_bill_batch_form" model="ir.ui.view">
+            <field name="name">electricity.bill.batch.form</field>
+            <field name="model">electricity.bill.batch</field>
+            <field name="arch" type="xml">
+                <form string="Phase Electricity Batch" js_class="manual_save_form">
+                    <header>
+                        <button name="action_load_houses" type="object"
+                                string="Load Houses"
+                                class="btn-secondary" icon="fa-refresh"
+                                invisible="state == 'posted'"/>
+                        <button name="action_generate_bills" type="object"
+                                string="Generate Bills"
+                                class="oe_highlight" icon="fa-bolt"
+                                invisible="state == 'posted'"/>
+                        <button name="action_post_bills" type="object"
+                                string="Post All Bills"
+                                class="oe_highlight" icon="fa-check"
+                                invisible="state != 'generated'"/>
+                        <button name="action_print_bills" type="object"
+                                string="Print All Bills"
+                                icon="fa-print"
+                                invisible="bill_count == 0"/>
+                        <button name="action_open_import_readings" type="object"
+                                string="Import Readings (Excel)"
+                                class="btn-secondary" icon="fa-file-excel-o"
+                                invisible="state == 'posted'"/>
+                        <button name="action_reset_draft" type="object"
+                                string="Edit Readings"
+                                invisible="state != 'generated'"/>
+                        <field name="state" widget="statusbar" statusbar_visible="draft,generated,posted"/>
+                    </header>
+                    <sheet>
+                        <div class="oe_button_box" name="button_box">
+                            <button name="action_view_bills" type="object" class="oe_stat_button"
+                                    icon="fa-file-text-o" invisible="bill_count == 0">
+                                <field name="bill_count" string="Electricity Bills" widget="statinfo"/>
+                            </button>
+                        </div>
+                        <widget name="web_ribbon" title="Posted" bg_color="text-bg-success" invisible="state != 'posted'"/>
+                        <div class="alert alert-warning d-flex align-items-center justify-content-between gap-2 mb-3"
+                             role="alert"
+                             invisible="state == 'posted' or existing_bill_count == 0">
+                            <div>
+                                <i class="fa fa-exclamation-triangle me-2" title="Already Billed"/>
+                                <field name="existing_bill_count" invisible="1"/>
+                                <field name="existing_batch_id" invisible="1"/>
+                                <field name="existing_bill_notice" readonly="1" class="oe_inline"/>
+                            </div>
+                            <div class="d-flex gap-2 text-nowrap">
+                                <button name="action_view_existing_bills" type="object"
+                                        string="View Existing Bills" class="btn btn-sm btn-warning"/>
+                                <button name="action_open_existing_batch" type="object"
+                                        string="Open Existing Batch" class="btn btn-sm btn-outline-dark"
+                                        invisible="not existing_batch_id"/>
+                            </div>
+                        </div>
+                        <div class="oe_title">
+                            <h1><field name="name"/></h1>
+                        </div>
+                        <group>
+                            <group string="Society &amp; Phase">
+                                <field name="society_id" readonly="state == 'posted'"
+                                       domain="[('is_society', '=', True)]"
+                                       options="{'no_create': True}"/>
+                                <field name="phase_id" readonly="state == 'posted'"
+                                       domain="[('is_society', '!=', True), ('society_id', '=', society_id)]"
+                                       options="{'no_create': True}"/>
+                                <field name="sector_id" readonly="state == 'posted'"
+                                       domain="[('society_id', '=', society_id), ('phase_id', '=', phase_id)]"
+                                       options="{'no_create': True}"/>
+                                <field name="bill_month" readonly="state == 'posted'"/>
+                                <field name="due_date" readonly="state == 'posted'"/>
+                                <field name="journal_id" readonly="state == 'posted'" options="{'no_create': True}"/>
+                            </group>
+                            <group string="Rate &amp; Summary">
+                                <field name="electricity_product_id" readonly="state == 'posted'" options="{'no_create': True}"/>
+                                <field name="unit_rate_single" readonly="state == 'posted'"/>
+                                <field name="unit_rate_double" readonly="state == 'posted'"/>
+                                <field name="unit_rate" readonly="state == 'posted'" invisible="1"/>
+                                <field name="surcharge_percent" readonly="state == 'posted'"/>
+                                <field name="total_houses"/>
+                                <field name="total_units"/>
+                                <field name="total_electricity"/>
+                                <field name="total_arrears"/>
+                                <field name="total_due" class="fw-bold"/>
+                                <field name="company_id" groups="base.group_multi_company" readonly="1"/>
+                                <field name="currency_id" invisible="1"/>
+                            </group>
+                        </group>
+                        <notebook>
+                            <page string="Houses &amp; Meter Readings">
+                                <field name="line_ids" readonly="state == 'posted'">
+                                    <list editable="bottom" create="0">
+                                        <field name="file_id" column_invisible="1"/>
+                                        <field name="unit_number" readonly="1"/>
+                                        <field name="member_name" readonly="1"/>
+                                        <field name="phase_id" optional="hide" readonly="1"/>
+                                        <field name="sector_id" optional="show" readonly="1"/>
+                                        <field name="meter_no" readonly="bill_state == 'posted'"/>
+                                        <field name="meter_phase" readonly="bill_state == 'posted'"/>
+                                        <field name="previous_reading" readonly="bill_state == 'posted'"/>
+                                        <field name="current_reading" readonly="bill_state == 'posted'"/>
+                                        <field name="units" sum="Total Units" readonly="1"/>
+                                        <field name="unit_rate" readonly="bill_state == 'posted'"/>
+                                        <field name="electricity_amount" sum="Total Charges" readonly="1"/>
+                                        <field name="arrears" sum="Total Arrears" readonly="bill_state == 'posted'"/>
+                                        <field name="due_amount" sum="Total Due" readonly="1"/>
+                                        <field name="bill_id" readonly="1" optional="show"/>
+                                        <field name="bill_state" widget="badge" optional="show"
+                                               decoration-info="bill_state == 'draft'"
+                                               decoration-success="bill_state == 'posted'"/>
+                                        <field name="currency_id" column_invisible="1"/>
+                                    </list>
+                                </field>
+                            </page>
+                            <page string="Print Notes">
+                                <group>
+                                    <field name="bank_note" readonly="state == 'posted'"/>
+                                    <field name="payment_note" readonly="state == 'posted'"/>
+                                </group>
+                            </page>
+                        </notebook>
+                    </sheet>
+                    <chatter/>
+                </form>
+            </field>
+        </record>
+
+        <!-- Action -->
+        <record id="action_electricity_bill_batch" model="ir.actions.act_window">
+            <field name="name">Phase Electricity Batches</field>
+            <field name="res_model">electricity.bill.batch</field>
+            <field name="view_mode">list,form</field>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">Create a Phase Electricity Batch</p>
+                <p>Select Society &amp; Phase, click Load Houses (previous readings load automatically), enter Current Readings, and click Generate Bills.</p>
+            </field>
+        </record>
+
+        <!-- Menu -->
+        <menuitem id="menu_electricity_bill_batch"
+                  name="Phase Electricity Batches"
+                  parent="society_maintenance.menu_monthly_bills_root"
+                  action="action_electricity_bill_batch"
+                  sequence="35"/>
+    </data>
+</odoo>

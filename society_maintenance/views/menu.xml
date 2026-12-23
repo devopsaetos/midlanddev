@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <menuitem id="menu_society_maintenance_root"
+                  name="Maintenance"
+                  sequence="25"
+                  web_icon="society_maintenance,static/description/icon.png"
+                  groups="society_maintenance.group_maintenance_user"/>
+
+        <menuitem id="menu_monthly_bills_root"
+                  name="Monthly Bills"
+                  parent="menu_society_maintenance_root"
+                  sequence="10"
+                  groups="society_maintenance.group_maintenance_user"/>
+
+        <menuitem id="menu_payments_root"
+                  name="Payments"
+                  parent="menu_society_maintenance_root"
+                  sequence="20"
+                  groups="society_maintenance.group_maintenance_collector"/>
+
+        <menuitem id="menu_operations_root"
+                  name="Operations"
+                  parent="menu_society_maintenance_root"
+                  sequence="30"
+                  groups="society_maintenance.group_maintenance_user"/>
+
+        <menuitem id="menu_reports_root"
+                  name="Reports"
+                  parent="menu_society_maintenance_root"
+                  sequence="40"
+                  groups="society_maintenance.group_maintenance_user"/>
+
+        <menuitem id="menu_config_root"
+                  name="Configuration"
+                  parent="menu_society_maintenance_root"
+                  sequence="100"
+                  groups="society_maintenance.group_maintenance_manager"/>
+    </data>
+</odoo>

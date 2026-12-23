@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- Form View (Inherited) -->
+        <record id="view_account_journal_maintenance_form" model="ir.ui.view">
+            <field name="name">society_maintenance.account.journal.form</field>
+            <field name="model">account.journal</field>
+            <field name="inherit_id" ref="account.view_account_journal_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='default_account_id']" position="after">
+                    <field name="show_in_maintenance"/>
+                </xpath>
+            </field>
+        </record>
+    </data>
+</odoo>

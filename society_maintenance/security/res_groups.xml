@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="privilege_society_maintenance" model="res.groups.privilege">
+        <field name="name">Maintenance Management</field>
+        <field name="category_id" ref="real_estate.module_category_real_estate"/>
+    </record>
+
+    <record id="group_maintenance_user" model="res.groups">
+        <field name="name">Maintenance Operations User</field>
+        <field name="privilege_id" ref="privilege_society_maintenance"/>
+        <field name="implied_ids" eval="[Command.link(ref('base.group_user'))]"/>
+        <field name="comment">Access to Helpdesk/Maintenance requests, Tools allocation, and House lookup.</field>
+    </record>
+
+    <record id="group_maintenance_collector" model="res.groups">
+        <field name="name">Maintenance Collector / Billing Clerk</field>
+        <field name="privilege_id" ref="privilege_society_maintenance"/>
+        <field name="implied_ids" eval="[Command.link(ref('group_maintenance_user'))]"/>
+        <field name="comment">Receive payments, submit daily recovery batches, review draft bills, exemptions, and run reports.</field>
+    </record>
+
+    <record id="group_maintenance_manager" model="res.groups">
+        <field name="name">Maintenance Manager</field>
+        <field name="privilege_id" ref="privilege_society_maintenance"/>
+        <field name="implied_ids" eval="[Command.link(ref('group_maintenance_collector'))]"/>
+        <field name="user_ids" eval="[Command.link(ref('base.user_root')), Command.link(ref('base.user_admin'))]"/>
+        <field name="comment">Full control over tariffs, settings, bill posting, batch approval, Excel import, and draft deletion.</field>
+    </record>
+</odoo>

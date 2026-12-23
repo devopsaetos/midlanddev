@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- Form View (Inherited Product Template) -->
+        <record id="product_template_form_maintenance_inherit" model="ir.ui.view">
+            <field name="name">product.template.form.maintenance.inherit</field>
+            <field name="model">product.template</field>
+            <field name="inherit_id" ref="product.product_template_only_form_view"/>
+            <field name="arch" type="xml">
+                <xpath expr="//div[@name='options']" position="inside">
+                    <span name="maintenance_option" class="d-inline-flex" invisible="type != 'service'">
+                        <field name="is_maintenance_product"/>
+                        <label for="is_maintenance_product"/>
+                    </span>
+                </xpath>
+            </field>
+        </record>
+    </data>
+</odoo>

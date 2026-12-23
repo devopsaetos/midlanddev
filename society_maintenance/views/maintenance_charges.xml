@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- List View -->
+        <record id="maintenance_charges_list_view" model="ir.ui.view">
+            <field name="name">maintenance.charges.list</field>
+            <field name="model">maintenance.charges</field>
+            <field name="arch" type="xml">
+                <list string="Maintenance Tariff Rules">
+                    <field name="name"/>
+                    <field name="society_id"/>
+                    <field name="phase_id"/>
+                    <field name="date_from"/>
+                    <field name="date_to"/>
+                    <field name="applicable_from"/>
+                </list>
+            </field>
+        </record>
+
+        <!-- Form View -->
+        <record id="maintenance_charges_form_view" model="ir.ui.view">
+            <field name="name">maintenance.charges.form</field>
+            <field name="model">maintenance.charges</field>
+            <field name="arch" type="xml">
+                <form string="Maintenance Tariff Rule">
+                    <sheet>
+                        <div class="oe_title">
+                            <label for="name"/>
+                            <h1><field name="name" placeholder="e.g. Phase 1 Utility Slab 2026"/></h1>
+                        </div>
+                        <group>
+                            <group>
+                                <field name="society_id" options="{'no_create': True, 'no_open': True}"/>
+                                <field name="phase_id" options="{'no_create': True, 'no_open': True}"/>
+                                <field name="sector_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                            </group>
+                            <group>
+                                <field name="date_from"/>
+                                <field name="date_to"/>
+                                <field name="applicable_from"/>
+                            </group>
+                        </group>
+                        <notebook>
+                            <page string="Size Slabs">
+                                <field name="maintenance_charges_line_ids">
+                                    <list editable="bottom">
+                                        <field name="category_id" options="{'no_create': True}"/>
+                                        <field name="unit_class_id" options="{'no_create': True}"/>
+                                        <field name="from_no"/>
+                                        <field name="to_no"/>
+                                        <field name="maintenance_charges_type_id" options="{'no_create': True}"/>
+                                    </list>
+                                </field>
+                            </page>
+                        </notebook>
+                    </sheet>
+                    <chatter/>
+                </form>
+            </field>
+        </record>
+
+        <!-- Action -->
+        <record id="action_maintenance_charges" model="ir.actions.act_window">
+            <field name="name">Maintenance Tariff Rules</field>
+            <field name="res_model">maintenance.charges</field>
+            <field name="view_mode">list,form</field>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">Configure society &amp; sector tariff rules</p>
+                <p>Map plot categories and size ranges to Charge Types for automated monthly billing.</p>
+            </field>
+        </record>
+
+        <!-- Menu -->
+        <menuitem id="menu_maintenance_charges"
+                  name="Tariff Rules"
+                  parent="society_maintenance.menu_config_root"
+                  action="action_maintenance_charges"
+                  sequence="20"/>
+    </data>
+</odoo>

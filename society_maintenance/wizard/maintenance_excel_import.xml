@@ -1,0 +1,174 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="view_maintenance_excel_import_form" model="ir.ui.view">
+            <field name="name">society_maintenance.excel.import.form</field>
+            <field name="model">maintenance.excel.import</field>
+            <field name="arch" type="xml">
+                <form string="Import from Excel">
+                    <header>
+                        <button name="action_download_mapping_sample" type="object"
+                                string="Download Sample Excel" icon="fa-download"
+                                class="btn-secondary"
+                                invisible="import_mode != 'mapping'"/>
+                        <button name="action_download_template" type="object"
+                                string="Download Excel Template" icon="fa-download"
+                                class="btn-secondary"
+                                invisible="import_mode != 'template'"/>
+                        <button name="action_load_columns" type="object"
+                                string="1. Load Columns &amp; Auto-Map"
+                                class="oe_highlight" icon="fa-columns"
+                                invisible="import_mode != 'mapping' or not import_file or state == 'done'"/>
+                        <button name="action_check" type="object"
+                                string="2. Preview &amp; Check"
+                                class="oe_highlight" icon="fa-check-square-o"
+                                invisible="not import_file or state == 'done' or (import_mode == 'mapping' and state == 'draft')"/>
+                        <button name="action_import" type="object"
+                                string="3. Confirm &amp; Import"
+                                class="btn-primary" icon="fa-upload"
+                                invisible="state != 'checked'"/>
+                        <button name="action_show_bills" type="object"
+                                string="Open Draft Bills"
+                                class="btn-secondary" icon="fa-file-text-o"
+                                invisible="state != 'done' or not bill_ids"/>
+                        <button name="action_show_invoices" type="object"
+                                string="Open Draft Invoices"
+                                class="btn-secondary" icon="fa-file-o"
+                                invisible="state != 'done' or not invoice_ids"/>
+                        <button name="action_show_conversions" type="object"
+                                string="Open Conversions"
+                                class="btn-secondary" icon="fa-exchange"
+                                invisible="state != 'done' or not conversion_ids"/>
+                        <button name="action_show_files" type="object"
+                                string="Open Imported Houses"
+                                class="btn-secondary"
+                                invisible="state != 'done' or not file_ids"/>
+                        <button name="action_reset" type="object"
+                                string="Reset"
+                                class="btn-secondary"
+                                invisible="state == 'draft'"/>
+                        <field name="state" widget="statusbar" statusbar_visible="draft,mapping,checked,done"/>
+                    </header>
+                    <sheet>
+                        <group>
+                            <group string="Import Settings">
+                                <field name="import_mode" widget="radio" readonly="state == 'done'"/>
+                                <field name="company_id" options="{'no_create': True}" readonly="state == 'done'"/>
+                                <field name="society_ids" widget="many2many_tags" options="{'no_create': True}" readonly="state == 'done'"/>
+                            </group>
+                            <group string="Upload Excel File">
+                                <field name="import_file" filename="import_name" readonly="state == 'done'"/>
+                                <field name="import_name" invisible="1"/>
+                                <field name="sheet_name" invisible="import_mode != 'mapping'" readonly="state == 'done'"
+                                       placeholder="First sheet (default)"/>
+                                <field name="available_sheets" invisible="import_mode != 'mapping' or not available_sheets"/>
+                                <field name="header_row" invisible="import_mode != 'mapping'" readonly="state == 'done'"/>
+                                <field name="with_data" invisible="import_mode != 'template'"/>
+                                <field name="update_existing" invisible="import_mode != 'template'"/>
+                                <field name="template_file" invisible="1"/>
+                                <field name="template_name" invisible="1"/>
+                                <field name="error_count" invisible="1"/>
+                            </group>
+                        </group>
+                        <group string="Draft Bill / Invoice Options" invisible="import_mode != 'mapping'">
+                            <group>
+                                <field name="create_draft_mode" readonly="state == 'done'"/>
+                                <field name="default_bill_type" readonly="state == 'done'"
+                                       invisible="create_draft_mode == 'none'"/>
+                                <field name="create_unit_conversions" readonly="state == 'done'"/>
+                            </group>
+                            <group invisible="create_draft_mode == 'none'">
+                                <field name="default_bill_month" readonly="state == 'done'"/>
+                                <field name="default_due_date" readonly="state == 'done'"/>
+                            </group>
+                        </group>
+                        <group string="Verification Summary" invisible="import_mode != 'mapping' or state in ('draft', 'mapping')">
+                            <group>
+                                <field name="preview_total"/>
+                                <field name="preview_members"/>
+                            </group>
+                            <group>
+                                <field name="preview_non_members"/>
+                                <field name="preview_ready"/>
+                            </group>
+                        </group>
+                        <notebook>
+                            <page string="Column Mapping" name="mapping_page"
+                                  invisible="import_mode != 'mapping' or not mapping_line_ids">
+                                <p class="text-muted">
+                                    Verify how each Excel column maps to Odoo fields. Auto-matched columns can be adjusted using the <b>Map To</b> dropdown, then click <b>2. Preview &amp; Check</b>.
+                                </p>
+                                <field name="mapping_line_ids" readonly="state == 'done'">
+                                    <list editable="bottom" create="false" delete="false">
+                                        <field name="column_index" string="Col #" readonly="1"/>
+                                        <field name="excel_column" readonly="1"/>
+                                        <field name="sample_value" readonly="1"/>
+                                        <field name="target_field" placeholder="Ignore column"/>
+                                    </list>
+                                </field>
+                            </page>
+                            <page string="Preview &amp; Member Verification" name="preview_page"
+                                  invisible="import_mode != 'mapping' or not preview_line_ids">
+                                <field name="preview_line_ids" readonly="1">
+                                    <list decoration-danger="status == 'error'"
+                                          decoration-warning="status == 'warning'"
+                                          decoration-success="status == 'ready'">
+                                        <field name="row_number"/>
+                                        <field name="society_id"/>
+                                        <field name="raw_society" optional="hide"/>
+                                        <field name="phase_id"/>
+                                        <field name="raw_phase" optional="hide"/>
+                                        <field name="sector_id"/>
+                                        <field name="raw_sector" optional="hide"/>
+                                        <field name="file_id" string="File No"/>
+                                        <field name="raw_file_no" optional="hide"/>
+                                        <field name="raw_tracking_id" string="Tracking ID"/>
+                                        <field name="plot_id" string="Plot / House"/>
+                                        <field name="member_id" string="Member"/>
+                                        <field name="is_society_member" widget="badge"
+                                               decoration-success="is_society_member == 'yes'"
+                                               decoration-warning="is_society_member == 'other_society'"
+                                               decoration-danger="is_society_member == 'no'"/>
+                                        <field name="member_status_note" optional="hide"/>
+                                        <field name="previous_unit_class_id" string="Previous Type"/>
+                                        <field name="new_unit_class_id" string="Target Type" optional="show"/>
+                                        <field name="bill_type" optional="show"/>
+                                        <field name="bill_month" optional="show"/>
+                                        <field name="amount" sum="Total Amount" optional="show"/>
+                                        <field name="previous_reading" optional="hide"/>
+                                        <field name="current_reading" optional="hide"/>
+                                        <field name="unit_rate" optional="hide"/>
+                                        <field name="status" widget="badge"
+                                               decoration-success="status == 'ready'"
+                                               decoration-warning="status == 'warning'"
+                                               decoration-danger="status == 'error'"/>
+                                        <field name="created_bill_id" optional="show"/>
+                                        <field name="created_invoice_id" optional="show"/>
+                                        <field name="created_conversion_id" optional="hide"/>
+                                        <field name="message"/>
+                                    </list>
+                                </field>
+                            </page>
+                            <page string="Summary &amp; Log" name="summary_page" invisible="not result_html">
+                                <field name="result_html" nolabel="1"/>
+                            </page>
+                        </notebook>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <record id="action_maintenance_excel_import" model="ir.actions.act_window">
+            <field name="name">Import from Excel</field>
+            <field name="res_model">maintenance.excel.import</field>
+            <field name="view_mode">form</field>
+            <field name="target">current</field>
+        </record>
+
+        <menuitem id="menu_maintenance_excel_import"
+                  name="Import from Excel"
+                  parent="society_maintenance.menu_monthly_bills_root"
+                  action="action_maintenance_excel_import"
+                  sequence="60"/>
+    </data>
+</odoo>

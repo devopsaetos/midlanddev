@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="view_invoice_report_wizard_form" model="ir.ui.view">
+            <field name="name">society_maintenance.invoice.report.wizard.form</field>
+            <field name="model">maintenance.charges.wizard</field>
+            <field name="arch" type="xml">
+                <form string="Unpaid Bills &amp; Invoices">
+                    <sheet>
+                        <group>
+                            <group>
+                                <field name="society_id" options="{'no_create': True}"/>
+                                <field name="phase_id" options="{'no_create': True}"/>
+                                <field name="sector_id" options="{'no_create': True}"/>
+                                <field name="street_id" widget="many2many_tags" options="{'no_create': True}"/>
+                            </group>
+                            <group>
+                                <field name="from_date"/>
+                                <field name="to_date"/>
+                                <field name="category_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                                <field name="unit_category_type_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                                <field name="inventory_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                            </group>
+                        </group>
+                    </sheet>
+                    <footer>
+                        <button name="process_pdf_report" type="object" string="Print PDF Invoices" class="btn-primary"/>
+                        <button name="process_excel_report" type="object" string="Download Excel" class="btn-secondary"/>
+                        <button string="Cancel" class="btn-secondary" special="cancel"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+
+        <record id="action_invoice_report_wizard" model="ir.actions.act_window">
+            <field name="name">Unpaid Bills / Invoices Report</field>
+            <field name="res_model">maintenance.charges.wizard</field>
+            <field name="view_mode">form</field>
+            <field name="target">new</field>
+        </record>
+
+        <menuitem id="menu_invoice_report"
+                  name="Unpaid Bills &amp; Invoices"
+                  parent="society_maintenance.menu_reports_root"
+                  action="action_invoice_report_wizard"
+                  sequence="30"/>
+    </data>
+</odoo>

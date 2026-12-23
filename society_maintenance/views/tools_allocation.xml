@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- List View -->
+        <record id="tools_allocation_view_list" model="ir.ui.view">
+            <field name="name">tools.allocation.list</field>
+            <field name="model">tools.allocation</field>
+            <field name="arch" type="xml">
+                <list string="Tools Allocations"
+                      decoration-info="state == 'draft'"
+                      decoration-warning="state == 'issued'"
+                      decoration-success="state == 'returned'">
+                    <field name="name"/>
+                    <field name="asset_id"/>
+                    <field name="employee_id"/>
+                    <field name="to_location"/>
+                    <field name="maintenance_request_id"/>
+                    <field name="issue_date"/>
+                    <field name="return_date"/>
+                    <field name="state" widget="badge"/>
+                </list>
+            </field>
+        </record>
+
+        <!-- Form View -->
+        <record id="tools_allocation_view_form" model="ir.ui.view">
+            <field name="name">tools.allocation.form</field>
+            <field name="model">tools.allocation</field>
+            <field name="arch" type="xml">
+                <form string="Tools Allocation">
+                    <header>
+                        <button name="on_issued" type="object" string="Issue Tool"
+                                class="oe_highlight" invisible="state != 'draft'"/>
+                        <button name="on_return" type="object" string="Mark Returned"
+                                class="oe_highlight" invisible="state != 'issued'"/>
+                        <field name="state" widget="statusbar" statusbar_visible="draft,issued,returned"/>
+                    </header>
+                    <sheet>
+                        <div class="oe_title">
+                            <h1><field name="name"/></h1>
+                        </div>
+                        <group>
+                            <group>
+                                <field name="asset_id" readonly="state != 'draft'" options="{'no_create': True}"/>
+                                <field name="employee_id" readonly="state != 'draft'" options="{'no_create': True}"/>
+                                <field name="to_location" readonly="state != 'draft'"/>
+                            </group>
+                            <group>
+                                <field name="maintenance_request_id"/>
+                                <field name="issue_date"/>
+                                <field name="return_date"/>
+                            </group>
+                        </group>
+                    </sheet>
+                    <chatter/>
+                </form>
+            </field>
+        </record>
+
+        <!-- Action -->
+        <record id="action_tools_allocation" model="ir.actions.act_window">
+            <field name="name">Tools Allocation</field>
+            <field name="res_model">tools.allocation</field>
+            <field name="view_mode">list,form</field>
+        </record>
+
+        <!-- Menu -->
+        <menuitem id="menu_tools_allocation"
+                  name="Tools Allocation"
+                  parent="society_maintenance.menu_operations_root"
+                  action="action_tools_allocation"
+                  sequence="40"/>
+    </data>
+</odoo>

@@ -1,0 +1,320 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- Search View -->
+        <record id="maintenance_bill_search" model="ir.ui.view">
+            <field name="name">maintenance.bill.search</field>
+            <field name="model">maintenance.bill</field>
+            <field name="arch" type="xml">
+                <search string="Monthly Bills">
+                    <field name="name"/>
+                    <field name="unit_number"/>
+                    <field name="member_name"/>
+                    <field name="meter_no"/>
+                    <field name="society_id"/>
+                    <field name="phase_id"/>
+                    <field name="sector_id"/>
+                    <filter name="utility" string="Utility" domain="[('bill_type', '=', 'utility')]"/>
+                    <filter name="electricity" string="Electricity" domain="[('bill_type', '=', 'electricity')]"/>
+                    <separator/>
+                    <filter name="draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+                    <filter name="posted" string="Posted" domain="[('state', '=', 'posted')]"/>
+                    <filter name="unpaid" string="Unpaid" domain="[('payment_state', 'in', ('not_paid', 'partial'))]"/>
+                    <separator/>
+                    <filter name="bill_month" string="Bill Month" date="bill_month"/>
+                    <group>
+                        <filter name="group_month" string="Month" context="{'group_by': 'bill_month'}"/>
+                        <filter name="group_bill_type" string="Bill Type" context="{'group_by': 'bill_type'}"/>
+                        <filter name="group_society" string="Society" context="{'group_by': 'society_id'}"/>
+                        <filter name="group_phase" string="Phase" context="{'group_by': 'phase_id'}"/>
+                        <filter name="group_sector" string="Sector" context="{'group_by': 'sector_id'}"/>
+                        <filter name="group_state" string="State" context="{'group_by': 'state'}"/>
+                        <filter name="group_payment" string="Payment Status" context="{'group_by': 'payment_state'}"/>
+                    </group>
+                </search>
+            </field>
+        </record>
+
+        <!-- List View: Utility Bills -->
+        <record id="maintenance_bill_list_utility" model="ir.ui.view">
+            <field name="name">maintenance.bill.list.utility</field>
+            <field name="model">maintenance.bill</field>
+            <field name="arch" type="xml">
+                <list string="Utility Bills"
+                      decoration-muted="state == 'cancel'"
+                      decoration-info="state == 'draft'"
+                      decoration-success="payment_state == 'paid'">
+                    <header>
+                        <button name="action_post" type="object" string="Post" class="btn-primary"/>
+                        <button name="action_print" type="object" string="Print Bills"/>
+                        <button name="%(society_maintenance.action_utility_bill_batch)d" type="action"
+                                string="Generate by Society / Phase" class="btn-secondary"/>
+                        <button name="%(society_maintenance.action_generate_utility_bills)d" type="action"
+                                string="Bulk / Preview Wizard" class="btn-secondary"/>
+                    </header>
+                    <field name="name"/>
+                    <field name="bill_month" widget="date"/>
+                    <field name="unit_number"/>
+                    <field name="member_name"/>
+                    <field name="utility_amount" sum="Total Utility"/>
+                    <field name="arrears" sum="Total Arrears"/>
+                    <field name="due_amount" sum="Total Due"/>
+                    <field name="state" widget="badge" decoration-info="state == 'draft'" decoration-success="state == 'posted'"/>
+                    <field name="payment_state" widget="badge" decoration-success="payment_state == 'paid'" decoration-warning="payment_state == 'partial'" decoration-danger="payment_state == 'not_paid'"/>
+                    <field name="currency_id" column_invisible="1"/>
+                    <field name="bill_type" column_invisible="1"/>
+                </list>
+            </field>
+        </record>
+
+        <!-- List View: Electricity Bills -->
+        <record id="maintenance_bill_list_electricity" model="ir.ui.view">
+            <field name="name">maintenance.bill.list.electricity</field>
+            <field name="model">maintenance.bill</field>
+            <field name="arch" type="xml">
+                <list string="Electricity Bills"
+                      decoration-muted="state == 'cancel'"
+                      decoration-info="state == 'draft'"
+                      decoration-success="payment_state == 'paid'">
+                    <header>
+                        <button name="action_post" type="object" string="Post" class="btn-primary"/>
+                        <button name="action_print" type="object" string="Print Bills"/>
+                        <button name="%(society_maintenance.action_electricity_bill_batch)d" type="action"
+                                string="Generate by Society / Phase" class="btn-secondary"/>
+                        <button name="%(society_maintenance.action_generate_electricity_bills)d" type="action"
+                                string="Import Readings (Excel)" class="btn-secondary"/>
+                        <button name="%(society_maintenance.action_maintenance_excel_import)d" type="action"
+                                string="Import Excel (Mapped)" class="btn-secondary"/>
+                    </header>
+                    <field name="name"/>
+                    <field name="bill_month" widget="date"/>
+                    <field name="unit_number"/>
+                    <field name="member_name"/>
+                    <field name="meter_no"/>
+                    <field name="meter_phase" optional="show"/>
+                    <field name="previous_reading"/>
+                    <field name="current_reading"/>
+                    <field name="units" sum="Total Units"/>
+                    <field name="unit_rate"/>
+                    <field name="electricity_amount" sum="Total Electricity"/>
+                    <field name="arrears" sum="Total Arrears"/>
+                    <field name="due_amount" sum="Total Due"/>
+                    <field name="state" widget="badge" decoration-info="state == 'draft'" decoration-success="state == 'posted'"/>
+                    <field name="payment_state" widget="badge" decoration-success="payment_state == 'paid'" decoration-warning="payment_state == 'partial'" decoration-danger="payment_state == 'not_paid'"/>
+                    <field name="currency_id" column_invisible="1"/>
+                    <field name="bill_type" column_invisible="1"/>
+                </list>
+            </field>
+        </record>
+
+        <!-- List View: Electricity / Utility Bills -->
+        <record id="maintenance_bill_list_all" model="ir.ui.view">
+            <field name="name">maintenance.bill.list.all</field>
+            <field name="model">maintenance.bill</field>
+            <field name="arch" type="xml">
+                <list string="Electricity/Utility Bills"
+                      decoration-muted="state == 'cancel'"
+                      decoration-info="state == 'draft'"
+                      decoration-success="payment_state == 'paid'">
+                    <header>
+                        <button name="action_post" type="object" string="Post" class="btn-primary"/>
+                        <button name="action_print" type="object" string="Print Bills"/>
+                        <button name="%(society_maintenance.action_utility_bill_batch)d" type="action"
+                                string="Utility Batch" class="btn-secondary"/>
+                        <button name="%(society_maintenance.action_electricity_bill_batch)d" type="action"
+                                string="Electricity Batch" class="btn-secondary"/>
+                        <button name="%(society_maintenance.action_generate_utility_bills)d" type="action"
+                                string="Utility Wizard" class="btn-secondary"/>
+                        <button name="%(society_maintenance.action_generate_electricity_bills)d" type="action"
+                                string="Import Readings (Excel)" class="btn-secondary"/>
+                        <button name="%(society_maintenance.action_maintenance_excel_import)d" type="action"
+                                string="Import Excel (Mapped)" class="btn-secondary"/>
+                    </header>
+                    <field name="name"/>
+                    <field name="bill_type" widget="badge" decoration-info="bill_type == 'utility'" decoration-warning="bill_type == 'electricity'"/>
+                    <field name="bill_month" widget="date"/>
+                    <field name="unit_number"/>
+                    <field name="member_name"/>
+                    <field name="utility_amount" optional="hide" sum="Total Utility"/>
+                    <field name="meter_no" optional="hide"/>
+                    <field name="meter_phase" optional="hide"/>
+                    <field name="previous_reading" optional="hide"/>
+                    <field name="current_reading" optional="hide"/>
+                    <field name="units" optional="hide" sum="Total Units"/>
+                    <field name="unit_rate" optional="hide"/>
+                    <field name="electricity_amount" optional="hide" sum="Total Electricity"/>
+                    <field name="current_amount" sum="Total Current"/>
+                    <field name="arrears" sum="Total Arrears"/>
+                    <field name="due_amount" sum="Total Due"/>
+                    <field name="state" widget="badge" decoration-info="state == 'draft'" decoration-success="state == 'posted'"/>
+                    <field name="payment_state" widget="badge" decoration-success="payment_state == 'paid'" decoration-warning="payment_state == 'partial'" decoration-danger="payment_state == 'not_paid'"/>
+                    <field name="currency_id" column_invisible="1"/>
+                </list>
+            </field>
+        </record>
+
+        <!-- Form View -->
+        <record id="maintenance_bill_form" model="ir.ui.view">
+            <field name="name">maintenance.bill.form</field>
+            <field name="model">maintenance.bill</field>
+            <field name="arch" type="xml">
+                <form string="Monthly Bill" js_class="manual_save_form">
+                    <header>
+                        <button name="action_post" type="object" string="Post &amp; Create Invoice"
+                                class="oe_highlight" invisible="state != 'draft' or (bill_type in ('utility', 'electricity') and not file_id)"/>
+                        <button name="action_recompute_arrears" type="object" string="Recompute Arrears"
+                                invisible="state != 'draft' or (bill_type in ('utility', 'electricity') and not file_id)"/>
+                        <button name="action_open_phase_utility_batch" type="object"
+                                string="Phase Utility Batch"
+                                class="oe_highlight"
+                                invisible="bill_type != 'utility' or state != 'draft' or not sector_id"/>
+                        <button name="action_open_phase_batch" type="object"
+                                string="Phase Electricity Batch"
+                                class="oe_highlight"
+                                invisible="bill_type != 'electricity' or state != 'draft' or not sector_id"/>
+                        <button name="action_receive_payment" type="object" string="Receive Payment"
+                                class="oe_highlight"
+                                invisible="state != 'posted' or payment_state == 'paid'"
+                                groups="society_maintenance.group_maintenance_collector"/>
+                        <button name="action_print" type="object" string="Print Bill"
+                                invisible="state == 'cancel' or (bill_type in ('utility', 'electricity') and not file_id)"/>
+                        <button name="action_cancel" type="object" string="Cancel"
+                                invisible="state != 'draft' or (bill_type in ('utility', 'electricity') and not file_id)"/>
+                        <button name="action_draft" type="object" string="Set to Draft" invisible="state != 'cancel'"/>
+                        <field name="state" widget="statusbar" statusbar_visible="draft,posted"/>
+                    </header>
+                    <sheet>
+                        <widget name="web_ribbon" title="Paid" bg_color="text-bg-success" invisible="payment_state != 'paid'"/>
+                        <widget name="web_ribbon" title="Partly Paid" bg_color="text-bg-warning" invisible="payment_state != 'partial'"/>
+                        <div class="oe_title">
+                            <h1><field name="name"/></h1>
+                        </div>
+                        <group>
+                            <group>
+                                <field name="bill_type" readonly="state != 'draft'"/>
+                                <field name="society_id" readonly="state != 'draft'"
+                                       domain="[('is_society', '=', True)]"
+                                       options="{'no_create': True}"/>
+                                <field name="phase_id" readonly="state != 'draft'"
+                                       domain="[('is_society', '!=', True), ('society_id', '=', society_id)]"
+                                       options="{'no_create': True}"/>
+                                <field name="sector_id" readonly="state != 'draft'"
+                                       domain="[('society_id', '=', society_id), ('phase_id', '=', phase_id)]"
+                                       options="{'no_create': True}"/>
+                                <field name="file_id" readonly="state != 'draft'"
+                                       required="bill_type == 'combined'"
+                                       invisible="bill_type in ('utility', 'electricity') and not file_id"
+                                       domain="bill_type == 'electricity' and [('society_id', '=', society_id), ('phase_id', '=', phase_id), ('sector_id', '=', sector_id), ('is_house', '=', True), ('membership_id', '!=', False)] or [('society_id', '=?', society_id), ('phase_id', '=?', phase_id), ('sector_id', '=?', sector_id), ('membership_id', '!=', False)]"
+                                       options="{'no_create': True}" context="{'show_unit_number': True}"/>
+                                <field name="partner_id" invisible="bill_type in ('utility', 'electricity') and not file_id"/>
+                            </group>
+                            <group>
+                                <field name="bill_month" readonly="state != 'draft'"/>
+                                <field name="issue_date" readonly="state != 'draft'"/>
+                                <field name="due_date" readonly="state != 'draft'"/>
+                                <field name="journal_id" readonly="state != 'draft'" options="{'no_create': True}"/>
+                                <field name="company_id" groups="base.group_multi_company" readonly="1"/>
+                                <field name="currency_id" invisible="1"/>
+                            </group>
+                        </group>
+                        <group>
+                            <group string="Utility Charges" invisible="bill_type == 'electricity' or (bill_type == 'utility' and not file_id)">
+                                <field name="utility_product_id" readonly="state != 'draft'" groups="base.group_no_one"/>
+                                <field name="utility_amount" readonly="state != 'draft'"/>
+                            </group>
+                            <group string="Electricity Reading" invisible="bill_type == 'utility' or (bill_type == 'electricity' and not file_id)">
+                                <field name="meter_no" readonly="state != 'draft'"/>
+                                <field name="meter_phase" readonly="state != 'draft'"/>
+                                <field name="previous_reading" readonly="state != 'draft'"/>
+                                <field name="current_reading" readonly="state != 'draft'"/>
+                                <field name="units"/>
+                                <field name="unit_rate" readonly="state != 'draft'"/>
+                                <field name="electricity_amount"/>
+                                <field name="electricity_product_id" readonly="state != 'draft'" groups="base.group_no_one"/>
+                            </group>
+                        </group>
+                        <group>
+                            <group string="Totals &amp; Surcharge" invisible="bill_type in ('utility', 'electricity') and not file_id">
+                                <field name="arrears_utility" readonly="state != 'draft'" invisible="bill_type == 'electricity'"/>
+                                <field name="arrears_electricity" readonly="state != 'draft'" invisible="bill_type == 'utility'"/>
+                                <field name="arrears"/>
+                                <field name="current_amount"/>
+                                <field name="due_amount" class="fw-bold"/>
+                                <field name="surcharge_percent" readonly="state != 'draft'"/>
+                                <field name="surcharge"/>
+                                <field name="payable_after_due" class="fw-bold"/>
+                                <field name="paid_amount" invisible="state != 'posted'"/>
+                                <field name="payment_state" widget="badge" invisible="state != 'posted'"/>
+                            </group>
+                            <group string="Notes &amp; Accounting">
+                                <field name="bank_note" readonly="state != 'draft'"/>
+                                <field name="payment_note" readonly="state != 'draft'"/>
+                                <field name="invoice_id" invisible="not invoice_id"/>
+                                <field name="utility_invoice_id" invisible="not utility_invoice_id or utility_invoice_id == invoice_id"/>
+                                <field name="electricity_invoice_id" invisible="not electricity_invoice_id or electricity_invoice_id == invoice_id"/>
+                            </group>
+                        </group>
+                    </sheet>
+                    <chatter/>
+                </form>
+            </field>
+        </record>
+
+        <!-- Action: Utility Bills -->
+        <record id="action_maintenance_bill_utility" model="ir.actions.act_window">
+            <field name="name">Utility Bills</field>
+            <field name="res_model">maintenance.bill</field>
+            <field name="view_mode">list,form</field>
+            <field name="view_ids" eval="[(5, 0, 0),
+                (0, 0, {'view_mode': 'list', 'view_id': ref('maintenance_bill_list_utility')}),
+                (0, 0, {'view_mode': 'form', 'view_id': ref('maintenance_bill_form')})]"/>
+            <field name="domain">[('bill_type', '=', 'utility')]</field>
+            <field name="context">{'default_bill_type': 'utility'}</field>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">No utility bills yet</p>
+                <p>Utility bills are auto-generated on the 1st of each month in Draft, or via Generate Utility Bills.</p>
+            </field>
+        </record>
+
+        <!-- Action: Electricity Bills -->
+        <record id="action_maintenance_bill_electricity" model="ir.actions.act_window">
+            <field name="name">Electricity Bills</field>
+            <field name="res_model">maintenance.bill</field>
+            <field name="view_mode">list,form</field>
+            <field name="view_ids" eval="[(5, 0, 0),
+                (0, 0, {'view_mode': 'list', 'view_id': ref('maintenance_bill_list_electricity')}),
+                (0, 0, {'view_mode': 'form', 'view_id': ref('maintenance_bill_form')})]"/>
+            <field name="domain">[('bill_type', '=', 'electricity')]</field>
+            <field name="context">{'default_bill_type': 'electricity'}</field>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">No electricity bills yet</p>
+                <p>Click New to create an electricity bill in the form view, or use Generate Electricity Bills.</p>
+            </field>
+        </record>
+
+        <!-- Action: Electricity/Utility Bills -->
+        <record id="action_maintenance_bill_all" model="ir.actions.act_window">
+            <field name="name">Electricity/Utility Bills</field>
+            <field name="res_model">maintenance.bill</field>
+            <field name="view_mode">list,form</field>
+            <field name="view_ids" eval="[(5, 0, 0),
+                (0, 0, {'view_mode': 'list', 'view_id': ref('maintenance_bill_list_all')}),
+                (0, 0, {'view_mode': 'form', 'view_id': ref('maintenance_bill_form')})]"/>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">No bills yet</p>
+                <p>Click New and select Bill Type (Utility / Maintenance or Electricity) to create a bill.</p>
+            </field>
+        </record>
+
+        <!-- Menus -->
+        <record id="menu_society_maintenance_root" model="ir.ui.menu">
+            <field name="action" ref="action_maintenance_bill_all"/>
+        </record>
+
+        <menuitem id="menu_electricity_utility_bills"
+                  name="Electricity/Utility Bills"
+                  parent="society_maintenance.menu_monthly_bills_root"
+                  action="action_maintenance_bill_all"
+                  sequence="20"/>
+    </data>
+</odoo>

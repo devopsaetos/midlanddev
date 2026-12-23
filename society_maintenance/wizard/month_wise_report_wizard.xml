@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="view_month_wise_report_wizard_form" model="ir.ui.view">
+            <field name="name">society_maintenance.month.wise.report.wizard.form</field>
+            <field name="model">month.wise.report.wizard</field>
+            <field name="arch" type="xml">
+                <form string="Month-Wise Report (Excel)">
+                    <sheet>
+                        <group>
+                            <group>
+                                <field name="society_id" options="{'no_create': True}"/>
+                                <field name="phase_id" options="{'no_create': True}"/>
+                                <field name="sector_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                                <field name="street_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                                <field name="inventory_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                            </group>
+                            <group>
+                                <field name="from_date"/>
+                                <field name="to_date"/>
+                                <field name="charge_type"/>
+                                <field name="unit_class_id" options="{'no_create': True}"/>
+                                <field name="category_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                                <field name="unit_category_type_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                                <field name="created_by" options="{'no_create': True}"/>
+                            </group>
+                        </group>
+                    </sheet>
+                    <footer>
+                        <button name="generate_xlsx_report" type="object" string="Download Month-Wise Excel" class="btn-primary"/>
+                        <button string="Cancel" class="btn-secondary" special="cancel"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+
+        <record id="action_month_wise_report_wizard" model="ir.actions.act_window">
+            <field name="name">Month-Wise Report (Excel)</field>
+            <field name="res_model">month.wise.report.wizard</field>
+            <field name="view_mode">form</field>
+            <field name="target">new</field>
+        </record>
+
+        <menuitem id="menu_month_wise_report"
+                  name="Month-Wise Report (Excel)"
+                  parent="society_maintenance.menu_reports_root"
+                  action="action_month_wise_report_wizard"
+                  sequence="50"/>
+    </data>
+</odoo>

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="view_summary_report_wizard_form" model="ir.ui.view">
+            <field name="name">society_maintenance.summary.report.wizard.form</field>
+            <field name="model">maintenance.summary.report.wizard</field>
+            <field name="arch" type="xml">
+                <form string="House Summary Report (Excel)">
+                    <sheet>
+                        <group>
+                            <group>
+                                <field name="society_id" options="{'no_create': True}"/>
+                                <field name="unit_class_id" options="{'no_create': True}"/>
+                                <field name="charge_type"/>
+                            </group>
+                            <group>
+                                <field name="start_date"/>
+                                <field name="end_date"/>
+                            </group>
+                        </group>
+                    </sheet>
+                    <footer>
+                        <button name="generate_report" type="object" string="Download Excel Summary" class="btn-primary"/>
+                        <button string="Cancel" class="btn-secondary" special="cancel"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+
+        <record id="action_summary_report_wizard" model="ir.actions.act_window">
+            <field name="name">House Summary Report (Excel)</field>
+            <field name="res_model">maintenance.summary.report.wizard</field>
+            <field name="view_mode">form</field>
+            <field name="target">new</field>
+        </record>
+
+        <menuitem id="menu_summary_report"
+                  name="House Summary (Excel)"
+                  parent="society_maintenance.menu_reports_root"
+                  action="action_summary_report_wizard"
+                  sequence="40"/>
+    </data>
+</odoo>

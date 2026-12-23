@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="view_collection_report_wizard_form" model="ir.ui.view">
+            <field name="name">society_maintenance.collection.report.wizard.form</field>
+            <field name="model">maintenance.collection.report</field>
+            <field name="arch" type="xml">
+                <form string="Collection Report">
+                    <sheet>
+                        <group>
+                            <group>
+                                <field name="company_id" options="{'no_create': True}"/>
+                                <field name="date_from"/>
+                                <field name="date_to"/>
+                                <field name="invoice_type"/>
+                            </group>
+                            <group>
+                                <field name="society_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                            </group>
+                        </group>
+                    </sheet>
+                    <footer>
+                        <button name="print" type="object" string="Print Collection PDF" class="btn-primary"/>
+                        <button string="Cancel" class="btn-secondary" special="cancel"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+
+        <record id="action_collection_report_wizard" model="ir.actions.act_window">
+            <field name="name">Collection Report (PDF)</field>
+            <field name="res_model">maintenance.collection.report</field>
+            <field name="view_mode">form</field>
+            <field name="target">new</field>
+        </record>
+
+        <menuitem id="menu_collection_report"
+                  name="Collection Report (PDF)"
+                  parent="society_maintenance.menu_reports_root"
+                  action="action_collection_report_wizard"
+                  sequence="10"/>
+    </data>
+</odoo>

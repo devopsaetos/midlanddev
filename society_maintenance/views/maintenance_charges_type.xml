@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- List View -->
+        <record id="maintenance_charges_type_list_view" model="ir.ui.view">
+            <field name="name">maintenance.charges.type.list</field>
+            <field name="model">maintenance.charges.type</field>
+            <field name="arch" type="xml">
+                <list string="Maintenance Charge Types">
+                    <field name="name"/>
+                    <field name="society_id"/>
+                    <field name="phase_id"/>
+                    <field name="unit_type"/>
+                    <field name="date_from"/>
+                    <field name="date_to"/>
+                </list>
+            </field>
+        </record>
+
+        <!-- Form View -->
+        <record id="maintenance_charges_type_form_view" model="ir.ui.view">
+            <field name="name">maintenance.charges.type.form</field>
+            <field name="model">maintenance.charges.type</field>
+            <field name="arch" type="xml">
+                <form string="Maintenance Charge Type">
+                    <sheet>
+                        <div class="oe_title">
+                            <label for="name"/>
+                            <h1><field name="name" placeholder="e.g. 5 Marla Residential"/></h1>
+                        </div>
+                        <group>
+                            <group>
+                                <field name="society_id" options="{'no_create': True, 'no_open': True}"/>
+                                <field name="phase_id" options="{'no_create': True, 'no_open': True}"/>
+                                <field name="sector_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                            </group>
+                            <group>
+                                <field name="unit_type"/>
+                                <field name="date_from"/>
+                                <field name="date_to"/>
+                            </group>
+                        </group>
+                        <notebook>
+                            <page string="Charge Components">
+                                <field name="maintenance_charges_type_line_ids">
+                                    <list editable="bottom">
+                                        <field name="product_id" options="{'no_create': True}"/>
+                                        <field name="basis_on"/>
+                                        <field name="value" string="Size / Value"/>
+                                        <field name="amount" sum="Total Amount"/>
+                                    </list>
+                                </field>
+                            </page>
+                        </notebook>
+                    </sheet>
+                    <chatter/>
+                </form>
+            </field>
+        </record>
+
+        <!-- Action -->
+        <record id="action_maintenance_charges_type" model="ir.actions.act_window">
+            <field name="name">Charge Types (By Plot Size)</field>
+            <field name="res_model">maintenance.charges.type</field>
+            <field name="view_mode">list,form</field>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">Create a maintenance charge type</p>
+                <p>Define monthly utility rates per plot size (for example 5 Marla or 10 Marla).</p>
+            </field>
+        </record>
+    </data>
+</odoo>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!-- Enable start-of-month automatic Draft Utility Bill generation by default -->
+        <record id="param_auto_utility_bills" model="ir.config_parameter">
+            <field name="key">society_maintenance.auto_utility_bills</field>
+            <field name="value">True</field>
+        </record>
+        <record id="param_auto_utility_day" model="ir.config_parameter">
+            <field name="key">society_maintenance.auto_utility_day</field>
+            <field name="value">1</field>
+        </record>
+        <record id="param_auto_utility_due_day" model="ir.config_parameter">
+            <field name="key">society_maintenance.auto_utility_due_day</field>
+            <field name="value">10</field>
+        </record>
+    </data>
+</odoo>
