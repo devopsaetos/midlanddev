@@ -150,7 +150,8 @@ class PlotInventoryExt(models.Model):
         """Return the active file for this plot (falling back to unit_number + society)."""
         self.ensure_one()
         File = self.env['file'].sudo()
-        file = File.search([('inventory_id', '=', self.id)], limit=1)
+        # In an onchange the plot can be a virtual record: search with the real id.
+        file = File.search([('inventory_id', '=', self._origin.id)], limit=1)
         if not file and self.name:
             file = File.search(
                 [('inventory_id', '=', False), ('unit_number', '=', self.name), ('society_id', '=', self.society_id.id)],

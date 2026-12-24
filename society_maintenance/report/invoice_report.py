@@ -81,7 +81,7 @@ class MaintenanceInvoiceReportModel(models.AbstractModel):
             'electricity': electricity,
             'phone': move.partner_id.phone or member.mobile or member.phone or member.secondary_phone or '',
             'house_no': file.unit_number or file.inventory_id.name or '',
-            'size': file.size_id.name or file.unit_category_type_id.name or '',
+            'size': file.sudo().size_id.name or file.unit_category_type_id.name or '',
             'address': [p for p in (move.company_id.street, move.company_id.street2, move.company_id.city) if p],
         }
 

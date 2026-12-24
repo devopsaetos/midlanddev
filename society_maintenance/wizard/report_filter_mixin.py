@@ -89,7 +89,7 @@ class MaintenanceReportFilterMixin(models.AbstractModel):
             'house_no': file.unit_number or plot.name or '',
             'category': file.category_id.name or '',
             'product': file.unit_category_type_id.name or '',
-            'size': file.size_id.name or plot.size_id.name or '',
+            'size': file.sudo().size_id.name or plot.sudo().size_id.name or '',
             'type': file.unit_class_id.name or '',
         }
 

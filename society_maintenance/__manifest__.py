@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'Maintenance',
-    'version': '19.0.1.2.0',
+    'version': '19.0.1.2.1',
     'category': 'Real Estate / Maintenance',
     'summary': 'Unified society maintenance billing, auto-cron, payments, daily recovery batches, exemptions, operations, and reporting',
     'description': """

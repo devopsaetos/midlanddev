@@ -87,7 +87,7 @@
                             </tr>
                             <tr>
                                 <td class="lbl">Sector:</td><td><t t-out="o.sector_id.name"/></td>
-                                <td class="lbl">Size:</td><td><t t-out="o.size_id.name"/></td>
+                                <td class="lbl">Size:</td><td><t t-out="o.sudo().size_id.name"/></td>
                             </tr>
                             <tr>
                                 <td class="lbl">Category:</td><td><t t-out="o.category_id.name"/></td>

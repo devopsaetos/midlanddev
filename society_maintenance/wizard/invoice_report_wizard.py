@@ -90,7 +90,7 @@ class MaintenanceChargesWizard(models.TransientModel):
                     'phase': file.phase_id.name,
                     'sector': file.sector_id.name or plot.sector_id.name,
                     'street': file.street_id.name or plot.street_id.name,
-                    'size': file.size_id.name or plot.size_id.name,
+                    'size': file.sudo().size_id.name or plot.sudo().size_id.name,
                     'house': file.unit_number or plot.name,
                     'charge': labels.get(kind, ''),
                     'bill': 0.0,

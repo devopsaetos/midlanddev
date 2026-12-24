@@ -56,7 +56,7 @@ class FileExt(models.Model):
         uct = self.unit_category_type_id or self.inventory_id.unit_category_type_id
         if uct.area_marla:
             return uct.area_marla
-        for text in (uct.name, self.inventory_id.size_id.name):
+        for text in (uct.name, self.inventory_id.sudo().size_id.name):
             if not text:
                 continue
             m = re.search(r'(\d+(?:\.\d+)?)\s*marla', text, re.IGNORECASE)
@@ -150,7 +150,7 @@ class FileExt(models.Model):
         uct = self.unit_category_type_id or self.inventory_id.unit_category_type_id
         if uct.area_marla:
             return uct.area_marla
-        for text in (uct.name, self.inventory_id.size_id.name):
+        for text in (uct.name, self.inventory_id.sudo().size_id.name):
             if not text:
                 continue
             m = re.search(r'(\d+(?:\.\d+)?)\s*marla', text, re.IGNORECASE)

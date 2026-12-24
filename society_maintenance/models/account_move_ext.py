@@ -166,7 +166,8 @@ class AccountPaymentMaintenance(models.Model):
             'balance': balance,
             'file': file,
             'house_no': file.unit_number or plot.name or '',
-            'size': file.size_id.name or plot.size_id.name or file.unit_category_type_id.name or '',
+            # sudo: plot sizes are shared, but their record belongs to one company
+            'size': file.sudo().size_id.name or plot.sudo().size_id.name or file.unit_category_type_id.name or '',
             'mode': modes.get(office.mode_of_payments) or self.journal_id.name,
             'reference': office.name if office else '',
             'remarks': office.remarks or self.memo or '',

@@ -311,10 +311,15 @@ class DailyMaintenanceLines(models.Model):
             self._sync_maintenance_batch_flag(before)
         return res
 
-    @api.depends('invoice_ids', 'invoice_ids.amount_residual_signed', 'paid_amount')
+    @api.depends('invoice_ids', 'invoice_ids.amount_residual_signed', 'paid_amount', 'batch_maintenance_id.state')
     def _compute_amounts(self):
         for record in self:
-            if record.invoice_ids:
+            if record.batch_maintenance_id.state in ('submit', 'approved'):
+                # Keep the due amount as submitted: posting the payment lowers the
+                # invoice residual, and the paid amount must not be deducted twice.
+                record.due_amount = record.due_amount
+                record.balance = record.due_amount - record.paid_amount
+            elif record.invoice_ids:
                 record.due_amount = sum(record.invoice_ids.mapped('amount_residual_signed'))
                 record.balance = record.due_amount - record.paid_amount
             else:

@@ -100,7 +100,7 @@ class MaintenanceChargesReportWizard(models.TransientModel):
             rows.append({
                 'plot': bill.unit_number or '',
                 'owner': bill.member_name or '',
-                'size': bill.file_id.unit_category_type_id.name or bill.file_id.size_id.name or '',
+                'size': bill.file_id.unit_category_type_id.name or bill.file_id.sudo().size_id.name or '',
                 'arrears': bill.arrears_utility,
                 'current': bill.utility_amount,
                 'payable': payable,
