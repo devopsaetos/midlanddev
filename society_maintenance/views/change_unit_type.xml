@@ -61,7 +61,7 @@
                             </group>
                             <group string="Single Plot (App / Quick)" invisible="not from_app and not inventory_id">
                                 <field name="inventory_id" readonly="state != 'draft'"
-                                       domain="[('has_approved_file', '=', True)]"
+                                       domain="[('can_convert_type', '=', True)]"
                                        options="{'no_create': True}"/>
                                 <field name="file_id" readonly="1" force_save="1"/>
                                 <field name="membership_id" readonly="1" force_save="1"/>
@@ -73,10 +73,13 @@
                         </group>
                         <notebook>
                             <page string="File Details">
+                                <button name="action_select_plots" type="object" string="Select Plots"
+                                        class="btn-primary mb-2" invisible="state != 'draft'"/>
+                                <field name="selected_inventory_ids" invisible="1"/>
                                 <field name="unit_change_typy_line_ids" readonly="state != 'draft'">
                                     <list editable="bottom">
                                         <field name="inventory_id" required="1"
-                                               domain="[('society_id', '=?', parent.society_id), ('phase_id', '=?', parent.phase_id), ('sector_id', '=?', parent.sector_id), ('street_id', '=?', parent.street_id), ('has_approved_file', '=', True)]"
+                                               domain="[('society_id', '=?', parent.society_id), ('phase_id', '=?', parent.phase_id), ('sector_id', '=?', parent.sector_id), ('street_id', '=?', parent.street_id), ('can_convert_type', '=', True), ('id', 'not in', parent.selected_inventory_ids)]"
                                                options="{'no_create': True}"/>
                                         <field name="file_id" readonly="1" force_save="1"/>
                                         <field name="membership_id" readonly="1" force_save="1"/>

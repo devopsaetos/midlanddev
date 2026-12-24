@@ -48,6 +48,11 @@ class MaintenanceExemption(models.Model):
             for line in rec.exemption_line_ids:
                 if not line.file_id:
                     raise ValidationError(_('No file is linked to plot %s.') % line.inventory_id.display_name)
+                if not line.inventory_id.is_converted_unit:
+                    raise ValidationError(
+                        _('%s is still a plain Plot. Exemptions are only for converted units (House, Shop, ...).')
+                        % line.inventory_id.display_name
+                    )
                 if not line.exemption_type or not line.from_date or not line.to_date:
                     raise ValidationError(
                         _('Fill Exemption Type, From Date and To Date on line %s.') % line.inventory_id.display_name

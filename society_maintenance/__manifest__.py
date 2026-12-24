@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'Maintenance',
-    'version': '19.0.1.1.0',
+    'version': '19.0.1.2.0',
     'category': 'Real Estate / Maintenance',
     'summary': 'Unified society maintenance billing, auto-cron, payments, daily recovery batches, exemptions, operations, and reporting',
     'description': """
@@ -68,6 +68,7 @@ Replaces 12 legacy maintenance_* modules with one clean, easy-to-use Odoo 19 mod
         'views/maintenance_bill.xml',
         'views/maintenance_charges_payment.xml',
         'views/daily_maintenance_batch.xml',
+        'wizard/select_conversion_plots.xml',
         'views/change_unit_type.xml',
         'views/maintenance_exemption.xml',
         'views/maintenance_exemption_withdrawal.xml',

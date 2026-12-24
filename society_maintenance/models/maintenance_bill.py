@@ -510,10 +510,7 @@ class MaintenanceBill(models.Model):
         return self.invoice_id | self.utility_invoice_id | self.electricity_invoice_id
 
     def action_cancel(self):
-        if self.filtered(lambda r: r.state == 'posted'):
-            raise UserError(
-                _('Posted bills cannot be cancelled here: cancel or reverse their invoices in Accounting first.')
-            )
+        self.filtered(lambda r: r.state == 'posted')._undo_posting()
         empty = self.filtered(lambda r: not r.file_id)
         real = self - empty
         if real:
@@ -525,7 +522,58 @@ class MaintenanceBill(models.Model):
         return True
 
     def action_draft(self):
-        self.filtered(lambda r: r.state == 'cancel').write({'state': 'draft'})
+        posted = self.filtered(lambda r: r.state == 'posted')
+        posted._undo_posting()
+        (posted | self.filtered(lambda r: r.state == 'cancel')).write({'state': 'draft'})
+
+    def _check_can_undo_posting(self):
+        self.ensure_one()
+        invoices = self._invoices()
+        if any(inv.state == 'posted' and inv.amount_residual != inv.amount_total for inv in invoices) \
+                or invoices.line_ids.filtered(lambda l: l.matched_credit_ids or l.matched_debit_ids):
+            raise UserError(_(
+                '%(bill)s (%(unit)s): a payment or credit note is recorded against this bill. Cancel it first.',
+                bill=self.name, unit=self.unit_number))
+        if any(invoices.mapped('is_maintenance_batch')):
+            raise UserError(_(
+                '%(bill)s (%(unit)s): this bill is selected on a Counter Payment or a Daily Recovery Batch. '
+                'Remove it from there first.', bill=self.name, unit=self.unit_number))
+        types = [t for t, wanted in (('utility', self._has_utility()), ('electricity', self._has_electricity())) if wanted]
+        later = self.search([
+            ('file_id', '=', self.file_id.id), ('state', '=', 'posted'),
+            ('bill_month', '>', self.bill_month), ('bill_type', 'in', types + ['combined']),
+            ('id', 'not in', self.env.context.get('undo_bill_ids', [])),
+        ], limit=1)
+        if later:
+            raise UserError(_(
+                '%(bill)s (%(unit)s): the later bill %(later)s already carries this bill in its arrears. '
+                'Reset or cancel that one first.', bill=self.name, unit=self.unit_number, later=later.name))
+
+    def _undo_posting(self):
+        """Cancel the invoice of posted bills and take them out of the house
+        ledger, so that a bill can be corrected and posted again."""
+        if not self:
+            return
+        if not self.env.user.has_group('society_maintenance.group_maintenance_manager') and not self.env.su:
+            raise UserError(_('Only a Maintenance Manager can reset or cancel a posted bill.'))
+        for rec in self.with_context(undo_bill_ids=self.ids):
+            rec._check_can_undo_posting()
+        for rec in self:
+            invoices = rec._invoices()
+            names = ', '.join(invoices.filtered('name').mapped('name'))
+            invoices.filtered(lambda m: m.state == 'posted').button_draft()
+            invoices.filtered(lambda m: m.state == 'draft').button_cancel()
+            history = self.env['maintenance.charges.history'].search([('invoice_id', 'in', invoices.ids)])
+            history.write({'invoice_created': False})
+            history.unlink()
+            rec.write({'invoice_id': False, 'utility_invoice_id': False, 'electricity_invoice_id': False})
+            if names:
+                rec.message_post(body=_('Posting undone. Cancelled invoice: %s', names))
+        # A batch whose bill is open again can post it again.
+        for model in ('utility.bill.batch', 'electricity.bill.batch'):
+            self.env[model].search([
+                ('state', '=', 'posted'), ('line_ids.bill_id', 'in', self.ids),
+            ]).write({'state': 'generated'})
 
     def action_receive_payment(self):
         self.ensure_one()

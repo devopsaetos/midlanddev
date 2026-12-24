@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_select_conversion_plots_form" model="ir.ui.view">
+        <field name="name">society_maintenance.select.conversion.plots.form</field>
+        <field name="model">select.conversion.plots</field>
+        <field name="arch" type="xml">
+            <form string="Select Plots">
+                <sheet>
+                    <group>
+                        <field name="conversion_id" invisible="1"/>
+                        <field name="new_unit_class_id" options="{'no_create': True, 'no_open': True}"/>
+                    </group>
+                    <div class="mb-2">
+                        <button name="action_select_all" type="object" string="Select All" class="btn-sm btn-secondary me-2"/>
+                        <button name="action_deselect_all" type="object" string="Deselect All" class="btn-sm btn-secondary"/>
+                    </div>
+                    <field name="line_ids">
+                        <list editable="bottom" create="false" delete="false" limit="1000">
+                            <field name="is_select" widget="boolean_toggle" options="{'autosave': False}"/>
+                            <field name="inventory_id" readonly="1" force_save="1" options="{'no_open': True}"/>
+                            <field name="file_id" readonly="1" force_save="1" optional="hide"/>
+                            <field name="membership_id" optional="show"/>
+                            <field name="phase_id" optional="hide"/>
+                            <field name="sector_id" optional="show"/>
+                            <field name="category_id" optional="show"/>
+                            <field name="unit_category_type_id" optional="show"/>
+                            <field name="size_id" optional="show"/>
+                            <field name="unit_class_id"/>
+                            <field name="new_unit_class_id" options="{'no_create': True, 'no_open': True}"/>
+                        </list>
+                    </field>
+                </sheet>
+                <footer>
+                    <button name="action_add_plots" type="object" string="Add Selected Plots" class="btn-primary"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

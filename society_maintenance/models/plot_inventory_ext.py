@@ -3,6 +3,18 @@ from odoo import fields, models, api
 from odoo.exceptions import ValidationError
 
 
+class UnitClassExt(models.Model):
+    _inherit = 'unit.class'
+
+    def _is_constructed_type(self):
+        """True for House, Shop, ...; False for a plain Plot or no type.
+        Same rule as file.is_constructed_unit."""
+        return any(
+            (uc.code or '').upper() != 'PT' and (uc.name or '').strip().lower() != 'plot'
+            for uc in self
+        )
+
+
 class PlotInventoryExt(models.Model):
     _inherit = 'plot.inventory'
 
@@ -10,6 +22,18 @@ class PlotInventoryExt(models.Model):
         string='Has Approved File',
         compute='_compute_has_approved_file',
         search='_search_has_approved_file',
+    )
+    is_converted_unit = fields.Boolean(
+        string='Is Converted Unit',
+        compute='_compute_is_converted_unit',
+        search='_search_is_converted_unit',
+        help='The unit is no longer a plain Plot (House, Shop, ...).',
+    )
+    can_convert_type = fields.Boolean(
+        string='Can Be Converted',
+        compute='_compute_can_convert_type',
+        search='_search_can_convert_type',
+        help='Still a plain Plot with an approved file, and not on another open conversion.',
     )
     previous_unit_class_id = fields.Many2one(
         'unit.class',
@@ -46,6 +70,56 @@ class PlotInventoryExt(models.Model):
         if not plot_ids:
             return [('id', '=', 0)] if want_true else []
         return [('id', 'in' if want_true else 'not in', list(plot_ids))]
+
+    @api.model
+    def _bool_search_domain(self, operator, value, domain):
+        """Domain for `field operator value` on a boolean whose True records match `domain`."""
+        values = set(value) if operator in ('in', 'not in') else {value}
+        if operator not in ('in', 'not in', '=', '!='):
+            return NotImplemented
+        wanted = {bool(v) for v in values}
+        if operator in ('not in', '!='):
+            wanted = {True, False} - wanted
+        if len(wanted) != 1:
+            return [] if wanted else [('id', '=', 0)]
+        ids = self.sudo().with_context(active_test=False).search(domain).ids
+        return [('id', 'in' if True in wanted else 'not in', ids)]
+
+    def _compute_is_converted_unit(self):
+        for plot in self:
+            unit_class = plot.unit_class_id or plot._get_maintenance_file().unit_class_id
+            plot.is_converted_unit = unit_class._is_constructed_type()
+
+    def _search_is_converted_unit(self, operator, value):
+        classes = self.env['unit.class'].sudo().search([]).filtered(lambda c: c._is_constructed_type())
+        # Plots without a type of their own take it from their file (also when
+        # the file only carries the plot number as text).
+        files = self.env['file'].sudo().search([
+            ('unit_class_id', 'in', classes.ids), ('inventory_id', '=', False),
+            ('unit_number', '!=', False), ('society_id', '!=', False),
+        ])
+        pairs = {(f.unit_number, f.society_id.id) for f in files}
+        untyped = self.sudo().search([
+            ('unit_class_id', '=', False), ('name', 'in', list({name for name, _soc in pairs})),
+        ]).filtered(lambda p: (p.name, p.society_id.id) in pairs)
+        return self._bool_search_domain(operator, value, [
+            '|', ('unit_class_id', 'in', classes.ids), ('id', 'in', untyped.ids)])
+
+    def _open_conversion_plots(self):
+        requests = self.env['change.unit.type'].sudo().search([('state', 'in', ('draft', 'submit'))])
+        return requests.inventory_id | requests.unit_change_typy_line_ids.inventory_id
+
+    def _compute_can_convert_type(self):
+        busy = self._open_conversion_plots()
+        for plot in self:
+            plot.can_convert_type = plot.has_approved_file and not plot.is_converted_unit and plot not in busy
+
+    def _search_can_convert_type(self, operator, value):
+        return self._bool_search_domain(operator, value, [
+            ('has_approved_file', '=', True),
+            ('is_converted_unit', '=', False),
+            ('id', 'not in', self._open_conversion_plots().ids),
+        ])
 
     def write(self, vals):
         old_classes = {}

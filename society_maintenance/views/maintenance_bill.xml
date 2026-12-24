@@ -181,6 +181,14 @@
                         <button name="action_cancel" type="object" string="Cancel"
                                 invisible="state != 'draft' or (bill_type in ('utility', 'electricity') and not file_id)"/>
                         <button name="action_draft" type="object" string="Set to Draft" invisible="state != 'cancel'"/>
+                        <button name="action_draft" type="object" string="Reset to Draft"
+                                invisible="state != 'posted'"
+                                groups="society_maintenance.group_maintenance_manager"
+                                confirm="The invoice of this bill will be cancelled and the bill will go back to Draft. Continue?"/>
+                        <button name="action_cancel" type="object" string="Cancel Bill"
+                                invisible="state != 'posted'"
+                                groups="society_maintenance.group_maintenance_manager"
+                                confirm="The bill and its invoice will be cancelled. Continue?"/>
                         <field name="state" widget="statusbar" statusbar_visible="draft,posted"/>
                     </header>
                     <sheet>

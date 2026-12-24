@@ -45,7 +45,7 @@
                                 <field name="exemption_line_ids" readonly="state != 'draft'">
                                     <list editable="bottom">
                                         <field name="exemption_no" optional="hide"/>
-                                        <field name="inventory_id" required="1" options="{'no_create': True}"/>
+                                        <field name="inventory_id" required="1" domain="[('is_converted_unit', '=', True)]" options="{'no_create': True}"/>
                                         <field name="file_id" readonly="1" force_save="1"/>
                                         <field name="society_id" optional="hide"/>
                                         <field name="phase_id" optional="hide"/>

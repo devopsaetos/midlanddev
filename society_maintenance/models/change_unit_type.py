@@ -64,6 +64,11 @@ class ChangeUnitType(models.Model):
         'change.unit.type.lines', 'unit_change_type_id', string='Change Type'
     )
 
+    selected_inventory_ids = fields.Many2many(
+        'plot.inventory', compute='_compute_selected_inventory_ids',
+        help='Plots already on this request; the Plot No. list leaves them out.',
+    )
+
     unit_numbers = fields.Char('Unit Nos', compute='_compute_line_summary', store=True)
     file_numbers = fields.Char('File Nos', compute='_compute_line_summary', store=True)
     member_names = fields.Char('Members', compute='_compute_line_summary', store=True)
@@ -76,6 +81,36 @@ class ChangeUnitType(models.Model):
     from_app = fields.Boolean()
     submit_app = fields.Boolean(default=False)
     approved_app = fields.Boolean(default=False)
+
+    @api.depends('unit_change_typy_line_ids.inventory_id')
+    def _compute_selected_inventory_ids(self):
+        for rec in self:
+            rec.selected_inventory_ids = rec.unit_change_typy_line_ids.inventory_id
+
+    def _available_plots_domain(self):
+        self.ensure_one()
+        domain = [('can_convert_type', '=', True), ('id', 'not in', self.selected_inventory_ids.ids)]
+        for name in ('society_id', 'phase_id', 'sector_id', 'street_id'):
+            if self[name]:
+                domain.append((name, '=', self[name].id))
+        return domain
+
+    def action_select_plots(self):
+        self.ensure_one()
+        if self.state != 'draft':
+            raise ValidationError(_('Plots can only be added while the conversion is in Draft.'))
+        return self.env['select.conversion.plots']._open_for(self)
+
+    def _check_conversion_lines(self):
+        """Requests saved before the duplicate check existed are caught here."""
+        for rec in self:
+            rec.unit_change_typy_line_ids._check_plot_once()
+            same = rec.unit_change_typy_line_ids.filtered(
+                lambda l: l.new_unit_class_id and l.inventory_id.unit_class_id == l.new_unit_class_id)
+            if same:
+                raise ValidationError(_(
+                    'Already converted to the selected type, remove from the list: %s',
+                    ', '.join(same.mapped('inventory_id.name'))))
 
     @api.depends(
         'inventory_id', 'file_id', 'membership_id', 'category_id', 'unit_category_type_id', 'size_id',
@@ -230,12 +265,14 @@ class ChangeUnitType(models.Model):
                         line.previous_unit_class_id = prev.id
 
     def button_submit(self):
+        self._check_conversion_lines()
         for rec in self:
             rec._snapshot_previous_types()
             rec.submit_app = True
             rec.state = 'submit'
 
     def button_approve(self):
+        self._check_conversion_lines()
         for rec in self:
             rec._snapshot_previous_types()
             approved_notes = []
@@ -350,6 +387,23 @@ class ChangeUnitTypeLines(models.Model):
     membership_id = fields.Many2one('res.member', string='Member No')
     new_unit_class_id = fields.Many2one('unit.class', string='Select Type')
     unit_change_type_id = fields.Many2one('change.unit.type', string='Unit Change Type', ondelete='cascade')
+
+    @api.constrains('inventory_id', 'unit_change_type_id')
+    def _check_plot_once(self):
+        for request in self.unit_change_type_id.filtered(lambda r: r.state in ('draft', 'submit')):
+            plots = request.unit_change_typy_line_ids.inventory_id
+            for plot in plots:
+                if len(request.unit_change_typy_line_ids.filtered(lambda l: l.inventory_id == plot)) > 1:
+                    raise ValidationError(_('Plot %s is added more than once. Keep only one line.', plot.name))
+            other = self.sudo().search([
+                ('inventory_id', 'in', plots.ids),
+                ('unit_change_type_id', '!=', request.id),
+                ('unit_change_type_id.state', 'in', ('draft', 'submit')),
+            ], limit=1)
+            if other:
+                raise ValidationError(_(
+                    'Plot %(plot)s is already on conversion %(request)s, which is not approved yet.',
+                    plot=other.inventory_id.name, request=other.unit_change_type_id.name))
 
     @staticmethod
     def _marla_key_from_uct(uct):

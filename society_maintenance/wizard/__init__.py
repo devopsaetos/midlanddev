@@ -4,6 +4,7 @@ from . import generate_bills
 from . import maintenance_excel_import
 from . import assign_agent
 from . import select_daily_batch_invoices
+from . import select_conversion_plots
 from . import search_record
 from . import report_filter_mixin
 from . import maintenance_charges_report_wizard
