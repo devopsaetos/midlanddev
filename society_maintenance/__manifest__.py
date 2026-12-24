@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'Maintenance',
-    'version': '19.0.1.0.0',
+    'version': '19.0.1.1.0',
     'category': 'Real Estate / Maintenance',
     'summary': 'Unified society maintenance billing, auto-cron, payments, daily recovery batches, exemptions, operations, and reporting',
     'description': """
@@ -50,6 +50,7 @@ Replaces 12 legacy maintenance_* modules with one clean, easy-to-use Odoo 19 mod
         'report/payment_receipt.xml',
         'report/maintenance_bill_report.xml',
         'report/maintenance_batch_report.xml',
+        'report/maintenance_charges_report.xml',
         'report/collection_report.xml',
         'report/recovery_report.xml',
         'report/invoice_report.xml',
@@ -84,6 +85,7 @@ Replaces 12 legacy maintenance_* modules with one clean, easy-to-use Odoo 19 mod
         'wizard/assign_agent.xml',
         'wizard/select_daily_batch_invoices.xml',
         'wizard/search_record.xml',
+        'wizard/maintenance_charges_report_wizard.xml',
         'wizard/collection_report_wizard.xml',
         'wizard/recovery_report_wizard.xml',
         'wizard/invoice_report_wizard.xml',

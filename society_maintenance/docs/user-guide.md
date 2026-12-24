@@ -113,7 +113,8 @@ Open **Payments > House Statement**, pick a house, click **Load Statement** to v
 
 ## A5. Unified Reports Menu & Configuration
 
-All 6 active reports live cleanly under **Reports**:
+All 7 active reports live cleanly under **Reports**:
+- **Maintenance Charges Report (PDF)**
 - **Collection Report (PDF)**
 - **Recovery Report (PDF)**
 - **Unpaid Bills & Invoices** (PDF & Excel)

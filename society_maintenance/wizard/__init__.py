@@ -6,6 +6,7 @@ from . import assign_agent
 from . import select_daily_batch_invoices
 from . import search_record
 from . import report_filter_mixin
+from . import maintenance_charges_report_wizard
 from . import collection_report_wizard
 from . import recovery_report_wizard
 from . import invoice_report_wizard
