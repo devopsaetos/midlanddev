@@ -19,6 +19,7 @@
         'views/costing_management.xml',
 
     ],
+
     'installable': True,
     'application': False,
 }
